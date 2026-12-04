@@ -1,0 +1,327 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 120" width="720" height="120">
+  <!-- Rover drive cycle: sprite sheet of 6 frames of 120x120 side by side (ground point (60,100) in each frame). Wheels turn 20 degrees per frame (3 spokes, so frame 6 leads back to frame 1), body bobs, antenna sways, dust puffs trail. Animate with steps(6) and translateX(-720px). -->
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3fb"/>
+      <stop offset="0.6" stop-color="#c9d1dc"/>
+      <stop offset="1" stop-color="#8f99ab"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7ef2c0"/>
+      <stop offset="1" stop-color="#2f7f9b"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7ef2c0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7ef2c0" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.95"/>
+      <stop offset="0.4" stop-color="#7ef2c0" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#7ef2c0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="beacon" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f5d76e" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#f5d76e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <svg x="0" y="0" width="120" height="120" viewBox="0 0 120 120" overflow="hidden">
+    <ellipse cx="60" cy="101" rx="40" ry="4" fill="#101320" opacity="0.4"/>
+    <circle cx="18" cy="96" r="1.8" fill="#c9d1dc" opacity="0.55"/><circle cx="8.36" cy="91.68" r="2.39" fill="#c9d1dc" opacity="0.37"/><circle cx="-0.28" cy="92.36" r="2.51" fill="#c9d1dc" opacity="0.19"/>
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(0 0)">
+        <!-- headlight beam -->
+        <path d="M95 66 L118 58 V80 Z" fill="url(#beam)"/>
+        <!-- rocker-bogie -->
+        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#101320" stroke-width="4.4"/>
+        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#6b7487" stroke-width="2"/>
+        <!-- antenna and dish -->
+        <g transform="rotate(0 38 60)">
+          <path d="M38 60 V34" fill="none" stroke="#101320" stroke-width="2.4"/>
+          <path d="M28 36 Q38 46 48 36 Z" fill="url(#metal)" stroke="#101320" stroke-width="2"/>
+          <path d="M38 41 L41 31" stroke="#101320" stroke-width="1.4"/>
+          <circle cx="41" cy="30" r="6" fill="url(#beacon)"/>
+          <circle cx="41" cy="30" r="2.2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+        </g>
+        <!-- solar panel -->
+        <path d="M18 57 L50 53 L51 58 L19 62 Z" fill="#2f7f9b" stroke="#101320" stroke-width="2"/>
+        <path d="M26 56 L27 61 M34 55 L35 60 M42 54 L43 59" stroke="#7ef2c0" stroke-width="1" opacity="0.8"/>
+        <!-- body -->
+        <rect x="24" y="61" width="70" height="17" rx="6" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
+        <path d="M30 72 H88" stroke="#8f99ab" stroke-width="1.4"/>
+        <rect x="30" y="65" width="9" height="4" rx="1.5" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+        <!-- cabin -->
+        <path d="M58 61 V52 Q58 44 66 44 H80 Q90 44 93 54 L95 61 Z" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
+        <path d="M70 48 H80 Q87 48 89 55 L90 59 H70 Z" fill="url(#glass)" stroke="#101320" stroke-width="1.8"/>
+        <path d="M73 51 H80" stroke="#fff" stroke-width="1.8" opacity="0.9"/>
+        <!-- headlight -->
+        <circle cx="94" cy="68" r="7" fill="url(#lamp)"/>
+        <circle cx="93.5" cy="68" r="2.4" fill="#7ef2c0" stroke="#101320" stroke-width="1"/>
+      </g>
+      <circle cx="32" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="32" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="32" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M32 91 L38.5 91 M32 91 L28.75 96.63 M32 91 L28.75 85.37" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="32" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+<circle cx="60" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="60" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="60" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M60 91 L66.5 91 M60 91 L56.75 96.63 M60 91 L56.75 85.37" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="60" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+<circle cx="88" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="88" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="88" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M88 91 L94.5 91 M88 91 L84.75 96.63 M88 91 L84.75 85.37" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="88" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+    </g>
+  </svg>
+  <svg x="120" y="0" width="120" height="120" viewBox="0 0 120 120" overflow="hidden">
+    <ellipse cx="60" cy="101" rx="40" ry="4" fill="#101320" opacity="0.4"/>
+    <circle cx="16.4" cy="95.2" r="2.52" fill="#c9d1dc" opacity="0.44"/><circle cx="6.76" cy="90.88" r="2.97" fill="#c9d1dc" opacity="0.26"/><circle cx="-1.88" cy="91.56" r="2.94" fill="#c9d1dc" opacity="0.08"/>
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(0 -0.8)">
+        <!-- headlight beam -->
+        <path d="M95 66 L118 58 V80 Z" fill="url(#beam)"/>
+        <!-- rocker-bogie -->
+        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#101320" stroke-width="4.4"/>
+        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#6b7487" stroke-width="2"/>
+        <!-- antenna and dish -->
+        <g transform="rotate(2 38 60)">
+          <path d="M38 60 V34" fill="none" stroke="#101320" stroke-width="2.4"/>
+          <path d="M28 36 Q38 46 48 36 Z" fill="url(#metal)" stroke="#101320" stroke-width="2"/>
+          <path d="M38 41 L41 31" stroke="#101320" stroke-width="1.4"/>
+          <circle cx="41" cy="30" r="6" fill="url(#beacon)"/>
+          <circle cx="41" cy="30" r="2.2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+        </g>
+        <!-- solar panel -->
+        <path d="M18 57 L50 53 L51 58 L19 62 Z" fill="#2f7f9b" stroke="#101320" stroke-width="2"/>
+        <path d="M26 56 L27 61 M34 55 L35 60 M42 54 L43 59" stroke="#7ef2c0" stroke-width="1" opacity="0.8"/>
+        <!-- body -->
+        <rect x="24" y="61" width="70" height="17" rx="6" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
+        <path d="M30 72 H88" stroke="#8f99ab" stroke-width="1.4"/>
+        <rect x="30" y="65" width="9" height="4" rx="1.5" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+        <!-- cabin -->
+        <path d="M58 61 V52 Q58 44 66 44 H80 Q90 44 93 54 L95 61 Z" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
+        <path d="M70 48 H80 Q87 48 89 55 L90 59 H70 Z" fill="url(#glass)" stroke="#101320" stroke-width="1.8"/>
+        <path d="M73 51 H80" stroke="#fff" stroke-width="1.8" opacity="0.9"/>
+        <!-- headlight -->
+        <circle cx="94" cy="68" r="7" fill="url(#lamp)"/>
+        <circle cx="93.5" cy="68" r="2.4" fill="#7ef2c0" stroke="#101320" stroke-width="1"/>
+      </g>
+      <circle cx="32" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="32" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="32" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M32 91 L38.11 93.22 M32 91 L27.02 95.18 M32 91 L30.87 84.6" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="32" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+<circle cx="60" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="60" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="60" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M60 91 L66.11 93.22 M60 91 L55.02 95.18 M60 91 L58.87 84.6" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="60" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+<circle cx="88" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="88" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="88" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M88 91 L94.11 93.22 M88 91 L83.02 95.18 M88 91 L86.87 84.6" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="88" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+    </g>
+  </svg>
+  <svg x="240" y="0" width="120" height="120" viewBox="0 0 120 120" overflow="hidden">
+    <ellipse cx="60" cy="101" rx="40" ry="4" fill="#101320" opacity="0.4"/>
+    <circle cx="14.8" cy="94.4" r="3.24" fill="#c9d1dc" opacity="0.33"/><circle cx="5.16" cy="90.08" r="3.54" fill="#c9d1dc" opacity="0.15"/><circle cx="4.52" cy="94.76" r="1.21" fill="#c9d1dc" opacity="0.52"/>
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(0 -1.3)">
+        <!-- headlight beam -->
+        <path d="M95 66 L118 58 V80 Z" fill="url(#beam)"/>
+        <!-- rocker-bogie -->
+        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#101320" stroke-width="4.4"/>
+        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#6b7487" stroke-width="2"/>
+        <!-- antenna and dish -->
+        <g transform="rotate(3 38 60)">
+          <path d="M38 60 V34" fill="none" stroke="#101320" stroke-width="2.4"/>
+          <path d="M28 36 Q38 46 48 36 Z" fill="url(#metal)" stroke="#101320" stroke-width="2"/>
+          <path d="M38 41 L41 31" stroke="#101320" stroke-width="1.4"/>
+          <circle cx="41" cy="30" r="6" fill="url(#beacon)"/>
+          <circle cx="41" cy="30" r="2.2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+        </g>
+        <!-- solar panel -->
+        <path d="M18 57 L50 53 L51 58 L19 62 Z" fill="#2f7f9b" stroke="#101320" stroke-width="2"/>
+        <path d="M26 56 L27 61 M34 55 L35 60 M42 54 L43 59" stroke="#7ef2c0" stroke-width="1" opacity="0.8"/>
+        <!-- body -->
+        <rect x="24" y="61" width="70" height="17" rx="6" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
+        <path d="M30 72 H88" stroke="#8f99ab" stroke-width="1.4"/>
+        <rect x="30" y="65" width="9" height="4" rx="1.5" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+        <!-- cabin -->
+        <path d="M58 61 V52 Q58 44 66 44 H80 Q90 44 93 54 L95 61 Z" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
+        <path d="M70 48 H80 Q87 48 89 55 L90 59 H70 Z" fill="url(#glass)" stroke="#101320" stroke-width="1.8"/>
+        <path d="M73 51 H80" stroke="#fff" stroke-width="1.8" opacity="0.9"/>
+        <!-- headlight -->
+        <circle cx="94" cy="68" r="7" fill="url(#lamp)"/>
+        <circle cx="93.5" cy="68" r="2.4" fill="#7ef2c0" stroke="#101320" stroke-width="1"/>
+      </g>
+      <circle cx="32" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="32" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="32" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M32 91 L36.98 95.18 M32 91 L25.89 93.22 M32 91 L33.13 84.6" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="32" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+<circle cx="60" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="60" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="60" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M60 91 L64.98 95.18 M60 91 L53.89 93.22 M60 91 L61.13 84.6" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="60" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+<circle cx="88" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="88" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="88" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M88 91 L92.98 95.18 M88 91 L81.89 93.22 M88 91 L89.13 84.6" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="88" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+    </g>
+  </svg>
+  <svg x="360" y="0" width="120" height="120" viewBox="0 0 120 120" overflow="hidden">
+    <ellipse cx="60" cy="101" rx="40" ry="4" fill="#101320" opacity="0.4"/>
+    <circle cx="13.2" cy="93.6" r="3.96" fill="#c9d1dc" opacity="0.22"/><circle cx="3.56" cy="89.28" r="4.12" fill="#c9d1dc" opacity="0.04"/><circle cx="2.92" cy="93.96" r="1.64" fill="#c9d1dc" opacity="0.41"/>
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(0 -0.8)">
+        <!-- headlight beam -->
+        <path d="M95 66 L118 58 V80 Z" fill="url(#beam)"/>
+        <!-- rocker-bogie -->
+        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#101320" stroke-width="4.4"/>
+        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#6b7487" stroke-width="2"/>
+        <!-- antenna and dish -->
+        <g transform="rotate(2 38 60)">
+          <path d="M38 60 V34" fill="none" stroke="#101320" stroke-width="2.4"/>
+          <path d="M28 36 Q38 46 48 36 Z" fill="url(#metal)" stroke="#101320" stroke-width="2"/>
+          <path d="M38 41 L41 31" stroke="#101320" stroke-width="1.4"/>
+          <circle cx="41" cy="30" r="6" fill="url(#beacon)"/>
+          <circle cx="41" cy="30" r="2.2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+        </g>
+        <!-- solar panel -->
+        <path d="M18 57 L50 53 L51 58 L19 62 Z" fill="#2f7f9b" stroke="#101320" stroke-width="2"/>
+        <path d="M26 56 L27 61 M34 55 L35 60 M42 54 L43 59" stroke="#7ef2c0" stroke-width="1" opacity="0.8"/>
+        <!-- body -->
+        <rect x="24" y="61" width="70" height="17" rx="6" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
+        <path d="M30 72 H88" stroke="#8f99ab" stroke-width="1.4"/>
+        <rect x="30" y="65" width="9" height="4" rx="1.5" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+        <!-- cabin -->
+        <path d="M58 61 V52 Q58 44 66 44 H80 Q90 44 93 54 L95 61 Z" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
+        <path d="M70 48 H80 Q87 48 89 55 L90 59 H70 Z" fill="url(#glass)" stroke="#101320" stroke-width="1.8"/>
+        <path d="M73 51 H80" stroke="#fff" stroke-width="1.8" opacity="0.9"/>
+        <!-- headlight -->
+        <circle cx="94" cy="68" r="7" fill="url(#lamp)"/>
+        <circle cx="93.5" cy="68" r="2.4" fill="#7ef2c0" stroke="#101320" stroke-width="1"/>
+      </g>
+      <circle cx="32" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="32" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="32" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M32 91 L35.25 96.63 M32 91 L25.5 91 M32 91 L35.25 85.37" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="32" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+<circle cx="60" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="60" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="60" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M60 91 L63.25 96.63 M60 91 L53.5 91 M60 91 L63.25 85.37" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="60" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+<circle cx="88" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="88" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="88" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M88 91 L91.25 96.63 M88 91 L81.5 91 M88 91 L91.25 85.37" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="88" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+    </g>
+  </svg>
+  <svg x="480" y="0" width="120" height="120" viewBox="0 0 120 120" overflow="hidden">
+    <ellipse cx="60" cy="101" rx="40" ry="4" fill="#101320" opacity="0.4"/>
+    <circle cx="11.6" cy="92.8" r="4.68" fill="#c9d1dc" opacity="0.11"/><circle cx="9.96" cy="92.48" r="1.81" fill="#c9d1dc" opacity="0.48"/><circle cx="1.32" cy="93.16" r="2.07" fill="#c9d1dc" opacity="0.3"/>
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(0 0)">
+        <!-- headlight beam -->
+        <path d="M95 66 L118 58 V80 Z" fill="url(#beam)"/>
+        <!-- rocker-bogie -->
+        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#101320" stroke-width="4.4"/>
+        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#6b7487" stroke-width="2"/>
+        <!-- antenna and dish -->
+        <g transform="rotate(0 38 60)">
+          <path d="M38 60 V34" fill="none" stroke="#101320" stroke-width="2.4"/>
+          <path d="M28 36 Q38 46 48 36 Z" fill="url(#metal)" stroke="#101320" stroke-width="2"/>
+          <path d="M38 41 L41 31" stroke="#101320" stroke-width="1.4"/>
+          <circle cx="41" cy="30" r="6" fill="url(#beacon)"/>
+          <circle cx="41" cy="30" r="2.2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+        </g>
+        <!-- solar panel -->
+        <path d="M18 57 L50 53 L51 58 L19 62 Z" fill="#2f7f9b" stroke="#101320" stroke-width="2"/>
+        <path d="M26 56 L27 61 M34 55 L35 60 M42 54 L43 59" stroke="#7ef2c0" stroke-width="1" opacity="0.8"/>
+        <!-- body -->
+        <rect x="24" y="61" width="70" height="17" rx="6" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
+        <path d="M30 72 H88" stroke="#8f99ab" stroke-width="1.4"/>
+        <rect x="30" y="65" width="9" height="4" rx="1.5" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+        <!-- cabin -->
+        <path d="M58 61 V52 Q58 44 66 44 H80 Q90 44 93 54 L95 61 Z" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
+        <path d="M70 48 H80 Q87 48 89 55 L90 59 H70 Z" fill="url(#glass)" stroke="#101320" stroke-width="1.8"/>
+        <path d="M73 51 H80" stroke="#fff" stroke-width="1.8" opacity="0.9"/>
+        <!-- headlight -->
+        <circle cx="94" cy="68" r="7" fill="url(#lamp)"/>
+        <circle cx="93.5" cy="68" r="2.4" fill="#7ef2c0" stroke="#101320" stroke-width="1"/>
+      </g>
+      <circle cx="32" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="32" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="32" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M32 91 L33.13 97.4 M32 91 L25.89 88.78 M32 91 L36.98 86.82" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="32" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+<circle cx="60" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="60" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="60" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M60 91 L61.13 97.4 M60 91 L53.89 88.78 M60 91 L64.98 86.82" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="60" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+<circle cx="88" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="88" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="88" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M88 91 L89.13 97.4 M88 91 L81.89 88.78 M88 91 L92.98 86.82" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="88" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+    </g>
+  </svg>
+  <svg x="600" y="0" width="120" height="120" viewBox="0 0 120 120" overflow="hidden">
+    <ellipse cx="60" cy="101" rx="40" ry="4" fill="#101320" opacity="0.4"/>
+    <circle cx="18" cy="96" r="1.8" fill="#c9d1dc" opacity="0.55"/><circle cx="8.36" cy="91.68" r="2.39" fill="#c9d1dc" opacity="0.37"/><circle cx="-0.28" cy="92.36" r="2.51" fill="#c9d1dc" opacity="0.19"/>
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(0 0.5)">
+        <!-- headlight beam -->
+        <path d="M95 66 L118 58 V80 Z" fill="url(#beam)"/>
+        <!-- rocker-bogie -->
+        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#101320" stroke-width="4.4"/>
+        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#6b7487" stroke-width="2"/>
+        <!-- antenna and dish -->
+        <g transform="rotate(-2 38 60)">
+          <path d="M38 60 V34" fill="none" stroke="#101320" stroke-width="2.4"/>
+          <path d="M28 36 Q38 46 48 36 Z" fill="url(#metal)" stroke="#101320" stroke-width="2"/>
+          <path d="M38 41 L41 31" stroke="#101320" stroke-width="1.4"/>
+          <circle cx="41" cy="30" r="6" fill="url(#beacon)"/>
+          <circle cx="41" cy="30" r="2.2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+        </g>
+        <!-- solar panel -->
+        <path d="M18 57 L50 53 L51 58 L19 62 Z" fill="#2f7f9b" stroke="#101320" stroke-width="2"/>
+        <path d="M26 56 L27 61 M34 55 L35 60 M42 54 L43 59" stroke="#7ef2c0" stroke-width="1" opacity="0.8"/>
+        <!-- body -->
+        <rect x="24" y="61" width="70" height="17" rx="6" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
+        <path d="M30 72 H88" stroke="#8f99ab" stroke-width="1.4"/>
+        <rect x="30" y="65" width="9" height="4" rx="1.5" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+        <!-- cabin -->
+        <path d="M58 61 V52 Q58 44 66 44 H80 Q90 44 93 54 L95 61 Z" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
+        <path d="M70 48 H80 Q87 48 89 55 L90 59 H70 Z" fill="url(#glass)" stroke="#101320" stroke-width="1.8"/>
+        <path d="M73 51 H80" stroke="#fff" stroke-width="1.8" opacity="0.9"/>
+        <!-- headlight -->
+        <circle cx="94" cy="68" r="7" fill="url(#lamp)"/>
+        <circle cx="93.5" cy="68" r="2.4" fill="#7ef2c0" stroke="#101320" stroke-width="1"/>
+      </g>
+      <circle cx="32" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="32" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="32" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M32 91 L30.87 97.4 M32 91 L27.02 86.82 M32 91 L38.11 88.78" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="32" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+<circle cx="60" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="60" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="60" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M60 91 L58.87 97.4 M60 91 L55.02 86.82 M60 91 L66.11 88.78" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="60" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+<circle cx="88" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
+      <circle cx="88" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
+      <circle cx="88" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
+      <path d="M88 91 L86.87 97.4 M88 91 L83.02 86.82 M88 91 L94.11 88.78" fill="none" stroke="#101320" stroke-width="1.8"/>
+      <circle cx="88" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
+    </g>
+  </svg>
+</svg>

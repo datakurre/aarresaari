@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120" width="140" height="120">
+  <!-- Port: small glass-domed lunar base with antenna beacon and side module. 140x120, ground point (70,104). -->
+  <defs>
+    <radialGradient id="glass" cx="0.38" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#eef3fb" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#7ef2c0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2f7f9b" stop-opacity="0.85"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3fb"/>
+      <stop offset="0.55" stop-color="#c9d1dc"/>
+      <stop offset="1" stop-color="#8f99ab"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7ef2c0" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#7ef2c0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="beacon" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff8d8"/>
+      <stop offset="0.35" stop-color="#f5d76e"/>
+      <stop offset="1" stop-color="#f5d76e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="70" cy="76" rx="62" ry="40" fill="url(#halo)"/>
+  <ellipse cx="72" cy="106" rx="56" ry="8" fill="#101320" opacity="0.45"/>
+  <g stroke="#101320" stroke-linejoin="round" stroke-linecap="round">
+    <!-- side module and connecting tube -->
+    <path d="M100 82 H124 Q130 82 130 88 V100 H100 Z" fill="url(#metal)" stroke-width="3"/>
+    <rect x="106" y="87" width="7" height="5" rx="1.5" fill="#f5d76e" stroke-width="1.2"/>
+    <rect x="116" y="87" width="7" height="5" rx="1.5" fill="#7ef2c0" stroke-width="1.2"/>
+    <!-- antenna -->
+    <path d="M30 98 V40" fill="none" stroke-width="2.6"/>
+    <path d="M18 50 Q30 60 42 50" fill="#c9d1dc" stroke-width="2.2"/>
+    <circle cx="30" cy="38" r="9" fill="url(#beacon)" stroke="none"/>
+    <circle cx="30" cy="38" r="3" fill="#f5d76e" stroke-width="1.4"/>
+    <!-- platform -->
+    <path d="M14 98 H126 L120 106 H20 Z" fill="url(#metal)" stroke-width="3.2"/>
+    <path d="M24 102 H116" fill="none" stroke="#6b7487" stroke-width="1.4"/>
+    <!-- dome -->
+    <path d="M30 98 C30 52 104 52 104 98 Z" fill="url(#glass)" stroke-width="3.4"/>
+    <path d="M44 96 C44 64 90 64 90 96 M67 58 V97 M36 82 H98" fill="none" stroke="#eef3fb" stroke-width="1.1" opacity="0.6"/>
+    <path d="M42 76 C44 66 52 60 60 58" fill="none" stroke="#fff" stroke-width="3.2" opacity="0.85"/>
+    <!-- door -->
+    <path d="M60 98 V86 Q67 80 74 86 V98 Z" fill="#0b1026" stroke-width="2"/>
+    <path d="M62 97 V87" fill="none" stroke="#7ef2c0" stroke-width="1.2" opacity="0.8"/>
+  </g>
+  <path d="M118 25 Q119.1 28.9 123 30 Q119.1 31.1 118 35 Q116.9 31.1 113 30 Q116.9 28.9 118 25 Z" fill="#eef3fb" opacity="0.9"/>
+  <path d="M104 43 Q104.66 45.34 107 46 Q104.66 46.66 104 49 Q103.34 46.66 101 46 Q103.34 45.34 104 43 Z" fill="#7ef2c0" opacity="0.8"/>
+</svg>

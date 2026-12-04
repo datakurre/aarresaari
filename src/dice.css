@@ -1,0 +1,93 @@
+/* A 3D die: `.die` holds the perspective, `.die__cube` turns (its transform is
+   set by Dice.elm), six `.die__face`s sit on the cube's sides. Opposite faces
+   sum to 7: 1 front, 6 back, 2 top, 5 bottom, 3 right, 4 left. */
+.die {
+  --die-size: 6.75rem;
+  --die-half: 3.375rem;
+  position: relative;
+  width: var(--die-size);
+  height: var(--die-size);
+  perspective: 28rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+/* Soft shadow cast on the map under the die. */
+.die__shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -10%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0) 70%);
+  pointer-events: none;
+}
+
+.die__cube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.die__face {
+  position: absolute;
+  inset: 0;
+  border-radius: 18%;
+  background: #fdf6e3;
+  box-shadow: inset 0 0 0 2px rgba(59, 42, 20, 0.35), inset 0 -0.5rem 0.9rem rgba(0, 0, 0, 0.18);
+  backface-visibility: hidden;
+}
+
+.die__core {
+  position: absolute;
+  inset: 1%;
+  background: #efe4c8;
+}
+.die__core--x { transform: rotateY(90deg); }
+.die__core--y { transform: rotateX(90deg); }
+
+.die__face--1 { transform: translateZ(var(--die-half)); }
+.die__face--6 { transform: rotateY(180deg) translateZ(var(--die-half)); }
+.die__face--3 { transform: rotateY(90deg) translateZ(var(--die-half)); }
+.die__face--4 { transform: rotateY(-90deg) translateZ(var(--die-half)); }
+.die__face--2 { transform: rotateX(90deg) translateZ(var(--die-half)); }
+.die__face--5 { transform: rotateX(-90deg) translateZ(var(--die-half)); }
+
+.die__pip {
+  position: absolute;
+  width: 18%;
+  height: 18%;
+  margin-left: -9%;
+  margin-top: -9%;
+  border-radius: 50%;
+  background: #7a1f1f;
+  box-shadow: inset 0 3px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* The throw: the cube tumbles to its new orientation in 0.8s while it hops. */
+.die--rolling .die__cube {
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.die--rolling {
+  animation: die-hop 0.8s ease-out;
+}
+
+@keyframes die-hop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-1.6rem) scale(1.12); }
+  70% { transform: translateY(0) scale(1); }
+  85% { transform: translateY(-0.4rem); }
+  100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .die--rolling,
+  .die--rolling .die__cube {
+    animation: none;
+    transition: none;
+  }
+}

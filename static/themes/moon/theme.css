@@ -1,0 +1,187 @@
+/* Aarrekartta "Kuu" (moon) theme.
+ *
+ * Self-contained: every rule is scoped under `.theme-moon`, so the file can be
+ * loaded next to src/theme.css (pirates) and switched on by putting the class
+ * `theme-moon` (instead of `theme-comic`) on <body> or the `.app` root.
+ * Load it either from src/main.js (`import '../static/themes/moon/theme.css';`)
+ * or at runtime as <link rel="stylesheet" href="themes/moon/theme.css">;
+ * the one url() below is relative to this file, so both work.
+ * Art lives next to this file (served at themes/moon/<name>.svg).
+ */
+
+.theme-moon {
+  /* palette */
+  --space: #0b1026;      /* deep space */
+  --lunar: #c9d1dc;      /* lunar grey */
+  --crater: #6b7487;     /* crater shade */
+  --silver: #eef3fb;     /* silver highlight */
+  --teal: #2f7f9b;       /* teal sea */
+  --aurora: #7ef2c0;     /* aurora green */
+  --star-gold: #f5d76e;  /* star gold */
+  --ink: #101320;        /* ink */
+
+  /* derived tones */
+  --mare: #142a4f;       /* sea tile base */
+  --teal-bright: #5cc3df;
+  --gold-deep: #b8962f;
+  --silver-deep: #8f99ab;
+  --ruby: #e2546f;
+
+  /* type (UI only; the map has no text) */
+  --moon-font: "Avenir Next", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* glows */
+  --glow-aurora: 0 0 6px rgba(126, 242, 192, 0.75);
+  --glow-gold: 0 0 8px rgba(245, 215, 110, 0.8);
+
+  font-family: var(--moon-font);
+  color: var(--silver);
+  background-color: var(--space);
+  background-image: url("board-sea.svg");
+  background-size: 200px 200px;
+}
+
+/* ---------- standalone helpers (inside .theme-moon) ---------- */
+
+.theme-moon .moon-panel {
+  background: rgba(11, 16, 38, 0.88);
+  border: 2px solid var(--lunar);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--ink), 0 0 18px rgba(126, 242, 192, 0.25);
+  padding: 0.6rem 0.8rem;
+  color: var(--silver);
+}
+.theme-moon .moon-coin { width: 2.4rem; height: 2.4rem; vertical-align: middle; filter: drop-shadow(0 0 4px rgba(238, 243, 251, 0.5)); }
+
+/* ---------- existing UI ---------- */
+
+.theme-moon .title {
+  font-family: var(--moon-font);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--silver);
+  text-shadow: 0 0 10px rgba(126, 242, 192, 0.6), 0 2px 0 var(--ink);
+}
+.theme-moon .panel {
+  background: rgba(11, 16, 38, 0.88);
+  border: 2px solid var(--lunar);
+  border-radius: 14px;
+  box-shadow: 0 0 18px rgba(126, 242, 192, 0.25);
+  color: var(--silver);
+}
+.theme-moon .btn {
+  font-family: var(--moon-font);
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--lunar);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--silver), 0 0 12px rgba(126, 242, 192, 0.35);
+}
+.theme-moon .btn:active { background: var(--silver); transform: translateY(1px); }
+.theme-moon .btn--primary { background: var(--aurora); color: var(--ink); }
+.theme-moon .btn--ghost { background: transparent; color: var(--silver); }
+
+.theme-moon .mute { background: var(--lunar); border-color: var(--ink); box-shadow: 0 0 0 2px var(--silver), 0 0 10px rgba(126, 242, 192, 0.4); }
+.theme-moon .mute:focus-visible { outline-color: var(--aurora); }
+.theme-moon .mute__speaker { fill: var(--ink); }
+.theme-moon .mute__wave { stroke: var(--ink); }
+
+/* ---------- map (SVG) ---------- */
+
+/* The sea rect: the #seaTile pattern (board-sea.svg) with the flat mare colour as fallback.
+   (A CSS fill beats the fill="url(#seaTile)" attribute, so it is repeated here.) */
+.theme-moon .map__sea { fill: url(#seaTile) var(--mare); }
+.theme-moon .map__deep { fill: var(--space); opacity: 0.35; }
+/* Highlands: ink coast line, crater-shade shore, lunar-grey plateau, pale glade. */
+.theme-moon .map__coast { fill: var(--ink); stroke: var(--ink); stroke-width: 78; }
+.theme-moon .map__land { fill: #7d879b; stroke: #7d879b; stroke-width: 70; opacity: 1; }
+.theme-moon .map__green { fill: #a4adbe; stroke: #a4adbe; stroke-width: 52; }
+.theme-moon .map__glade { fill: var(--lunar); stroke: var(--lunar); stroke-width: 30; opacity: 0.55; }
+.theme-moon .map__island { mix-blend-mode: normal; opacity: 0.85; }
+.theme-moon .map__island-detail { opacity: 0.9; }
+.theme-moon .map__compass { opacity: 0.95; }
+
+/* Routes keep their meaning: land = silver ridge line, sea = dashed teal
+   across the maria, air = dotted pale glider trail. One group filter gives
+   every route a dark ridge shadow plus a soft aurora glow. */
+.theme-moon .routes { filter: drop-shadow(1.2px 1.6px 0 rgba(16, 19, 32, 0.9)) drop-shadow(0 0 2.5px rgba(126, 242, 192, 0.45)); }
+.theme-moon .route { fill: none; }
+.theme-moon .route--land { stroke: var(--silver); stroke-width: 6; stroke-linecap: round; stroke-dasharray: none; }
+.theme-moon .route--sea { stroke: var(--teal-bright); stroke-width: 5; stroke-dasharray: 20 14; stroke-linecap: butt; }
+.theme-moon .route--air { stroke: var(--silver); stroke-width: 6; stroke-dasharray: 0.1 13; stroke-linecap: round; opacity: 0.9; }
+/* Reachable routes: aurora green, wide. */
+.theme-moon .route--lit,
+.theme-moon .map__lit .route { stroke: var(--aurora); stroke-width: 10; opacity: 1; }
+.theme-moon .map__lit .routes { filter: drop-shadow(0 0 4px rgba(126, 242, 192, 0.9)); }
+/* The moon is already grey, so dim harder to let the lit routes glow. */
+.theme-moon .map__board--dim { filter: saturate(0.35) brightness(0.45); }
+
+.theme-moon .node { fill: var(--lunar); stroke: var(--ink); stroke-width: 3; }
+.theme-moon .node--empty { fill: var(--lunar); }
+.theme-moon .node--known,
+.theme-moon .node--target { stroke: var(--star-gold); stroke-width: 5; }
+.theme-moon .node__known { stroke: var(--star-gold); }
+.theme-moon .node__ring { fill: rgba(126, 242, 192, 0.25); stroke: var(--aurora); stroke-width: 4; stroke-dasharray: 6 4; }
+.theme-moon .node__step { fill: rgba(126, 242, 192, 0.3); stroke: var(--aurora); }
+.theme-moon .node__fly { fill: rgba(245, 215, 110, 0.22); stroke: var(--star-gold); }
+.theme-moon .node__turned { stroke: var(--silver); }
+.theme-moon .node__early { stroke: var(--ruby); }
+.theme-moon .node__ship { stroke: var(--silver); }
+.theme-moon .ship__ring { stroke: var(--aurora); stroke-width: 5; opacity: 0.85; }
+.theme-moon .map__label { font-family: var(--moon-font); fill: var(--silver); stroke: var(--ink); stroke-width: 6px; paint-order: stroke; }
+
+/* Coins drawn as discs (src/View/Map.elm coinDisc): same colours as the art. */
+.theme-moon .coin { stroke: var(--ink); stroke-width: 3; }
+.theme-moon .coin--back { fill: var(--space); stroke: var(--lunar); }
+.theme-moon .coin--topaz { fill: var(--star-gold); }
+.theme-moon .coin--emerald { fill: var(--aurora); }
+.theme-moon .coin--ruby { fill: var(--ruby); }
+.theme-moon .coin--pirates { fill: var(--ink); stroke: var(--ruby); }
+.theme-moon .coin--horseshoe { fill: var(--teal); stroke: var(--star-gold); }
+.theme-moon .coin--blank { fill: var(--lunar); }
+.theme-moon .flip__shadow { fill: rgba(16, 19, 32, 0.45); }
+
+/* Purse pile */
+.theme-moon .money__coin { fill: var(--lunar); stroke: var(--ink); }
+.theme-moon .money__bill { fill: var(--star-gold); stroke: var(--ink); }
+
+/* End screen */
+.theme-moon .endscreen__coin { filter: drop-shadow(0 0 2rem var(--star-gold)); }
+.theme-moon .endscreen--lost .endscreen__coin { filter: drop-shadow(0 0 2rem var(--ruby)) saturate(0.7); }
+
+/* Die */
+.theme-moon .die__face {
+  background: radial-gradient(circle at 35% 30%, var(--silver), var(--lunar) 60%, var(--silver-deep));
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px rgba(238, 243, 251, 0.6), 0 0 10px rgba(126, 242, 192, 0.35);
+}
+.theme-moon .die__pip {
+  background: var(--space);
+  border: 2px solid var(--ink);
+  box-shadow: inset 1px 1px 0 rgba(126, 242, 192, 0.7);
+}
+
+/* SVG <image> art pieces: a soft moonlit glow and a gentle float. */
+.theme-moon .art-piece { pointer-events: none; }
+.theme-moon .art-ship { transition: transform 0.35s ease-in-out; filter: drop-shadow(0 0 3px rgba(126, 242, 192, 0.55)); }
+.theme-moon .art-balloon { animation: moon-float 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 5px rgba(245, 215, 110, 0.7)); }
+.theme-moon .map__port { filter: drop-shadow(0 0 3px rgba(126, 242, 192, 0.45)); }
+.theme-moon .art-frame { pointer-events: none; }
+.theme-moon .art-coin--reveal { animation: moon-coin-flip 0.45s ease-out; transform-box: fill-box; transform-origin: center; }
+
+@keyframes moon-float {
+  from { transform: translateY(-4px) rotate(-1.5deg); }
+  to { transform: translateY(4px) rotate(1.5deg); }
+}
+@keyframes moon-coin-flip {
+  0% { transform: scaleX(1); }
+  50% { transform: scaleX(0.05); }
+  100% { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-moon .art-balloon,
+  .theme-moon .art-coin--reveal { animation: none; }
+  .theme-moon .art-ship { transition: none; }
+}

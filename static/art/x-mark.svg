@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <!-- Faded "X marks the spot": a brushed red-ink cross with a dotted trail, no words.
+       Centre (40,40). Draw at ~50x50 with low opacity near the treasure. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 20 C30 30 44 46 62 60 M20 62 C32 48 46 34 61 19" stroke="#9c3b2b" stroke-width="7" opacity="0.85"/>
+    <path d="M22 22 C32 31 44 44 58 56 M24 58 C34 47 46 36 57 23" stroke="#7d2c20" stroke-width="2" opacity="0.6"/>
+    <path d="M14 70 q-6 4 -10 8" stroke="#9c3b2b" stroke-width="3" stroke-dasharray="0.1 6" opacity="0.7"/>
+    <circle cx="40" cy="40" r="30" stroke="#3b2a1a" stroke-width="1.2" stroke-dasharray="3 5" opacity="0.5"/>
+  </g>
+</svg>

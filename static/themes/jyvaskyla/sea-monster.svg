@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" width="160" height="90">
+  <!-- Sea decoration (sea-monster role): a swimming black-throated loon (kuikka). Waterline y 70. -->
+  <path d="M20 72 q10 -4 20 0 t20 0 M110 74 q10 -4 20 0 t20 0" fill="none" stroke="#a8d0dc" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+  <ellipse cx="78" cy="72" rx="48" ry="5" fill="#17405a" opacity="0.35"/>
+  <path d="M36 70 Q40 50 70 48 Q96 46 112 54 L118 70 Z" fill="#1c2a24" stroke="#1c2a24" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M44 62 H100 M48 56 H96" stroke="#f4f1e8" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>
+  <path d="M104 56 Q106 34 116 26 Q126 22 130 28 L146 32 L130 34 Q120 36 118 56 Z" fill="#5d6166" stroke="#1c2a24" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M110 46 L118 42 M110 50 L118 46" stroke="#f4f1e8" stroke-width="1.6"/>
+  <circle cx="124" cy="28" r="1.8" fill="#9c2b2b"/>
+  <path d="M30 70 Q78 76 124 70" fill="none" stroke="#a8d0dc" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

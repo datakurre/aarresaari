@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" width="120" height="110">
+  <!-- Goal (Aarressaaren aarre role): a glowing faceted star-gem. 120x110, gem centre (62,70); the game's anchor (62,80) sits just below its centre, on the shadow. -->
+  <defs>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fffbe6" stop-opacity="0.95"/>
+      <stop offset="0.3" stop-color="#f5d76e" stop-opacity="0.6"/>
+      <stop offset="0.65" stop-color="#7ef2c0" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#7ef2c0" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>
+  </defs>
+  <circle cx="62" cy="70" r="40" fill="url(#halo)"/>
+  <ellipse cx="62" cy="102" rx="34" ry="5" fill="#101320" opacity="0.4"/>
+  <path d="M72.35 31.36 L74.42 23.64 M90.28 41.72 L100.18 31.82 M100.64 59.65 L108.36 57.58 M100.64 80.35 L114.16 83.98 M90.28 98.28 L95.94 103.94 M72.35 108.64 L75.98 122.16 M51.65 108.64 L49.58 116.36 M33.72 98.28 L23.82 108.18 M23.36 80.35 L15.64 82.42 M23.36 59.65 L9.84 56.02 M33.72 41.72 L28.06 36.06 M51.65 31.36 L48.02 17.84" fill="none" stroke="#f5d76e" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>
+  <path d="M62 36 L70.82 57.86 L94.34 59.49 L76.27 74.64 L81.98 97.51 L62 85 L42.02 97.51 L47.73 74.64 L29.66 59.49 L53.18 57.86 Z" fill="#f5d76e" filter="url(#soft)" opacity="0.9"/>
+  <g stroke="#101320" stroke-width="0.9" stroke-linejoin="round"><path d="M62 70 L62 36 L70.82 57.86 Z" fill="#fff8d6"/><path d="M62 70 L70.82 57.86 L94.34 59.49 Z" fill="#d9b445"/><path d="M62 70 L94.34 59.49 L76.27 74.64 Z" fill="#b8962f"/><path d="M62 70 L76.27 74.64 L81.98 97.51 Z" fill="#d9b445"/><path d="M62 70 L81.98 97.51 L62 85 Z" fill="#b8962f"/><path d="M62 70 L62 85 L42.02 97.51 Z" fill="#d9b445"/><path d="M62 70 L42.02 97.51 L47.73 74.64 Z" fill="#fff8d6"/><path d="M62 70 L47.73 74.64 L29.66 59.49 Z" fill="#f5d76e"/><path d="M62 70 L29.66 59.49 L53.18 57.86 Z" fill="#fff8d6"/><path d="M62 70 L53.18 57.86 L62 36 Z" fill="#f5d76e"/></g>
+  <path d="M62 36 L70.82 57.86 L94.34 59.49 L76.27 74.64 L81.98 97.51 L62 85 L42.02 97.51 L47.73 74.64 L29.66 59.49 L53.18 57.86 Z" fill="none" stroke="#101320" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="62" cy="70" r="5" fill="#7ef2c0" stroke="#101320" stroke-width="1.4"/>
+  <path d="M50 46 Q51.32 50.68 56 52 Q51.32 53.32 50 58 Q48.68 53.32 44 52 Q48.68 50.68 50 46 Z" fill="#fff" opacity="1"/>
+  <path d="M98 28 Q99.32 32.68 104 34 Q99.32 35.32 98 40 Q96.68 35.32 92 34 Q96.68 32.68 98 28 Z" fill="#eef3fb" opacity="1"/><path d="M22 36 Q22.88 39.12 26 40 Q22.88 40.88 22 44 Q21.12 40.88 18 40 Q21.12 39.12 22 36 Z" fill="#7ef2c0" opacity="1"/><path d="M104 88.5 Q104.77 91.23 107.5 92 Q104.77 92.77 104 95.5 Q103.23 92.77 100.5 92 Q103.23 91.23 104 88.5 Z" fill="#f5d76e" opacity="1"/><path d="M18 89 Q18.66 91.34 21 92 Q18.66 92.66 18 95 Q17.34 92.66 15 92 Q17.34 91.34 18 89 Z" fill="#eef3fb" opacity="1"/>
+</svg>

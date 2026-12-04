@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Wind-gust token (pirates role: takes all money): swirling gust lines and blown leaves on granite, lingonberry rim. Also the 'lost' end-screen image. -->
+  <circle cx="51" cy="52" r="44" fill="#1c2a24" opacity="0.35"/>
+  <circle cx="48" cy="48" r="44" fill="#9c2b2b" stroke="#1c2a24" stroke-width="3"/>
+  <circle cx="48" cy="48" r="36" fill="#5d6166" stroke="#1c2a24" stroke-width="2"/>
+  <path d="M20 40 H56 Q66 40 66 32 Q66 24 58 24 Q52 24 52 30" fill="none" stroke="#f4f1e8" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M18 52 H66 Q76 52 76 60 Q76 68 68 68 Q62 68 62 62" fill="none" stroke="#f4f1e8" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M26 64 H48" fill="none" stroke="#f4f1e8" stroke-width="3.4" stroke-linecap="round" opacity="0.8"/>
+  <g fill="#f2c94c"><g transform="translate(30 28) rotate(-60) scale(0.5)"><path d="M0 -18 C10 -12 13 2 0 16 C-13 2 -10 -12 0 -18 Z" stroke="#1c2a24" stroke-width="4.4" stroke-linejoin="round"/><path d="M0 -14 V20 M0 -6 L6 -10 M0 0 L7 -4 M0 6 L6 2 M0 -6 L-6 -10 M0 0 L-7 -4 M0 6 L-6 2" fill="none" stroke="#1c2a24" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/></g></g>
+  <g fill="#9c2b2b"><g transform="translate(58 76) rotate(70) scale(0.4)"><path d="M0 -18 C10 -12 13 2 0 16 C-13 2 -10 -12 0 -18 Z" stroke="#1c2a24" stroke-width="5.2" stroke-linejoin="round"/><path d="M0 -14 V20 M0 -6 L6 -10 M0 0 L7 -4 M0 6 L6 2 M0 -6 L-6 -10 M0 0 L-7 -4 M0 6 L-6 2" fill="none" stroke="#1c2a24" stroke-width="2.9" stroke-linecap="round" opacity="0.6"/></g></g>
+  <path d="M20 34 A30 30 0 0 1 44 15" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity="0.55"/>
+</svg>

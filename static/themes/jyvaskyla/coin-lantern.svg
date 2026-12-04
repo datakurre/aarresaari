@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Copper lantern token: lit lantern on deep lake blue, copper rim (ruby role, 1000 €). -->
+  <circle cx="51" cy="52" r="44" fill="#1c2a24" opacity="0.35"/>
+  <circle cx="48" cy="48" r="44" fill="#c06a3a" stroke="#1c2a24" stroke-width="3"/>
+  <circle cx="48" cy="48" r="36" fill="#17405a" stroke="#1c2a24" stroke-width="2"/>
+  <circle cx="48" cy="48" r="32" fill="none" stroke="#f2c94c" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <circle cx="48" cy="52" r="20" fill="#f2c94c" opacity="0.25"/>
+  <path d="M40 26 Q48 18 56 26" fill="none" stroke="#1c2a24" stroke-width="2.4"/>
+  <path d="M38 30 H58 L54 36 H42 Z" fill="#c06a3a" stroke="#1c2a24" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="40" y="36" width="16" height="26" rx="2" fill="#f2c94c" stroke="#1c2a24" stroke-width="2.2"/>
+  <path d="M48 56 q-4 -5 0 -12 q4 7 0 12 Z" fill="#c06a3a"/>
+  <path d="M40 36 V62 M56 36 V62" stroke="#c06a3a" stroke-width="2.6"/>
+  <path d="M37 62 H59 L57 68 H39 Z" fill="#c06a3a" stroke="#1c2a24" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M20 34 A30 30 0 0 1 44 15" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity="0.55"/>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <!-- Kuu board frame, drawn over the whole map <image> (pointer-events none).
+       Like the pirate frame it has NO viewBox: one user unit = one map drawing unit,
+       edges are placed in percentages / nested <svg x="100%">, so it fits any aspect
+       ratio without stretching the corner ornaments (works with preserveAspectRatio="none").
+       Bands from the outer edge inwards (drawing units):
+         0-2    silver edge line
+         0-33   coin band: deep space with stars and a faint teal nebula (slot centres at 19)
+         29-32  star-gold tick marks
+         33-36  silver rule, 36-38.5 ink, 38.5-39.5 teal hairline
+       Corners: silver brackets with a glowing crescent emblem, about 60x60. -->
+  <defs>
+    <pattern id="stars" width="90" height="90" patternUnits="userSpaceOnUse">
+      <circle cx="41.74" cy="33.85" r="0.5" fill="#eef3fb" opacity="0.83"/><circle cx="1.57" cy="45.24" r="1.03" fill="#eef3fb" opacity="0.44"/><circle cx="49.78" cy="55.27" r="0.43" fill="#eef3fb" opacity="0.59"/><circle cx="62.91" cy="40.78" r="0.91" fill="#eef3fb" opacity="0.48"/><circle cx="21.95" cy="10.76" r="0.75" fill="#eef3fb" opacity="0.86"/><circle cx="52.96" cy="69.13" r="0.67" fill="#eef3fb" opacity="0.77"/><circle cx="9.95" cy="26.62" r="0.87" fill="#eef3fb" opacity="0.76"/><circle cx="38.11" cy="8.72" r="0.59" fill="#eef3fb" opacity="0.5"/><circle cx="25.74" cy="72.24" r="0.54" fill="#eef3fb" opacity="0.84"/><circle cx="78.38" cy="5.82" r="0.67" fill="#eef3fb" opacity="0.65"/><circle cx="3.07" cy="38.38" r="1.03" fill="#eef3fb" opacity="0.46"/><circle cx="53.52" cy="11.67" r="0.81" fill="#eef3fb" opacity="0.85"/><circle cx="18.87" cy="1.73" r="0.46" fill="#eef3fb" opacity="0.67"/><circle cx="2.54" cy="8.47" r="0.75" fill="#eef3fb" opacity="0.86"/><path d="M23 58.6 Q23.53 60.47 25.4 61 Q23.53 61.53 23 63.4 Q22.47 61.53 20.6 61 Q22.47 60.47 23 58.6 Z" fill="#f5d76e" opacity="0.9"/><path d="M71 15 Q71.44 16.56 73 17 Q71.44 17.44 71 19 Q70.56 17.44 69 17 Q70.56 16.56 71 15 Z" fill="#7ef2c0" opacity="0.8"/>
+    </pattern>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef3fb"/>
+      <stop offset="0.5" stop-color="#c9d1dc"/>
+      <stop offset="1" stop-color="#8f99ab"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7ef2c0" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#7ef2c0" stop-opacity="0"/>
+    </radialGradient>
+    <g id="corner" stroke="#101320" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M4 4 H62 L66 10 L62 28 H28 V62 L22 66 L4 62 Z" fill="url(#metal)" stroke-width="2.4"/>
+      <path d="M9 10 H58 M10 10 V56" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.8"/>
+      <path d="M32 24 H58 M24 32 V58" fill="none" stroke="#6b7487" stroke-width="1"/>
+      <g fill="#f5d76e" stroke-width="1"><circle cx="52" cy="17" r="2.2"/><circle cx="17" cy="52" r="2.2"/></g>
+      <circle cx="22" cy="22" r="20" fill="url(#glow)" stroke="none"/>
+      <circle cx="22" cy="22" r="12" fill="#0b1026" stroke-width="2.4"/>
+      <circle cx="22" cy="22" r="12" fill="none" stroke="#2f7f9b" stroke-width="1.2" stroke-dasharray="1.5 2.2"/>
+      <path d="M25 13 A9.5 9.5 0 1 0 25 31 A7.2 7.2 0 1 1 25 13 Z" fill="#eef3fb" stroke-width="1.2"/>
+      <path d="M28 18 l0.9 2.1 2.1 0.9 -2.1 0.9 -0.9 2.1 -0.9 -2.1 -2.1 -0.9 2.1 -0.9 Z" fill="#f5d76e" stroke="none"/>
+    </g>
+  </defs>
+
+  <!-- bands: fat strokes centred on the edge (the outer half is off-canvas) -->
+  <rect width="100%" height="100%" fill="none" stroke="#2f7f9b" stroke-width="79"/>
+  <rect width="100%" height="100%" fill="none" stroke="#101320" stroke-width="77"/>
+  <rect width="100%" height="100%" fill="none" stroke="#c9d1dc" stroke-width="72"/>
+  <rect width="100%" height="100%" fill="none" stroke="#eef3fb" stroke-width="68"/>
+  <rect width="100%" height="100%" fill="none" stroke="#0b1026" stroke-width="66"/>
+  <rect width="100%" height="100%" fill="none" stroke="#2f7f9b" stroke-width="40" opacity="0.28" filter="url(#soft)"/>
+  <rect width="100%" height="100%" fill="none" stroke="url(#stars)" stroke-width="58"/>
+  <rect width="100%" height="100%" fill="none" stroke="#f5d76e" stroke-width="64" stroke-dasharray="1.2 22.8" opacity="0.85"/>
+  <rect width="100%" height="100%" fill="none" stroke="#0b1026" stroke-width="58" opacity="0.55"/>
+  <rect width="100%" height="100%" fill="none" stroke="url(#stars)" stroke-width="58"/>
+  <rect width="100%" height="100%" fill="none" stroke="#c9d1dc" stroke-width="4" opacity="0.8"/>
+
+  <!-- corners -->
+  <use href="#corner"/>
+  <svg x="100%" overflow="visible"><use href="#corner" transform="scale(-1 1)"/></svg>
+  <svg y="100%" overflow="visible"><use href="#corner" transform="scale(1 -1)"/></svg>
+  <svg x="100%" y="100%" overflow="visible"><use href="#corner" transform="scale(-1 -1)"/></svg>
+</svg>

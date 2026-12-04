@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120" width="140" height="120">
+  <!-- Port: stylised Harju lookout tower (stone shaft, glazed deck, green cap) on a pine ridge. Ground point (70,104). -->
+  <ellipse cx="70" cy="104" rx="46" ry="8" fill="#1c2a24" opacity="0.28"/>
+  <path d="M22 106 Q40 84 70 82 Q100 84 118 106 Z" fill="#2f5d3a" stroke="#1c2a24" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M34 96 Q46 88 62 86" fill="none" stroke="#7fae5a" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="32.6" cy="104" rx="7.5" ry="2.2" fill="#1c2a24" opacity="0.25"/><rect x="28.9" y="100" width="2.2" height="4.4" fill="#8a5c30"/><path d="M23.2 100.7 L30 89.7 L36.8 100.7 Z" fill="#2f5d3a" stroke="#1c2a24" stroke-width="0.8" stroke-linejoin="round"/><path d="M24.2 100.4 L30 90.7 L29.3 100.4 Z" fill="#4c8256" opacity="0.8"/><path d="M24.7 94.8 L30 86.2 L35.3 94.8 Z" fill="#2f5d3a" stroke="#1c2a24" stroke-width="0.8" stroke-linejoin="round"/><path d="M25.5 94.5 L30 87.2 L29.5 94.5 Z" fill="#4c8256" opacity="0.8"/><path d="M26.2 89.5 L30 83.4 L33.8 89.5 Z" fill="#2f5d3a" stroke="#1c2a24" stroke-width="0.8" stroke-linejoin="round"/><path d="M26.8 89.2 L30 84.4 L29.6 89.2 Z" fill="#4c8256" opacity="0.8"/>
+  <ellipse cx="114.4" cy="104" rx="6.8" ry="2" fill="#1c2a24" opacity="0.25"/><rect x="111" y="100.4" width="2" height="4" fill="#8a5c30"/><path d="M105.8 101 L112 91 L118.2 101 Z" fill="#2f5d3a" stroke="#1c2a24" stroke-width="0.7" stroke-linejoin="round"/><path d="M106.7 100.7 L112 92 L111.4 100.7 Z" fill="#4c8256" opacity="0.8"/><path d="M107.2 95.6 L112 87.8 L116.8 95.6 Z" fill="#2f5d3a" stroke="#1c2a24" stroke-width="0.7" stroke-linejoin="round"/><path d="M107.9 95.3 L112 88.8 L111.5 95.3 Z" fill="#4c8256" opacity="0.8"/><path d="M108.6 90.8 L112 85.3 L115.4 90.8 Z" fill="#2f5d3a" stroke="#1c2a24" stroke-width="0.7" stroke-linejoin="round"/><path d="M109.1 90.5 L112 86.3 L111.7 90.5 Z" fill="#4c8256" opacity="0.8"/>
+  <path d="M56 88 L59 34 H81 L84 88 Z" fill="#f4f1e8" stroke="#1c2a24" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M75 34 L78 88 H84 L81 34 Z" fill="#b9bcbf" opacity="0.8"/>
+  <path d="M58 52 H82 M57.5 70 H83" stroke="#8a8d91" stroke-width="1.6"/>
+  <rect x="66" y="58" width="8" height="10" rx="4" fill="#17405a" stroke="#1c2a24" stroke-width="1.6"/>
+  <rect x="65" y="76" width="10" height="12" rx="2" fill="#c9955a" stroke="#1c2a24" stroke-width="2"/>
+  <rect x="50" y="26" width="40" height="10" rx="2" fill="#8a8d91" stroke="#1c2a24" stroke-width="3"/>
+  <path d="M54 26 V36 M60 26 V36 M66 26 V36 M72 26 V36 M78 26 V36 M84 26 V36" stroke="#1c2a24" stroke-width="1.4"/>
+  <rect x="55" y="16" width="30" height="10" fill="#f2c94c" stroke="#1c2a24" stroke-width="2.4"/>
+  <path d="M63 16 V26 M70 16 V26 M77 16 V26" stroke="#1c2a24" stroke-width="1.6"/>
+  <path d="M51 17 L70 3 L89 17 Z" fill="#2f5d3a" stroke="#1c2a24" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M70 3 L70 0" stroke="#1c2a24" stroke-width="1.8"/>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" width="120" height="110">
+  <!-- Aarressaaren aarre: hand-inked treasure chest with gold leaf glow. Chest centre (62,80). -->
+  <g stroke="#3b2a1a" stroke-linejoin="round" stroke-linecap="round">
+    <!-- gold-leaf rays -->
+    <g stroke="#c9a14a" stroke-width="3" opacity="0.85">
+      <path d="M62 34 V8 M38 42 L22 22 M86 42 L102 22 M30 60 L8 54 M94 60 L116 54" fill="none"/>
+    </g>
+    <ellipse cx="62" cy="102" rx="44" ry="6" fill="#3b2a1a" opacity="0.25" stroke="none"/>
+    <!-- open lid -->
+    <path d="M24 60 C26 38 98 38 100 60 Z" fill="#8a5a2b" stroke-width="3.4"/>
+    <path d="M34 52 C40 44 84 44 90 52" fill="none" stroke-width="1.2"/>
+    <!-- coins heaped -->
+    <path d="M26 64 C34 46 90 46 98 64 Z" fill="#c9a14a" stroke-width="3"/>
+    <g fill="#e6c977" stroke-width="1.6">
+      <ellipse cx="44" cy="58" rx="7" ry="3"/><ellipse cx="62" cy="53" rx="7" ry="3"/><ellipse cx="80" cy="58" rx="7" ry="3"/><ellipse cx="54" cy="61" rx="6" ry="2.6"/><ellipse cx="71" cy="61" rx="6" ry="2.6"/>
+    </g>
+    <path d="M58 46 l4 -6 l4 6 l-4 4 Z" fill="#9c3b2b" stroke-width="1.8"/>
+    <!-- chest body -->
+    <path d="M22 64 H102 V100 H22 Z" fill="#a66b35" stroke-width="3.4"/>
+    <path d="M22 76 H102 M22 88 H102" fill="none" stroke-width="1.2" opacity="0.7"/>
+    <path d="M34 64 V100 M90 64 V100" fill="none" stroke="#3b2a1a" stroke-width="5"/>
+    <path d="M34 64 V100 M90 64 V100" fill="none" stroke="#c9a14a" stroke-width="2.6"/>
+    <path d="M54 70 H70 V86 H54 Z" fill="#c9a14a" stroke-width="2.4"/>
+    <path d="M62 75 v6" stroke-width="2.4"/>
+    <path d="M70 92 l26 -26 M80 98 l20 -20 M28 98 l8 -8" fill="none" stroke-width="1" opacity="0.45"/>
+  </g>
+</svg>

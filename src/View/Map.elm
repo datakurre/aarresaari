@@ -1,0 +1,1639 @@
+module View.Map exposing
+    ( Flight
+    , Layout
+    , Rect
+    , artCover
+    , coinRevealMs
+    , coinShowMs
+    , convexHull
+    , freeSpot
+    , hitRadii
+    , hullDistance
+    , islandArt
+    , islandArtSize
+    , landingSpot
+    , layout
+    , nodePoint
+    , toPixels
+    , view
+    )
+
+{-| SVG drawing of the treasure map, the only screen of the game, in the comic
+art of `static/art/` (see its README).
+
+The SVG fills the whole viewport. `layout` picks the map orientation (the
+1000x700 drawing, or rotated a quarter turn on portrait screens) so the
+drawing is as large as possible, and returns a viewBox with exactly the
+viewport's aspect ratio, so the sea fills the screen edge to edge.
+
+-}
+
+import Dict
+import Game exposing (Model, Move(..), Phase(..))
+import Html exposing (Html)
+import Html.Attributes
+import Map exposing (Edge, Kind(..), Landmass, Map, Node, SpecialPlace(..), Transport(..))
+import Stone exposing (Stone(..))
+import Svg exposing (Svg, circle, g, line, polygon, svg, text)
+import Svg.Attributes as A
+import Svg.Events exposing (onClick)
+
+
+
+-- LAYOUT
+
+
+{-| A rectangle (CSS pixels or drawing units).
+-}
+type alias Rect =
+    { x : Float, y : Float, w : Float, h : Float }
+
+
+{-| How the map sits in the viewport.
+
+  - `rotated`: the drawing is turned a quarter turn (portrait screens).
+  - `scale`: CSS pixels per drawing unit.
+  - `viewBox`: the visible area in drawing units (the whole viewport).
+  - `artDir`: the theme's art folder, relative to `art/` (`""` for the
+    pirate art, `"../themes/moon/"` for the moon).
+
+-}
+type alias Layout =
+    { rotated : Bool
+    , scale : Float
+    , viewBox : Rect
+    , width : Float
+    , height : Float
+    , artDir : String
+    }
+
+
+{-| Lay out the map in a `width` x `height` viewport.
+-}
+layout : Float -> Float -> Layout
+layout width height =
+    let
+        fit rotated =
+            let
+                ( mw, mh ) =
+                    if rotated then
+                        ( Map.height, Map.width )
+
+                    else
+                        ( Map.width, Map.height )
+
+                -- keep the drawing clear of the frame's coin band and ink rule
+                s =
+                    max 0.01 (min (width / (mw + 2 * frameMargin)) (height / (mh + 2 * frameMargin)))
+            in
+            { rotated = rotated
+            , scale = s
+            , viewBox =
+                { x = -(width / s - mw) / 2
+                , y = -(height / s - mh) / 2
+                , w = width / s
+                , h = height / s
+                }
+            , width = width
+            , height = height
+            , artDir = ""
+            }
+
+        upright =
+            fit False
+
+        turned =
+            fit True
+    in
+    if turned.scale > upright.scale + 0.001 then
+        turned
+
+    else
+        upright
+
+
+{-| Drawing units kept free around the map for the frame (its coin band is 33
+units and its ink rule ends at 39.5).
+-}
+frameMargin : Float
+frameMargin =
+    40
+
+
+{-| Centre line of the frame's coin band, in drawing units from the edge.
+-}
+bandCentre : Float
+bandCentre =
+    19
+
+
+{-| A drawing point in viewport pixels.
+-}
+toPixels : Layout -> ( Float, Float ) -> ( Float, Float )
+toPixels lay ( x, y ) =
+    ( (x - lay.viewBox.x) * lay.scale, (y - lay.viewBox.y) * lay.scale )
+
+
+project : Layout -> ( Float, Float ) -> ( Float, Float )
+project lay ( x, y ) =
+    if lay.rotated then
+        ( Map.height - y, x )
+
+    else
+        ( x, y )
+
+
+{-| Where a node is drawn, in drawing units.
+-}
+nodePoint : Layout -> Map -> Int -> Maybe ( Float, Float )
+nodePoint lay map id =
+    Map.getNode id map |> Maybe.map (nodeXY lay)
+
+
+nodeXY : Layout -> Node -> ( Float, Float )
+nodeXY lay n =
+    project lay ( n.x, n.y )
+
+
+{-| A free sea spot (drawing units) for something `radius` pixels in size:
+at least that far (plus a margin) from every node, route, island shore and
+point in `avoid`, inside the board (clear of the frame band), as close as
+possible to the `prefer` point (pixels). Falls back to the roomiest spot when
+nothing is free enough.
+-}
+freeSpot : Layout -> Map -> List ( Float, Float ) -> Float -> ( Float, Float ) -> ( Float, Float )
+freeSpot lay map avoid radius prefer =
+    landingSpot lay map avoid radius prefer 0
+
+
+{-| Like `freeSpot`, but a `seed` picks among the few best free spots near
+`prefer` (deterministic per seed), so repeated throws land in varied but
+natural places.
+-}
+landingSpot : Layout -> Map -> List ( Float, Float ) -> Float -> ( Float, Float ) -> Int -> ( Float, Float )
+landingSpot lay map avoid radius ( prefX, prefY ) seed =
+    let
+        stepPx =
+            24
+
+        -- keep off the viewport edge and the frame's coin band
+        edge =
+            radius + 12 + frameMargin * lay.scale
+
+        need =
+            (radius + 14) / lay.scale
+
+        points =
+            List.map (nodeXY lay) (Map.nodeList map) ++ avoid
+
+        segments =
+            map.edges
+                |> List.filterMap
+                    (\e ->
+                        Maybe.map2 (\a b -> ( nodeXY lay a, nodeXY lay b ))
+                            (Map.getNode e.from map)
+                            (Map.getNode e.to map)
+                    )
+
+        -- island outlines; the drawn sand reaches 39 units beyond the hull
+        hulls =
+            List.map
+                (\lm ->
+                    lm.nodeIds
+                        |> List.filterMap (\id -> Map.getNode id map |> Maybe.map (nodeXY lay))
+                        |> convexHull
+                )
+                map.landmasses
+
+        columns =
+            List.range 0 (floor ((lay.width - 2 * edge) / stepPx))
+
+        rows =
+            List.range 0 (floor ((lay.height - 2 * edge) / stepPx))
+
+        candidates =
+            List.concatMap
+                (\c ->
+                    List.map
+                        (\r ->
+                            let
+                                px =
+                                    edge + toFloat c * stepPx
+
+                                py =
+                                    edge + toFloat r * stepPx
+
+                                u =
+                                    ( lay.viewBox.x + px / lay.scale, lay.viewBox.y + py / lay.scale )
+                            in
+                            { unit = u
+                            , clearance = clearanceOf u
+                            , corner = sqrt ((px - prefX) ^ 2 + (py - prefY) ^ 2)
+                            }
+                        )
+                        rows
+                )
+                columns
+
+        clearanceOf p =
+            (List.map (\( px, py ) -> sqrt ((px - Tuple.first p) ^ 2 + (py - Tuple.second p) ^ 2)) points
+                ++ List.map (\( a, b ) -> segmentDistance a b p) segments
+                ++ List.map (\hull -> max 0 (hullDistance hull p - 39)) hulls
+            )
+                |> List.minimum
+                |> Maybe.withDefault 1.0e9
+
+        roomy =
+            List.filter (\c -> c.clearance >= need) candidates |> List.sortBy .corner |> List.take 4
+    in
+    case List.drop (modBy (max 1 (List.length roomy)) seed) roomy of
+        best :: _ ->
+            best.unit
+
+        [] ->
+            candidates
+                |> List.sortBy (\c -> -c.clearance)
+                |> List.head
+                |> Maybe.map .unit
+                |> Maybe.withDefault ( lay.viewBox.x + lay.viewBox.w / 2, lay.viewBox.y + lay.viewBox.h / 2 )
+
+
+{-| Distance from a point to a line segment.
+-}
+segmentDistance : ( Float, Float ) -> ( Float, Float ) -> ( Float, Float ) -> Float
+segmentDistance ( ax, ay ) ( bx, by ) ( x, y ) =
+    let
+        dx =
+            bx - ax
+
+        dy =
+            by - ay
+
+        t =
+            clamp 0 1 (((x - ax) * dx + (y - ay) * dy) / max 1.0e-9 (dx * dx + dy * dy))
+    in
+    sqrt ((ax + t * dx - x) ^ 2 + (ay + t * dy - y) ^ 2)
+
+
+
+-- GEOMETRY
+
+
+{-| Distance from a point to a convex polygon (0 inside it).
+-}
+hullDistance : List ( Float, Float ) -> ( Float, Float ) -> Float
+hullDistance hull ( x, y ) =
+    let
+        edges =
+            List.map2 Tuple.pair hull (List.drop 1 hull ++ List.take 1 hull)
+
+        cross ( ( ax, ay ), ( bx, by ) ) =
+            (bx - ax) * (y - ay) - (by - ay) * (x - ax)
+
+        segment ( ( ax, ay ), ( bx, by ) ) =
+            let
+                dx =
+                    bx - ax
+
+                dy =
+                    by - ay
+
+                t =
+                    clamp 0 1 (((x - ax) * dx + (y - ay) * dy) / max 1.0e-9 (dx * dx + dy * dy))
+            in
+            sqrt ((ax + t * dx - x) ^ 2 + (ay + t * dy - y) ^ 2)
+
+        inside =
+            List.length hull >= 3 && (List.all (\e -> cross e >= 0) edges || List.all (\e -> cross e <= 0) edges)
+    in
+    if inside then
+        0
+
+    else
+        List.map segment edges |> List.minimum |> Maybe.withDefault 1.0e9
+
+
+{-| Convex hull (Andrew's monotone chain) of a set of points.
+-}
+convexHull : List ( Float, Float ) -> List ( Float, Float )
+convexHull points =
+    let
+        sorted =
+            List.sort points |> dedupe
+
+        cross ( ax, ay ) ( bx, by ) ( cx, cy ) =
+            (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+
+        -- Builds a half hull; the accumulator is kept newest first.
+        build pts =
+            List.foldl
+                (\p acc ->
+                    let
+                        trim stack =
+                            case stack of
+                                b :: a :: rest ->
+                                    if cross a b p <= 0 then
+                                        trim (a :: rest)
+
+                                    else
+                                        stack
+
+                                _ ->
+                                    stack
+                    in
+                    p :: trim acc
+                )
+                []
+                pts
+    in
+    if List.length sorted < 3 then
+        sorted
+
+    else
+        let
+            lower =
+                build sorted |> List.drop 1
+
+            upper =
+                build (List.reverse sorted) |> List.drop 1
+        in
+        List.reverse lower ++ List.reverse upper
+
+
+dedupe : List ( Float, Float ) -> List ( Float, Float )
+dedupe pts =
+    case pts of
+        a :: b :: rest ->
+            if a == b then
+                dedupe (b :: rest)
+
+            else
+                a :: dedupe (b :: rest)
+
+        _ ->
+            pts
+
+
+{-| Hit radius for each tappable point: half the distance to the nearest
+other tappable point, clamped to 30..60 drawing units, so neighbouring
+targets do not steal each other's taps.
+-}
+hitRadii : List ( Float, Float ) -> List Float
+hitRadii points =
+    List.map
+        (\( x, y ) ->
+            points
+                |> List.filter (\p -> p /= ( x, y ))
+                |> List.map (\( px, py ) -> sqrt ((px - x) ^ 2 + (py - y) ^ 2) / 2)
+                |> List.minimum
+                |> Maybe.withDefault 60
+                |> clamp 30 60
+        )
+        points
+
+
+
+-- VIEW
+
+
+{-| A balloon flight in progress; `launched` switches on the CSS transition.
+-}
+type alias Flight =
+    { from : Int, to : Int, launched : Bool }
+
+
+type alias Config msg =
+    { layout : Layout
+    , game : Model
+    , busy : Bool
+    , flight : Maybe Flight
+    , compass : ( Float, Float )
+    , moving : Bool
+    , facingLeft : Bool
+    , earlyEnd : Maybe Int
+    , moneyDrop : Maybe Int
+    , flipping : Maybe Int
+    , walking : Maybe ( List Int, Int )
+    , decorations : { monster : ( Float, Float ), sketch : ( Float, Float ) }
+    , craft : Craft
+    , flyMode : Bool
+    , themeArt : { seaDecorations : Bool, xMark : Bool, coinBack : String }
+    , onTap : Int -> msg
+    , onCraft : msg
+    , onBackdrop : msg
+    }
+
+
+{-| The theme's flying craft (see `Theme`).
+-}
+type alias Craft =
+    { art : String, flight : String, bob : Float }
+
+
+{-| How the piece is drawn right now.
+-}
+type alias Piece =
+    { hidden : Bool, moving : Bool, facingLeft : Bool, at : Int }
+
+
+num : Float -> String
+num =
+    String.fromFloat
+
+
+nodeRadius : Node -> Float
+nodeRadius n =
+    if Map.isStop n.kind then
+        20
+
+    else
+        12
+
+
+{-| An art image; `dir` is the theme's art folder relative to `art/`.
+-}
+art : String -> String -> Float -> Float -> Float -> Float -> List (Svg.Attribute msg) -> Svg msg
+art dir file x y w h attrs =
+    Svg.image
+        ([ A.xlinkHref ("art/" ++ dir ++ file)
+         , Html.Attributes.attribute "href" ("art/" ++ dir ++ file)
+         , A.x (num x)
+         , A.y (num y)
+         , A.width (num w)
+         , A.height (num h)
+         ]
+            ++ attrs
+        )
+        []
+
+
+{-| The map. While a walk is pending, everything is drawn in a greyed layer
+and only the destinations of this throw and the paths to them (plus the
+piece and the path being walked) are drawn bright on top.
+-}
+view : Config msg -> Html msg
+view config =
+    let
+        lay =
+            config.layout
+
+        game =
+            config.game
+
+        vb =
+            lay.viewBox
+
+        nodes =
+            Map.nodeList game.map
+
+        options =
+            if config.busy then
+                []
+
+            else
+                Game.moveOptions game
+
+        -- the piece walking its picked path: ( path, index of the node it is on )
+        ( walkedPath, pieceAt ) =
+            case config.walking of
+                Just ( path, index ) ->
+                    ( List.take (index + 1) path, List.drop index path |> List.head |> Maybe.withDefault game.position )
+
+                Nothing ->
+                    ( [], game.position )
+
+        -- grey board while a walk is pending or being walked
+        dimmed =
+            case game.phase of
+                Walking _ ->
+                    True
+
+                _ ->
+                    False
+
+        -- the walk's destinations: each tap walks its whole path
+        steps =
+            List.filterMap
+                (\m ->
+                    case m of
+                        WalkTo id ->
+                            Just id
+
+                        _ ->
+                            Nothing
+                )
+                options
+
+        -- flights the player can afford now (only offered in fly mode)
+        affordable =
+            List.filterMap
+                (\m ->
+                    case m of
+                        Fly id ->
+                            Just id
+
+                        _ ->
+                            Nothing
+                )
+                options
+
+        -- the craft and fly mode exist only while a flight is affordable
+        flyLinks =
+            affordable
+
+        flyTargets =
+            if config.flyMode then
+                affordable
+
+            else
+                []
+
+        routes =
+            if dimmed && not config.busy then
+                Game.reachableRoutes game
+
+            else
+                List.map2 Tuple.pair walkedPath (List.drop 1 walkedPath)
+
+        tappable =
+            steps ++ flyTargets
+
+        flyLit =
+            if config.flyMode then
+                flyLinks
+
+            else
+                []
+
+        highlightEdge e =
+            (e.from == game.position && List.member e.to flyLit)
+                || (e.to == game.position && List.member e.from flyLit)
+
+        flightEdge e =
+            case config.flight of
+                Just f ->
+                    e.transport == Air && ((e.from == f.from && e.to == f.to) || (e.from == f.to && e.to == f.from))
+
+                Nothing ->
+                    False
+
+        reachEdge e =
+            List.member ( e.from, e.to ) routes || List.member ( e.to, e.from ) routes
+
+        ctx =
+            { lay = lay, game = game, steps = steps, flyTargets = flyTargets, flipping = config.flipping }
+
+        bright =
+            List.filter (\n -> List.member n.id steps || List.member n.id walkedPath || n.id == game.position) nodes
+
+        ( compassX, compassY ) =
+            config.compass
+    in
+    svg
+        [ A.viewBox (String.join " " (List.map num [ vb.x, vb.y, vb.w, vb.h ]))
+        , A.preserveAspectRatio "xMidYMid meet"
+        , A.class "map"
+        , Html.Attributes.id "map"
+        ]
+        [ Svg.defs []
+            (Svg.pattern [ A.id "seaTile", A.width "240", A.height "240", A.patternUnits "userSpaceOnUse" ]
+                [ art lay.artDir "sea-tile.svg" 0 0 240 240 [] ]
+                :: List.map (islandMask lay game) game.map.landmasses
+            )
+        , g
+            [ A.class
+                (if dimmed then
+                    "map__board map__board--dim"
+
+                 else
+                    "map__board"
+                )
+            ]
+            [ Svg.rect [ A.x (num vb.x), A.y (num vb.y), A.width (num vb.w), A.height (num vb.h), A.class "map__sea", A.fill "url(#seaTile)" ] []
+            , Svg.rect [ A.x (num vb.x), A.y (num vb.y), A.width (num vb.w), A.height (num vb.h), A.class "map__deep" ] []
+            , art lay.artDir "compass-rose.svg" (compassX - 70) (compassY - 70) 140 140 [ A.class "art-piece map__compass" ]
+            , g [] (List.map (viewLandmass lay game "map__coast") game.map.landmasses)
+            , g [] (List.map (viewLandmass lay game "map__land") game.map.landmasses)
+            , g [] (List.map (viewLandmass lay game "map__green") game.map.landmasses)
+            , g [] (List.map (viewGlade lay game) game.map.landmasses)
+            , g [] (List.map (viewIsland lay game) game.map.landmasses)
+            , g [ A.class "routes" ] (List.filterMap (viewEdge lay game (\e -> highlightEdge e || flightEdge e)) game.map.edges)
+            , if config.themeArt.seaDecorations then
+                viewDecorations lay config.decorations
+
+              else
+                text ""
+            , g [] (List.map (viewPort lay) (List.filter (\n -> Map.isStop n.kind && n.kind /= Special Swamp) nodes))
+            , if config.themeArt.xMark then
+                viewXMark lay game
+
+              else
+                text ""
+            , g [] (List.map (viewNode ctx) nodes)
+            ]
+        , if dimmed then
+            g [ A.class "map__lit" ]
+                [ g [ A.class "routes" ] (List.filterMap (viewEdge lay game (always False)) (List.filter reachEdge game.map.edges))
+                , g [] (List.map (viewNode ctx) bright)
+                ]
+
+          else
+            text ""
+        , viewWalkedPath lay game walkedPath
+        , viewEarlyEnd lay game config.earlyEnd
+        , if config.flyMode then
+            -- tapping anywhere but a flight target leaves fly mode
+            Svg.rect [ A.x (num vb.x), A.y (num vb.y), A.width (num vb.w), A.height (num vb.h), A.class "flymode__backdrop", onClick config.onBackdrop ] []
+
+          else
+            text ""
+        , viewHits lay game config.onTap tappable
+        , viewShip lay game { hidden = config.flight /= Nothing, moving = config.moving, facingLeft = config.facingLeft, at = pieceAt }
+        , viewGoal lay game
+        , viewFlyMode lay game config flyLinks
+        , viewFlyable lay game config flyLinks
+        , viewBalloon lay game config.craft config.flight
+        , art lay.artDir "frame.svg" vb.x vb.y vb.w vb.h [ A.class "art-frame", A.preserveAspectRatio "none" ]
+        , viewSlots lay game config.flipping
+        , viewCoinShow lay config.themeArt.coinBack game config.flipping
+        , viewMoney lay game.money config.moneyDrop
+        ]
+
+
+
+-- DECORATIONS
+
+
+{-| A sea serpent (110x62, art centre) and a galleon sketch (80x74) in free
+sea spots found by `freeSpot`.
+-}
+viewDecorations : Layout -> { monster : ( Float, Float ), sketch : ( Float, Float ) } -> Svg msg
+viewDecorations lay { monster, sketch } =
+    let
+        ( mx, my ) =
+            monster
+
+        ( sx, sy ) =
+            sketch
+    in
+    g []
+        [ art lay.artDir "sea-monster.svg" (mx - 55) (my - 31) 110 62 [ A.class "art-piece map__deco" ]
+        , art lay.artDir "ship-sketch.svg" (sx - 40) (sy - 37) 80 74 [ A.class "art-piece map__deco" ]
+        ]
+
+
+{-| "X marks the spot", only once a horseshoe clue has told where the
+treasure lies (so it gives nothing away).
+-}
+viewXMark : Layout -> Model -> Svg msg
+viewXMark lay model =
+    case Dict.toList model.known |> List.filter (\( _, stone ) -> stone == Treasure) |> List.head of
+        Just ( id, _ ) ->
+            case Map.getNode id model.map of
+                Just n ->
+                    let
+                        ( x, y ) =
+                            nodeXY lay n
+                    in
+                    art lay.artDir "x-mark.svg" (x - 25) (y - 25) 50 50 [ A.class "art-piece map__xmark" ]
+
+                Nothing ->
+                    text ""
+
+        Nothing ->
+            text ""
+
+
+
+-- ISLANDS
+
+
+{-| Island art for a landmass, chosen from its shape: a compact island (box
+at most 1.3:1 and up to 10 nodes) gets the small sandbar, a wider one the
+palm or the rocky island, picked by a hash of the landmass (deterministic
+per map, so per seed).
+-}
+islandArt : Int -> Float -> Int -> String
+islandArt hash aspect size =
+    if aspect <= 1.3 && size <= 10 then
+        "island-small.svg"
+
+    else if modBy 2 (abs hash) == 0 then
+        "island-palm.svg"
+
+    else
+        "island-rocky.svg"
+
+
+{-| Native size of each island art file (its viewBox).
+-}
+islandArtSize : String -> ( Float, Float )
+islandArtSize file =
+    case file of
+        "island-palm.svg" ->
+            ( 240, 170 )
+
+        "island-rocky.svg" ->
+            ( 260, 180 )
+
+        _ ->
+            ( 160, 120 )
+
+
+{-| Uniform scale that makes art of size `( artW, artH )` cover a `( w, h )`
+box (by its larger ratio), so the art is never stretched.
+-}
+artCover : ( Float, Float ) -> ( Float, Float ) -> Float
+artCover ( artW, artH ) ( w, h ) =
+    max (w / max 1 artW) (h / max 1 artH)
+
+
+landNodes : Model -> Landmass -> List Node
+landNodes model lm =
+    List.filterMap (\id -> Map.getNode id model.map) lm.nodeIds
+
+
+{-| A hash of the landmass's generated layout (raw coordinates, so it does not
+depend on the screen orientation).
+-}
+landHash : Model -> Landmass -> Int
+landHash model lm =
+    landNodes model lm
+        |> List.foldl (\n acc -> modBy 1000003 (acc * 31 + round (n.x * 7 + n.y * 13))) (lm.id * 7919 + 17)
+
+
+{-| The landmass's padded shape as a mask, so the island art follows the
+generated shoreline (a little inside the sand edge).
+-}
+islandMask : Layout -> Model -> Landmass -> Svg msg
+islandMask lay model lm =
+    Svg.mask [ A.id ("land-" ++ String.fromInt lm.id), A.maskUnits "userSpaceOnUse", A.x "-2000", A.y "-2000", A.width "6000", A.height "6000" ]
+        [ polygon [ A.points (hullPoints lay model lm), A.class "map__mask" ] [] ]
+
+
+hullPoints : Layout -> Model -> Landmass -> String
+hullPoints lay model lm =
+    landNodes model lm
+        |> List.map (nodeXY lay)
+        |> convexHull
+        |> List.map (\( x, y ) -> num x ++ "," ++ num y)
+        |> String.join " "
+
+
+{-| A lighter green glade in the middle of each island: the hull shrunk
+towards its centroid.
+-}
+viewGlade : Layout -> Model -> Landmass -> Svg msg
+viewGlade lay model lm =
+    let
+        pts =
+            List.map (nodeXY lay) (landNodes model lm)
+
+        count =
+            toFloat (max 1 (List.length pts))
+
+        ( cx, cy ) =
+            ( List.sum (List.map Tuple.first pts) / count, List.sum (List.map Tuple.second pts) / count )
+    in
+    polygon
+        [ A.points
+            (convexHull pts
+                |> List.map (\( x, y ) -> num (cx + (x - cx) * 0.55) ++ "," ++ num (cy + (y - cy) * 0.55))
+                |> String.join " "
+            )
+        , A.class "map__glade"
+        ]
+        []
+
+
+{-| Comic island art merged into a generated landmass: scaled UNIFORMLY to
+cover its bounding box around the centroid (never stretched), with a small
+seeded tilt and flip, masked to the hull. Landmasses with 2+ ports also get a small sandbar detail in their
+emptiest spot.
+-}
+viewIsland : Layout -> Model -> Landmass -> Svg msg
+viewIsland lay model lm =
+    let
+        nodes =
+            landNodes model lm
+
+        pts =
+            List.map (nodeXY lay) nodes
+
+        count =
+            toFloat (max 1 (List.length pts))
+
+        ( cx, cy ) =
+            ( List.sum (List.map Tuple.first pts) / count, List.sum (List.map Tuple.second pts) / count )
+
+        span f =
+            (List.maximum (List.map f pts) |> Maybe.withDefault 0) - (List.minimum (List.map f pts) |> Maybe.withDefault 0)
+
+        w =
+            span Tuple.first + 90
+
+        h =
+            span Tuple.second + 90
+
+        hash =
+            landHash model lm
+
+        tilt =
+            toFloat (modBy 13 (hash // 10) - 6)
+
+        flip =
+            if modBy 2 (hash // 100) == 0 then
+                "1"
+
+            else
+                "-1"
+
+        ports =
+            List.length (List.filter (\n -> Map.isStop n.kind && n.kind /= Special Swamp) nodes)
+
+        clearance ( x, y ) =
+            pts |> List.map (\( px, py ) -> sqrt ((px - x) ^ 2 + (py - y) ^ 2)) |> List.minimum |> Maybe.withDefault 0
+
+        detailSpot =
+            convexHull pts
+                |> List.map (\( x, y ) -> ( (x + cx) / 2, (y + cy) / 2 ))
+                |> (::) ( cx, cy )
+                |> List.sortBy (\p -> -(clearance p))
+                |> List.head
+
+        detail =
+            case ( ports >= 2, detailSpot ) of
+                ( True, Just ( dx, dy ) ) ->
+                    [ art lay.artDir "island-small.svg" (dx - 40) (dy - 30) 80 60 [ A.class "art-piece map__island-detail" ] ]
+
+                _ ->
+                    []
+    in
+    g [ A.mask ("url(#land-" ++ String.fromInt lm.id ++ ")") ]
+        (g
+            [ A.transform ("translate(" ++ num cx ++ " " ++ num cy ++ ") rotate(" ++ num tilt ++ ") scale(" ++ flip ++ " 1)") ]
+            [ let
+                file =
+                    islandArt hash (max w h / max 1 (min w h)) (List.length nodes)
+
+                ( artW, artH ) =
+                    islandArtSize file
+
+                k =
+                    artCover ( artW, artH ) ( w, h )
+              in
+              art lay.artDir file (-artW * k / 2) (-artH * k / 2) (artW * k) (artH * k) [ A.class "art-piece map__island" ]
+            ]
+            :: detail
+        )
+
+
+viewLandmass : Layout -> Model -> String -> Landmass -> Svg msg
+viewLandmass lay model cls lm =
+    let
+        pts =
+            lm.nodeIds
+                |> List.filterMap (\id -> Map.getNode id model.map)
+                |> List.map (nodeXY lay)
+                |> convexHull
+                |> List.map (\( x, y ) -> num x ++ "," ++ num y)
+                |> String.join " "
+    in
+    polygon [ A.points pts, A.class cls ] []
+
+
+viewEdge : Layout -> Model -> (Edge -> Bool) -> Edge -> Maybe (Svg msg)
+viewEdge lay model highlighted e =
+    case ( Map.getNode e.from model.map, Map.getNode e.to model.map ) of
+        ( Just a, Just b ) ->
+            let
+                ( ax, ay ) =
+                    nodeXY lay a
+
+                ( bx, by ) =
+                    nodeXY lay b
+
+                kind =
+                    case e.transport of
+                        Land ->
+                            "route route--land"
+
+                        Sea ->
+                            "route route--sea"
+
+                        Air ->
+                            "route route--air"
+            in
+            Just
+                (line
+                    [ A.x1 (num ax)
+                    , A.y1 (num ay)
+                    , A.x2 (num bx)
+                    , A.y2 (num by)
+                    , A.class
+                        (if highlighted e then
+                            kind ++ " route--lit"
+
+                         else
+                            kind
+                        )
+                    ]
+                    []
+                )
+
+        _ ->
+            Nothing
+
+
+{-| A fort or a town standing just above each named place (not the swamp
+dots).
+-}
+viewPort : Layout -> Node -> Svg msg
+viewPort lay n =
+    let
+        ( x, y ) =
+            nodeXY lay n
+
+        file =
+            if n.kind == Start || modBy 2 n.id == 0 then
+                "port-fort.svg"
+
+            else
+                "port-town.svg"
+    in
+    -- 70x60 image, ground point (35, 52) a little above the coin.
+    art lay.artDir file (x - 35) (y - 52 - 14) 70 60 [ A.class "art-piece map__port" ]
+
+
+type alias Ctx =
+    { lay : Layout
+    , game : Model
+    , steps : List Int
+    , flyTargets : List Int
+    , flipping : Maybe Int
+    }
+
+
+coinClass : Stone -> String
+coinClass stone =
+    case stone of
+        Treasure ->
+            "coin--treasure"
+
+        Ruby ->
+            "coin--ruby"
+
+        Emerald ->
+            "coin--emerald"
+
+        Topaz ->
+            "coin--topaz"
+
+        Pirates ->
+            "coin--pirates"
+
+        Horseshoe ->
+            "coin--horseshoe"
+
+        Blank ->
+            "coin--blank"
+
+
+{-| A coin, board-game style: a plain disc in its front colour. Only the
+treasure (the goal) uses the comic chest art (120x110, chest centre at
+(62,80)), so it stands out.
+-}
+coinDisc : String -> Float -> Float -> Float -> Stone -> String -> Svg msg
+coinDisc dir x y r stone extra =
+    if stone == Treasure then
+        let
+            s =
+                r * 2.6 / 110
+        in
+        art dir "coin-treasure.svg" (x - 62 * s) (y - 80 * s + r * 0.4) (120 * s) (110 * s) [ A.class ("art-piece " ++ extra) ]
+
+    else
+        circle [ A.cx (num x), A.cy (num y), A.r (num r), A.class ("coin " ++ coinClass stone ++ " " ++ extra) ] []
+
+
+{-| A face-down coin: the same plain back on every coin.
+-}
+coinBack : Float -> Float -> Float -> String -> Svg msg
+coinBack x y r extra =
+    circle [ A.cx (num x), A.cy (num y), A.r (num r), A.class ("coin coin--back " ++ extra) ] []
+
+
+{-| Timing and size of the coin-opening show, all in one place. The coin
+flies from its node to the board centre growing to `dieScale` times the die
+size, holds its back, flips, holds its face, then shrinks into its border
+slot. Milliseconds; `revealAt` is when the face shows (the flip sound).
+-}
+coinShow :
+    { flyMs : Int
+    , holdBackMs : Int
+    , flipMs : Int
+    , holdFaceMs : Int
+    , returnMs : Int
+    , dieScale : Float
+    , diePx : Float
+    }
+coinShow =
+    { flyMs = 600
+    , holdBackMs = 800
+    , flipMs = 400
+    , holdFaceMs = 500
+    , returnMs = 600
+    , dieScale = 1.5
+    , diePx = 108
+    }
+
+
+{-| Milliseconds from the turn until the coin's face shows.
+-}
+coinRevealMs : Int
+coinRevealMs =
+    coinShow.flyMs + coinShow.holdBackMs + coinShow.flipMs // 2
+
+
+{-| Milliseconds the whole coin show takes.
+-}
+coinShowMs : Int
+coinShowMs =
+    coinShow.flyMs + coinShow.holdBackMs + coinShow.flipMs + coinShow.holdFaceMs + coinShow.returnMs
+
+
+{-| The coin show for the coin just turned (`flipping`), drawn on top of the
+map. One `g` is moved and scaled by CSS animations whose timings come from
+`coinShow` through custom properties; the back (the theme's close-up coin back)
+squashes
+away and the face (plain disc, or the treasure chest) unsquashes.
+-}
+viewCoinShow : Layout -> String -> Model -> Maybe Int -> Svg msg
+viewCoinShow lay backArt model flipping =
+    case ( flipping, flipping |> Maybe.andThen (\id -> Dict.get id model.turned) ) of
+        ( Just id, Just stone ) ->
+            let
+                vb =
+                    lay.viewBox
+
+                r =
+                    Map.getNode id model.map |> Maybe.map nodeRadius |> Maybe.withDefault 12
+
+                ( nx, ny ) =
+                    Map.getNode id model.map |> Maybe.map (nodeXY lay) |> Maybe.withDefault ( 0, 0 )
+
+                ( cx, cy ) =
+                    ( vb.x + vb.w / 2, vb.y + vb.h / 2 )
+
+                ( sx, sy ) =
+                    slotPositions lay (List.length model.collected)
+                        |> List.reverse
+                        |> List.head
+                        |> Maybe.withDefault ( cx, cy )
+
+                big =
+                    coinShow.dieScale * coinShow.diePx / 2 / lay.scale / r
+
+                ms n =
+                    String.fromInt n ++ "ms"
+
+                -- custom properties need the style attribute (Elm's `style` drops them)
+                vars =
+                    cssVars
+                        [ ( "--nx", num nx ++ "px" )
+                        , ( "--ny", num ny ++ "px" )
+                        , ( "--cx", num cx ++ "px" )
+                        , ( "--cy", num cy ++ "px" )
+                        , ( "--sx", num sx ++ "px" )
+                        , ( "--sy", num sy ++ "px" )
+                        , ( "--big", num big )
+                        , ( "--small", num (slotRadius / r) )
+                        , ( "--fly", ms coinShow.flyMs )
+                        , ( "--return", ms coinShow.returnMs )
+                        , ( "--return-at", ms (coinShowMs - coinShow.returnMs) )
+                        , ( "--half", ms (coinShow.flipMs // 2) )
+                        , ( "--flip-at", ms (coinShow.flyMs + coinShow.holdBackMs) )
+                        , ( "--face-at", ms coinRevealMs )
+                        ]
+            in
+            g
+                [ A.class "coinshow", vars ]
+                [ Svg.ellipse [ A.cx "0", A.cy (num (r * 0.9)), A.rx (num r), A.ry (num (r * 0.3)), A.class "coinshow__shadow" ] []
+                , art "" backArt (-r * 200 / 184) (-r * 200 / 184) (r * 400 / 184) (r * 400 / 184) [ A.class "art-piece coinshow__back" ]
+                , g [ A.class "coinshow__front" ] [ coinDisc lay.artDir 0 0 r stone "" ]
+                ]
+
+        _ ->
+            text ""
+
+
+viewNode : Ctx -> Node -> Svg msg
+viewNode ctx n =
+    let
+        ( x, y ) =
+            nodeXY ctx.lay n
+
+        r =
+            nodeRadius n
+
+        at radius cls =
+            circle [ A.cx (num x), A.cy (num y), A.r (num radius), A.class cls ] []
+
+        -- a turned coin leaves its node for the border; the spot stays empty
+        empty =
+            at (r * 0.55) "node node--empty"
+
+        base =
+            case Dict.get n.id ctx.game.turned of
+                Just stone ->
+                    empty
+
+                Nothing ->
+                    if Dict.member n.id ctx.game.stones then
+                        case Dict.get n.id ctx.game.known of
+                            Just stone ->
+                                g [] [ coinBack x y r "", coinDisc ctx.lay.artDir x y (r * 0.55) stone "node__peek" ]
+
+                            Nothing ->
+                                coinBack x y r ""
+
+                    else
+                        at r "node node--empty"
+
+        rings =
+            List.filterMap identity
+                [ if Dict.member n.id ctx.game.known then
+                    Just (at (r + 7) "node__known")
+
+                  else
+                    Nothing
+                , if List.member n.id ctx.steps then
+                    Just (at (r + 14) "node__step")
+
+                  else
+                    Nothing
+                , if List.member n.id ctx.flyTargets then
+                    Just (at (r + 14) "node__fly")
+
+                  else
+                    Nothing
+                ]
+    in
+    g [] (rings ++ [ base ])
+
+
+
+-- BORDER: COLLECTED COINS AND MONEY
+
+
+slotRadius : Float
+slotRadius =
+    16
+
+
+{-| Slots on the board frame for the turned coins: along the top edge, then
+down the right edge (leaving the bottom right for the money), then down the
+left edge (leaving the bottom left for the die), then a second row.
+-}
+slotPositions : Layout -> Int -> List ( Float, Float )
+slotPositions lay count =
+    let
+        vb =
+            lay.viewBox
+
+        gap =
+            slotRadius * 2 + 6
+
+        topY =
+            vb.y + bandCentre
+
+        rightX =
+            vb.x + vb.w - bandCentre
+
+        leftX =
+            vb.x + bandCentre
+
+        along from to =
+            List.range 0 (max -1 (floor ((to - from) / gap)))
+                |> List.map (\i -> from + toFloat i * gap)
+
+        top =
+            along (vb.x + 70 + 48 / lay.scale) (vb.x + vb.w - 70) |> List.map (\x -> ( x, topY ))
+
+        right =
+            along (topY + 60) (vb.y + vb.h - 150) |> List.map (\y -> ( rightX, y ))
+
+        left =
+            along (topY + 60) (vb.y + vb.h - 140 / lay.scale - 20) |> List.map (\y -> ( leftX, y ))
+
+        second =
+            List.map (\( x, y ) -> ( x, y + gap )) top
+
+        all =
+            top ++ right ++ left ++ second
+    in
+    List.take count all
+
+
+{-| The turned coins on the board frame, in turn order. The one being turned
+right now (`flipping`) is still in its coin show (`viewCoinShow`).
+-}
+viewSlots : Layout -> Model -> Maybe Int -> Svg msg
+viewSlots lay model flipping =
+    let
+        order =
+            List.reverse model.collected
+
+        newest =
+            List.head model.collected
+    in
+    g [ A.class "slots" ]
+        (List.map2
+            (\id ( sx, sy ) ->
+                case Dict.get id model.turned of
+                    Just stone ->
+                        -- the coin being shown is still on its way to the slot
+                        if newest == Just id && flipping == Just id then
+                            text ""
+
+                        else
+                            g [ A.class "slot" ] [ coinDisc lay.artDir sx sy slotRadius stone "" ]
+
+                    Nothing ->
+                        text ""
+            )
+            order
+            (slotPositions lay (List.length order))
+        )
+
+
+{-| The purse as a pile on the bottom-right of the frame: one gold coin per
+100 €, ten to a column (1000 €), up to ten columns; above that a green bill
+per further 1000 €. New coins pop in; when money is lost (`dropFrom` is the
+amount before) the lost coins fly off and fade.
+-}
+viewMoney : Layout -> Int -> Maybe Int -> Svg msg
+viewMoney lay money dropFrom =
+    let
+        vb =
+            lay.viewBox
+
+        baseX =
+            vb.x + vb.w - 80
+
+        baseY =
+            vb.y + vb.h - bandCentre
+
+        coinAt i =
+            let
+                column =
+                    i // 10
+
+                level =
+                    modBy 10 i
+            in
+            ( baseX - toFloat column * 38, baseY - toFloat level * 7 )
+
+        coins amount =
+            min 100 (amount // 100)
+
+        bills amount =
+            max 0 ((amount - 10000) // 1000)
+
+        drawCoin cls i =
+            let
+                ( x, y ) =
+                    coinAt i
+            in
+            Svg.ellipse [ A.cx (num x), A.cy (num y), A.rx "16", A.ry "6", A.class cls ] []
+
+        drawBill cls i =
+            Svg.rect
+                [ A.x (num (baseX - 420))
+                , A.y (num (baseY - 8 - toFloat i * 6))
+                , A.width "44"
+                , A.height "18"
+                , A.rx "2"
+                , A.class cls
+                ]
+                []
+
+        lost =
+            case dropFrom of
+                Just before ->
+                    if before > money then
+                        List.map (drawCoin "money__coin money__coin--leaving") (List.range (coins money) (coins before - 1))
+
+                    else
+                        []
+
+                Nothing ->
+                    []
+    in
+    g [ A.class "money", Html.Attributes.attribute "aria-hidden" "true" ]
+        [ g [] (List.map (drawCoin "money__coin") (List.range 0 (coins money - 1)))
+        , g [] (List.map (drawBill "money__bill") (List.range 0 (bills money - 1)))
+        , g [] lost
+        ]
+
+
+{-| The walk so far: one plain line from where the walk began to the piece.
+-}
+viewWalkedPath : Layout -> Model -> List Int -> Svg msg
+viewWalkedPath lay model path =
+    if List.length path < 2 then
+        text ""
+
+    else
+        Svg.polyline
+            [ A.points
+                (path
+                    |> List.filterMap (\id -> Map.getNode id model.map |> Maybe.map (nodeXY lay))
+                    |> List.map (\( x, y ) -> num x ++ "," ++ num y)
+                    |> String.join " "
+                )
+            , A.class "walk-path"
+            ]
+            []
+
+
+{-| Visual cue that a walk ended before all its steps were used (a named
+place, a swamp dot or a blocked route): a red ring bursting at the piece.
+-}
+viewEarlyEnd : Layout -> Model -> Maybe Int -> Svg msg
+viewEarlyEnd lay model early =
+    case early |> Maybe.andThen (\id -> Map.getNode id model.map) of
+        Just n ->
+            let
+                ( x, y ) =
+                    nodeXY lay n
+            in
+            circle [ A.cx (num x), A.cy (num y), A.r (num (nodeRadius n + 16)), A.class "node__early" ] []
+
+        Nothing ->
+            text ""
+
+
+viewHits : Layout -> Model -> (Int -> msg) -> List Int -> Svg msg
+viewHits lay model onTap ids =
+    let
+        points =
+            List.filterMap (\id -> Map.getNode id model.map |> Maybe.map (\n -> ( id, nodeXY lay n ))) ids
+
+        radii =
+            hitRadii (List.map Tuple.second points)
+    in
+    g []
+        (List.map2
+            (\( id, ( x, y ) ) r ->
+                circle
+                    [ A.cx (num x)
+                    , A.cy (num y)
+                    , A.r (num r)
+                    , A.class "node__hit"
+                    , Html.Attributes.attribute "data-node" (String.fromInt id)
+                    , onClick (onTap id)
+                    ]
+                    []
+            )
+            points
+            radii
+        )
+
+
+{-| CSS custom properties as a `style` attribute (Elm's `style` setter cannot
+set custom properties).
+-}
+cssVars : List ( String, String ) -> Svg.Attribute msg
+cssVars pairs =
+    Html.Attributes.attribute "style" (String.join "; " (List.map (\( k, v ) -> k ++ ": " ++ v) pairs))
+
+
+translate : ( Float, Float ) -> Svg.Attribute msg
+translate ( x, y ) =
+    Html.Attributes.style "transform" ("translate(" ++ num x ++ "px, " ++ num y ++ "px)")
+
+
+{-| The piece. On a sea dot or the islet it is the comic sloop (96x96,
+waterline centre at (48, 74)); on land it is the isometric land party from
+the `party-walk.svg` sprite sheet (6 frames of 120x120 side by side, ground
+point (60, 100)), cycling its walk frames while `moving`, breathing when
+still. It faces the direction of travel (`facingLeft` mirrors it). The
+treasure chest rides along once found.
+-}
+viewShip : Layout -> Model -> Piece -> Svg msg
+viewShip lay model piece =
+    let
+        pos =
+            Map.getNode piece.at model.map |> Maybe.map (nodeXY lay) |> Maybe.withDefault ( 0, 0 )
+
+        atSea =
+            case Map.getNode piece.at model.map |> Maybe.map .kind of
+                Just SeaPath ->
+                    True
+
+                Just Island ->
+                    True
+
+                _ ->
+                    False
+
+        facing =
+            if piece.facingLeft then
+                A.transform "scale(-1 1)"
+
+            else
+                A.transform "scale(1 1)"
+
+        figure =
+            if atSea then
+                g [ facing ] [ art lay.artDir "ship.svg" -48 -74 96 96 [ A.class "art-piece art-ship" ] ]
+
+            else
+                g [ facing ]
+                    [ Svg.svg
+                        [ A.x "-48"
+                        , A.y "-80"
+                        , A.width "96"
+                        , A.height "96"
+                        , A.viewBox "0 0 120 120"
+                        , A.overflow "hidden"
+                        , A.class "art-piece"
+                        ]
+                        [ art lay.artDir
+                            "party-walk.svg"
+                            0
+                            0
+                            720
+                            120
+                            [ A.class
+                                (if piece.moving then
+                                    "party party--walking"
+
+                                 else
+                                    "party party--idle"
+                                )
+                            ]
+                        ]
+                    ]
+    in
+    g
+        [ A.class
+            (if piece.hidden then
+                "ship ship--hidden"
+
+             else
+                "ship"
+            )
+        , translate pos
+        ]
+        ([ circle [ A.r "30", A.class "ship__ring" ] [], figure ]
+            ++ (if model.hasTreasure then
+                    [ coinDisc lay.artDir 34 -48 16 Treasure "" ]
+
+                else
+                    []
+               )
+        )
+
+
+{-| When the player can afford a flight from this port, the theme's craft
+waits here, bobbing gently (otherwise it is hidden and the player just
+walks). Tapping it enters fly mode.
+-}
+viewFlyable : Layout -> Model -> Config msg -> List Int -> Svg msg
+viewFlyable lay model config links =
+    case ( links, Map.getNode model.position model.map ) of
+        ( _ :: _, Just n ) ->
+            let
+                ( x, y ) =
+                    nodeXY lay n
+            in
+            g
+                [ translate ( x + 34, y - 18 )
+                , A.class
+                    (if config.flyMode then
+                        "craft-wait craft-wait--active"
+
+                     else
+                        "craft-wait"
+                    )
+                ]
+                [ g [ A.class "craft-bob", cssVars [ ( "--bob", num config.craft.bob ++ "px" ) ] ]
+                    [ art "" config.craft.art -24 -60 48 67 [ A.class "art-piece" ] ]
+                , circle
+                    [ A.cx "0"
+                    , A.cy "-28"
+                    , A.r "42"
+                    , A.class "craft__hit"
+                    , Html.Attributes.attribute "aria-label" "Ilmapallo"
+                    , onClick config.onCraft
+                    ]
+                    []
+                ]
+
+        _ ->
+            text ""
+
+
+{-| Fly mode: every port the craft can fly to is marked as a tappable target
+with its fare as a little pile of gold coins (one per 100 €).
+-}
+viewFlyMode : Layout -> Model -> Config msg -> List Int -> Svg msg
+viewFlyMode lay model config targets =
+    if not config.flyMode then
+        text ""
+
+    else
+        g [ A.class "flymode" ]
+            (List.filterMap
+                (\id ->
+                    Map.getNode id model.map
+                        |> Maybe.map
+                            (\n ->
+                                let
+                                    ( x, y ) =
+                                        nodeXY lay n
+
+                                    pile =
+                                        List.range 0 (Game.airCost // 100 - 1)
+                                            |> List.map
+                                                (\i ->
+                                                    Svg.ellipse
+                                                        [ A.cx (num (x + 38))
+                                                        , A.cy (num (y + 14 - toFloat i * 7))
+                                                        , A.rx "16"
+                                                        , A.ry "6"
+                                                        , A.class "money__coin flymode__coin"
+                                                        ]
+                                                        []
+                                                )
+                                in
+                                g [ A.class "flymode__target" ]
+                                    (circle [ A.cx (num x), A.cy (num y), A.r (num (nodeRadius n + 14)), A.class "node__fly" ] [] :: pile)
+                            )
+                )
+                targets
+            )
+
+
+{-| Once the treasure is carried, the goal ports (the starts) glow with a
+pulsing gold ring and the treasure chest, until it is delivered.
+-}
+viewGoal : Layout -> Model -> Svg msg
+viewGoal lay model =
+    if not model.hasTreasure || Game.isGameOver model then
+        text ""
+
+    else
+        g [ A.class "goal" ]
+            (Map.nodeList model.map
+                |> List.filter (\n -> n.kind == Start)
+                |> List.map
+                    (\n ->
+                        let
+                            ( x, y ) =
+                                nodeXY lay n
+                        in
+                        g []
+                            [ circle [ A.cx (num x), A.cy (num y), A.r "40", A.class "goal__ring" ] []
+                            , art lay.artDir "coin-treasure.svg" (x - 24) (y - 70) 48 44 [ A.class "art-piece goal__chest" ]
+                            ]
+                    )
+            )
+
+
+{-| The hot-air balloon, shown only during a flight. It starts at the
+departure port and moves to the destination by a CSS transition. Art is
+96x134 with the basket centre at (48, 119).
+-}
+viewBalloon : Layout -> Model -> Craft -> Maybe Flight -> Svg msg
+viewBalloon lay model craft flight =
+    case flight of
+        Just f ->
+            let
+                spot id =
+                    Map.getNode id model.map |> Maybe.map (nodeXY lay) |> Maybe.withDefault ( 0, 0 )
+            in
+            g
+                [ A.class
+                    (if f.launched then
+                        "balloon balloon--flying"
+
+                     else
+                        "balloon"
+                    )
+                , translate
+                    (spot
+                        (if f.launched then
+                            f.to
+
+                         else
+                            f.from
+                        )
+                    )
+                ]
+                [ art "" craft.flight -48 -119 96 134 [ A.class "art-piece art-balloon" ] ]
+
+        Nothing ->
+            text ""

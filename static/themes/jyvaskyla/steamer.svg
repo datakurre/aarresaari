@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" width="120" height="110">
+  <!-- Sea decoration (ship-sketch role): a small white lake steamer with a yellow-banded funnel. Waterline y 92. -->
+  <ellipse cx="60" cy="93" rx="46" ry="4" fill="#17405a" opacity="0.35"/>
+  <path d="M14 76 H108 L98 92 H22 Z" fill="#f4f1e8" stroke="#1c2a24" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M16 82 H104" stroke="#9c2b2b" stroke-width="3"/>
+  <rect x="32" y="60" width="52" height="16" fill="#f4f1e8" stroke="#1c2a24" stroke-width="2.4"/>
+  <path d="M38 64 h6 v6 h-6 Z M50 64 h6 v6 h-6 Z M62 64 h6 v6 h-6 Z M74 64 h6 v6 h-6 Z" fill="#17405a"/>
+  <rect x="28" y="56" width="60" height="4" fill="#c9955a" stroke="#1c2a24" stroke-width="1.8"/>
+  <rect x="54" y="30" width="10" height="26" fill="#1c2a24"/>
+  <rect x="54" y="34" width="10" height="5" fill="#f2c94c"/>
+  <path d="M59 26 q-8 -6 -2 -12 q8 -6 0 -12" fill="none" stroke="#b9bcbf" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+  <path d="M100 76 V50 L110 54 L100 58" fill="#2b6e8c" stroke="#1c2a24" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M24 92 q6 3 12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="none" stroke="#a8d0dc" stroke-width="2" stroke-linecap="round"/>
+</svg>

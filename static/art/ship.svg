@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- Player's pirate sloop in treasure-map ink style (bold enough to read as the piece),
+       bow to the right. Waterline centre (60,92). -->
+  <g stroke="#2a1c10" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="60" cy="96" rx="44" ry="6" fill="#2f6b6b" opacity="0.35" stroke="none"/>
+    <!-- hull -->
+    <path d="M12 74 H104 L112 66 L106 82 L92 96 H28 L16 86 Z" fill="#8a5a2b" stroke-width="4"/>
+    <path d="M16 82 H104 M24 89 H96" fill="none" stroke-width="1.6"/>
+    <path d="M28 74 V78 M44 74 V78 M60 74 V78 M76 74 V78" fill="none" stroke="#c9a14a" stroke-width="2.4"/>
+    <path d="M70 92 l18 -14 M82 94 l14 -12" fill="none" stroke-width="1.2" opacity="0.5"/>
+    <!-- mast and sails -->
+    <path d="M56 74 V12" fill="none" stroke-width="4"/>
+    <path d="M60 18 C78 26 84 44 82 64 H60 Z" fill="#f1e3c0" stroke-width="3.4"/>
+    <path d="M52 22 C34 30 26 46 28 64 H52 Z" fill="#f1e3c0" stroke-width="3.4"/>
+    <path d="M66 30 l10 14 M66 42 l12 14 M44 34 l-8 12 M46 46 l-10 12" fill="none" stroke-width="1.2" opacity="0.6"/>
+    <path d="M60 64 L104 66 M56 12 L106 64" fill="none" stroke-width="1.2" opacity="0.7"/>
+    <!-- flag -->
+    <path d="M56 12 L76 8 L72 15 L77 21 L56 22 Z" fill="#9c3b2b" stroke-width="2.6"/>
+    <!-- bow wave -->
+    <path d="M100 96 q6 -4 12 0 M4 96 q6 -4 12 0" fill="none" stroke="#2f6b6b" stroke-width="2.4"/>
+  </g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120" width="140" height="120">
+  <!-- Hand-drawn stone fort with a flag, sepia ink on a faded wash. Ground point (70,104). -->
+  <defs>
+    <pattern id="stone" width="12" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 0.5 H12 M6 0.5 V4.5 M0 4.5 H12 M1 4.5 V8" stroke="#3b2a1a" stroke-width="0.9" opacity="0.45" fill="none"/>
+    </pattern>
+  </defs>
+  <g stroke="#3b2a1a" stroke-linejoin="round" stroke-linecap="round">
+    <!-- ground shadow -->
+    <path d="M26 105 q44 6 88 0" fill="none" stroke-width="2.5" opacity="0.5"/>
+    <!-- side towers -->
+    <path d="M28 104 V58 h6 v-6 h6 v6 h6 v-6 h6 v6 h4 V104 Z" fill="#d8c59a" stroke-width="3.2"/>
+    <path d="M84 104 V58 h4 v-6 h6 v6 h6 v-6 h6 v6 h6 V104 Z" fill="#d8c59a" stroke-width="3.2"/>
+    <!-- curtain wall -->
+    <path d="M56 104 V70 h5 v-6 h6 v6 h6 v-6 h6 v6 h5 V104 Z" fill="#cdb98c" stroke-width="3.2"/>
+    <path d="M30 60 H54 V102 H30 Z M86 60 H110 V102 H86 Z M58 72 H82 V102 H58 Z" fill="url(#stone)" stroke="none"/>
+    <!-- gate and arrow slits -->
+    <path d="M62 104 V90 C62 82 78 82 78 90 V104 Z" fill="#3b2a1a" stroke-width="2.4"/>
+    <path d="M41 72 v10 M97 72 v10" stroke-width="3"/>
+    <!-- hatching on the shaded tower -->
+    <path d="M88 64 l-4 5 M94 64 l-10 12 M100 64 l-16 19 M106 66 l-22 26 M108 74 l-20 24 M108 86 l-12 14" stroke-width="1" opacity="0.55" fill="none"/>
+    <!-- flag -->
+    <path d="M70 64 V22" fill="none" stroke-width="2.8"/>
+    <path d="M70 24 C80 20 88 30 100 25 L96 34 L101 41 C90 46 80 36 70 40 Z" fill="#9c3b2b" stroke-width="2.6"/>
+  </g>
+</svg>

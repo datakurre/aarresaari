@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" width="240" height="170">
+  <!-- Large palm island, 240x170 map units. Transparent, pen-and-ink only (hatching, stipple, palm and hill
+       icons): the game masks it to the generated island shape and the theme
+       multiplies it over the sand/green washes. -->
+  <defs>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+      <path d="M0 2.5 H5" stroke="#3b2a1a" stroke-width="0.7" opacity="0.55"/>
+    </pattern>
+    <pattern id="stip" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="0.7" fill="#3b2a1a" opacity="0.55"/>
+      <circle cx="5" cy="4.5" r="0.55" fill="#3b2a1a" opacity="0.45"/>
+    </pattern>
+    <radialGradient id="fade" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.35" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="palm" fill="none" stroke="#3b2a1a" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0 C1 -8 3 -15 6 -22" stroke-width="2.2"/>
+      <path d="M-1 -5 l3 -1 M1 -11 l3 -1 M3 -16 l3 -1" stroke-width="1"/>
+      <path d="M6 -22 C1 -27 -6 -26 -10 -21 M6 -22 C11 -28 18 -27 21 -22 M6 -22 C5 -29 9 -33 14 -33 M6 -22 C0 -21 -4 -16 -4 -11 M6 -22 C12 -20 15 -15 14 -10" stroke-width="1.7"/>
+      <path d="M-6 -24 l1 2 M-2 -25 l0 2 M14 -26 l-1 2 M18 -24 l-1 2" stroke-width="0.9"/>
+      <path d="M-6 1 q6 -2 12 0" stroke-width="1.1"/>
+    </g>
+    <g id="hill" stroke="#3b2a1a" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M-16 0 C-10 -6 -6 -15 0 -16 C6 -15 10 -6 16 0" fill="#b9a46c" fill-opacity="0.35" stroke-width="1.8"/>
+      <path d="M2 -14 l3 4 M5 -10 l3 4 M7 -6 l3 4 M4 -13 l1 3 M8 -8 l2 3" stroke-width="0.9"/>
+    </g>
+  </defs>
+  <!-- hatched shading on the lee (south-east) side, stipple on the beach side -->
+  <path d="M150 140 C190 132 214 112 214 86 C222 120 196 150 150 152 Z" fill="url(#hatch)"/>
+  <path d="M120 128 C160 132 196 118 206 96 C200 130 160 146 112 140 Z" fill="url(#hatch)"/>
+  <path d="M28 70 C40 46 70 36 96 38 C66 44 46 58 40 80 Z" fill="url(#stip)"/>
+  <path d="M40 126 C60 140 96 146 120 144 C90 150 56 146 34 132 Z" fill="url(#stip)"/>
+  <use href="#hill" x="150" y="78"/>
+  <use href="#hill" x="172" y="86" transform="translate(172 86) scale(0.7) translate(-172 -86)"/>
+  <use href="#palm" x="74" y="98"/>
+  <use href="#palm" x="96" y="84" transform="translate(96 84) scale(0.8) translate(-96 -84)"/>
+  <use href="#palm" x="126" y="118"/>
+  <use href="#palm" x="60" y="70" transform="translate(60 70) scale(0.7) translate(-60 -70)"/>
+  <path d="M100 124 l2 -3 l2 3 M112 104 l2 -3 l2 3 M140 110 l2 -3 l2 3 M84 120 l2 -3 l2 3" stroke="#3b2a1a" stroke-width="0.9" fill="none" opacity="0.7"/>
+</svg>

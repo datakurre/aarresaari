@@ -1,0 +1,139 @@
+{
+  "music-menu": {
+    "title": "Kuunvalo",
+    "key": "D lydian",
+    "bpm": 72,
+    "bars": 16,
+    "instruments": {
+      "FM bell / glass": "melody",
+      "space pad": "chords, two-bar swells",
+      "synth pluck": "quarter-note arpeggio",
+      "deep bass": "roots",
+      "sub pulse": "one soft beat per bar",
+      "cosmic wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -20.5,
+      "pad": -23.3,
+      "bass": -20.7,
+      "arp": -37.8,
+      "drums": -31.5,
+      "sea-wind": -42.7
+    },
+    "stem_peak_dbfs": {
+      "lead": -6.6,
+      "pad": -9.3,
+      "bass": -14.5,
+      "arp": -17.5,
+      "drums": -13.8,
+      "sea-wind": -26.2
+    },
+    "seconds": 53.333
+  },
+  "music-main": {
+    "title": "Meren yli",
+    "key": "A minor",
+    "bpm": 84,
+    "bars": 24,
+    "instruments": {
+      "FM bell / glass": "melody",
+      "synth pluck": "eighth-note arpeggio",
+      "space pad": "held chords",
+      "deep bass": "roots on 1 and 3",
+      "sub pulse + ticks": "heartbeat on 1 and 3, ticks on 2 and 4"
+    },
+    "stem_rms_dbfs": {
+      "lead": -22.8,
+      "pad": -25.1,
+      "bass": -22.5,
+      "arp": -33.7,
+      "drums": -27.2,
+      "sea-wind": -45.0
+    },
+    "stem_peak_dbfs": {
+      "lead": -8.2,
+      "pad": -10.4,
+      "bass": -13.7,
+      "arp": -17.3,
+      "drums": -11.7,
+      "sea-wind": -27.5
+    },
+    "seconds": 68.571
+  },
+  "music-treasure": {
+    "title": "Tähtijalokivi",
+    "key": "E major",
+    "bpm": 66,
+    "bars": 16,
+    "instruments": {
+      "glass + low bell": "melody",
+      "FM bell sparkle": "six-note arpeggio per bar",
+      "space pad": "chords",
+      "deep bass": "roots",
+      "sub pulse": "one per bar"
+    },
+    "stem_rms_dbfs": {
+      "lead": -21.6,
+      "pad": -26.3,
+      "bass": -21.6,
+      "arp": -29.5,
+      "drums": -34.6,
+      "sea-wind": -46.6
+    },
+    "stem_peak_dbfs": {
+      "lead": -6.4,
+      "pad": -10.6,
+      "bass": -14.3,
+      "arp": -17.1,
+      "drums": -16.6,
+      "sea-wind": -29.7
+    },
+    "seconds": 58.182
+  },
+  "music-tension": {
+    "title": "Komeetta",
+    "key": "D minor",
+    "bpm": 92,
+    "bars": 24,
+    "instruments": {
+      "FM bell (inharmonic)": "melody",
+      "low synth pluck": "eighth-note ostinato",
+      "dark pad": "chords",
+      "sub pulse + ticks": "beats 1 and 2.5, eighth ticks",
+      "low wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -25.1,
+      "pad": -24.5,
+      "bass": -28.7,
+      "drums": -24.1,
+      "sea-wind": -41.0
+    },
+    "stem_peak_dbfs": {
+      "lead": -10.1,
+      "pad": -9.1,
+      "bass": -13.5,
+      "drums": -8.1,
+      "sea-wind": -24.2
+    },
+    "seconds": 62.609
+  },
+  "sfx-dice-roll": {
+    "seconds": 0.95
+  },
+  "sfx-coin-flip": {
+    "seconds": 0.42
+  },
+  "sfx-coin-gain": {
+    "seconds": 0.85
+  },
+  "sfx-comet-take": {
+    "seconds": 2.3
+  },
+  "sfx-lander": {
+    "seconds": 2.2
+  },
+  "sfx-win-fanfare": {
+    "seconds": 3.2
+  }
+}

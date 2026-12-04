@@ -1,0 +1,980 @@
+port module Main exposing (Model, Msg(..), dieMove, main, musicFor, soundsFor, tapMove, update, view)
+
+{-| Aarrekartta: the Browser.element wiring around `Game`.
+
+The screen is only the map, the piece and the die. The die rests on a free
+sea spot of the map; drag it and let go to throw it (or just to move it when
+no throw is due). A thrown die flies on to a clean sea spot and rests there. Then tap the highlighted next steps one at a time, walking
+exactly the thrown number (through named places and swamp dots) unless a
+dead end blocks the walk; after the walk the die slides back to its sea spot. A page reload
+is a new game (the seed comes from `Math.random()` in `main.js`).
+
+Sounds and music go out through the `audio` port to `src/audio.js` (Web
+Audio, started on the first tap); the only extra control is a mute icon.
+
+-}
+
+import Browser
+import Browser.Events
+import Browser.Navigation
+import Dice
+import Dict
+import Game exposing (Move(..), Phase(..))
+import Html exposing (Html, div, img, text)
+import Html.Attributes exposing (alt, attribute, class, src, style, tabindex)
+import Html.Events exposing (custom, on, onClick)
+import Json.Decode as D
+import Process
+import Random
+import Stone exposing (Stone(..))
+import Svg
+import Svg.Attributes as SA
+import Task
+import Theme exposing (Theme)
+import View.Map exposing (Flight, Layout)
+
+
+type alias Drag =
+    { startX : Float
+    , startY : Float
+    , grabX : Float
+    , grabY : Float
+    }
+
+
+type alias Model =
+    { game : Game.Model
+    , rolling : Bool
+    , throws : Int
+    , drag : Maybe Drag
+    , dieAt : Maybe ( Float, Float )
+    , width : Float
+    , height : Float
+    , restSpot : ( Float, Float )
+    , compass : ( Float, Float )
+    , decorations : { monster : ( Float, Float ), sketch : ( Float, Float ) }
+    , keepClear : List ( Float, Float )
+    , flight : Maybe Flight
+    , moving : Int
+    , facingLeft : Bool
+    , earlyEnd : Maybe Int
+    , moneyDrop : Maybe Int
+    , muted : Bool
+    , flipping : Maybe Int
+    , walkAnim : Maybe WalkAnim
+    , flyMode : Bool
+    , theme : Theme
+    , themeChosen : Bool
+    }
+
+
+{-| The piece walking a picked path before the move is applied: `index` is
+the node of `path` it stands on.
+-}
+type alias WalkAnim =
+    { dest : Int, path : List Int, index : Int }
+
+
+type Msg
+    = Play Move
+    | RollSettled
+    | DragStart Float Float
+    | DragMove Float Float
+    | DragEnd Float Float
+    | DragCancel
+    | Resized Int Int
+    | Launch
+    | Landed
+    | Arrived Int
+    | ClearEarly
+    | ClearDrop
+    | ToggleMute
+    | FlipDone
+    | WalkTick
+    | EnterFly
+    | ChooseTheme String
+    | NewMap Int
+    | ExitFly
+    | PlaySfx (List String)
+    | Reload
+    | NoOp
+
+
+type alias Flags =
+    { seed : Int, width : Float, height : Float, muted : Bool, theme : String }
+
+
+{-| Audio cues for `src/audio.js`: `kind` is "sfx", "music" or "mute"; `id`
+is a sound id (a file name in `static/audio/` without `.ogg`), or "on"/"off"
+for "mute".
+-}
+port audio : { kind : String, id : String } -> Cmd msg
+
+
+main : Program Flags Model Msg
+main =
+    Browser.element
+        { init =
+            \flags ->
+                ( placeSpots
+                    { game = Game.init flags.seed
+                    , theme = Theme.byName flags.theme
+                    , themeChosen = False
+                    , rolling = False
+                    , throws = 0
+                    , drag = Nothing
+                    , dieAt = Nothing
+                    , width = flags.width
+                    , height = flags.height
+                    , restSpot = ( 0, 0 )
+                    , compass = ( 0, 0 )
+                    , decorations = { monster = ( 0, 0 ), sketch = ( 0, 0 ) }
+                    , keepClear = []
+                    , flight = Nothing
+                    , moving = 0
+                    , facingLeft = False
+                    , earlyEnd = Nothing
+                    , moneyDrop = Nothing
+                    , muted = flags.muted
+                    , flipping = Nothing
+                    , walkAnim = Nothing
+                    , flyMode = False
+                    }
+                , audio { kind = "music", id = musicFor (Theme.byName flags.theme) (Game.init flags.seed) }
+                )
+        , update = updateWithSound
+        , view = view
+        , subscriptions = \_ -> Browser.Events.onResize Resized
+        }
+
+
+{-| Half the die's size in CSS pixels (6.75rem at 16px/rem).
+-}
+dieHalf : Float
+dieHalf =
+    54
+
+
+{-| One step of the walk animation.
+-}
+nextTick : Cmd Msg
+nextTick =
+    Process.sleep 380 |> Task.perform (always WalkTick)
+
+
+destOf : Move -> Int
+destOf move =
+    case move of
+        WalkTo dest ->
+            dest
+
+        _ ->
+            -1
+
+
+{-| Seconds of the die tumble, in milliseconds (matches dice.css).
+-}
+rollMillis : Float
+rollMillis =
+    800
+
+
+mapLayout : Model -> Layout
+mapLayout model =
+    let
+        lay =
+            View.Map.layout model.width model.height
+    in
+    { lay | artDir = model.theme.artDir }
+
+
+{-| Find free sea spots for the compass rose (top right), the resting die
+(bottom left, within thumb reach; the tilted cube looks ~22px wider than its
+box) and the two sea decorations.
+-}
+placeSpots : Model -> Model
+placeSpots model =
+    let
+        lay =
+            mapLayout model
+
+        spot avoid radiusUnits prefer =
+            View.Map.freeSpot lay model.game.map avoid (radiusUnits * lay.scale) prefer
+
+        compass =
+            spot [] 70 ( model.width, 0 )
+
+        -- the mute icon in the top-left corner (30px in)
+        muteButton =
+            ( lay.viewBox.x + 30 / lay.scale, lay.viewBox.y + 30 / lay.scale )
+
+        rest =
+            View.Map.freeSpot lay model.game.map [ compass, muteButton ] (dieHalf + 22) ( 0, model.height )
+
+        monster =
+            spot [ compass, muteButton, rest ] 58 ( model.width * 0.75, model.height * 0.7 )
+
+        sketch =
+            spot [ compass, muteButton, rest, monster ] 45 ( model.width * 0.3, model.height * 0.3 )
+    in
+    { model
+        | compass = compass
+        , restSpot = View.Map.toPixels lay rest
+        , decorations = { monster = monster, sketch = sketch }
+        , keepClear = [ compass, muteButton, monster, sketch ]
+    }
+
+
+{-| Where a thrown die lands (viewport pixels): a clean sea spot (no island,
+route, port or coin, off the frame band) near the middle of the board and the
+release point, picked by a seed so each throw is deterministic but varied.
+-}
+landingFor : Model -> ( Float, Float ) -> ( Float, Float )
+landingFor model ( x, y ) =
+    let
+        lay =
+            mapLayout model
+
+        prefer =
+            ( (x + model.width / 2) / 2, (y + model.height / 2) / 2 )
+    in
+    View.Map.landingSpot lay model.game.map model.keepClear (dieHalf + 22) prefer (model.throws * 7 + model.game.turn)
+        |> View.Map.toPixels lay
+
+
+{-| What throwing the die does now, if anything: roll for a walk, roll to
+escape a trap, take the free sail when it is the only way on, or wait out a
+skipped turn.
+-}
+dieMove : Game.Model -> Maybe Move
+dieMove g =
+    let
+        options =
+            Game.moveOptions g
+    in
+    if g.phase /= Planning then
+        Nothing
+
+    else
+        case List.filter (\m -> List.member m options) [ Throw, RollToEscape, SailFree ] of
+            first :: _ ->
+                Just first
+
+            [] ->
+                if List.member EndTurn options then
+                    Just EndTurn
+
+                else
+                    Nothing
+
+
+{-| What tapping a map node does now: a highlighted destination walks its
+whole path, an air-linked port flies there.
+-}
+tapMove : Game.Model -> Int -> Maybe Move
+tapMove g id =
+    let
+        options =
+            Game.moveOptions g
+    in
+    List.filter (\m -> List.member m options) [ WalkTo id, Fly id ] |> List.head
+
+
+busy : Model -> Bool
+busy model =
+    model.rolling || model.flight /= Nothing || model.walkAnim /= Nothing
+
+
+isWalking : Game.Model -> Bool
+isWalking g =
+    case g.phase of
+        Walking _ ->
+            True
+
+        _ ->
+            False
+
+
+dieCentre : Model -> ( Float, Float )
+dieCentre model =
+    Maybe.withDefault model.restSpot model.dieAt
+
+
+{-| `update`, plus the sound effects and music the change calls for.
+-}
+updateWithSound : Msg -> Model -> ( Model, Cmd Msg )
+updateWithSound msg model =
+    let
+        ( next, cmd ) =
+            update msg model
+
+        sounds =
+            soundsFor model next
+
+        -- a coin was turned: its sounds wait for the reveal in the coin show
+        coinTurned =
+            List.length next.game.collected > List.length model.game.collected
+
+        ( now, atReveal ) =
+            if coinTurned then
+                List.partition (\id -> id == next.theme.sfx.diceRoll || id == next.theme.sfx.balloon) sounds
+
+            else
+                ( sounds, [] )
+
+        delayed =
+            if List.isEmpty atReveal then
+                Cmd.none
+
+            else
+                Process.sleep (toFloat View.Map.coinRevealMs) |> Task.perform (always (PlaySfx atReveal))
+
+        music =
+            if musicFor next.theme next.game /= musicFor model.theme model.game then
+                [ { kind = "music", id = musicFor next.theme next.game } ]
+
+            else
+                []
+    in
+    ( next, Cmd.batch (cmd :: delayed :: List.map audio (List.map (\id -> { kind = "sfx", id = id }) now ++ music)) )
+
+
+{-| Sound effects for a change of the model: the die roll, the coin flip at
+the end of a move (once per walk, played at the reveal of the coin show), the
+balloon, money gained, the pirates, the treasure and the win.
+-}
+soundsFor : Model -> Model -> List String
+soundsFor before after =
+    let
+        g0 =
+            before.game
+
+        g1 =
+            after.game
+
+        newest =
+            if List.length g1.collected > List.length g0.collected then
+                List.head g1.collected |> Maybe.andThen (\id -> Dict.get id g1.turned)
+
+            else
+                Nothing
+
+        when cond id =
+            if cond then
+                [ id ]
+
+            else
+                []
+
+        theme =
+            after.theme
+    in
+    List.concat
+        [ when (after.throws > before.throws) theme.sfx.diceRoll
+        , when (after.flight /= Nothing && before.flight == Nothing) theme.sfx.balloon
+        , when (newest /= Nothing) theme.sfx.coinFlip
+        , when (newest == Just Pirates) theme.sfx.pirates
+        , when (newest == Just Treasure || (Game.isWon g1 && not (Game.isWon g0))) theme.sfx.winFanfare
+        , when (g1.money > g0.money) theme.sfx.coinGain
+        ]
+
+
+{-| The music loop for a game state: the tavern tune when the game is over,
+Shenandoah while carrying the treasure home, the storm tune when broke or in
+the last rounds, otherwise the voyage.
+-}
+musicFor : Theme -> Game.Model -> String
+musicFor theme g =
+    if Game.isGameOver g then
+        theme.music.menu
+
+    else if g.hasTreasure then
+        theme.music.treasureNear
+
+    else if g.money == 0 || g.turn > Game.maxTurns - 15 then
+        theme.music.tension
+
+    else
+        theme.music.mainLoop
+
+
+update : Msg -> Model -> ( Model, Cmd Msg )
+update msg model =
+    -- any move or die drag leaves fly mode
+    case msg of
+        Play _ ->
+            updateModel msg { model | flyMode = False }
+
+        DragStart _ _ ->
+            updateModel msg { model | flyMode = False }
+
+        _ ->
+            updateModel msg model
+
+
+updateModel : Msg -> Model -> ( Model, Cmd Msg )
+updateModel msg model =
+    case msg of
+        ChooseTheme name ->
+            -- a theme chosen before the first throw starts a fresh map
+            ( { model | theme = Theme.byName name, themeChosen = True }
+            , Cmd.batch
+                [ audio { kind = "theme", id = name }
+                , Random.generate NewMap (Random.int 1 2147483646)
+                ]
+            )
+
+        NewMap seed ->
+            ( placeSpots { model | game = Game.init seed, dieAt = Nothing }, Cmd.none )
+
+        EnterFly ->
+            ( { model | flyMode = not (busy model) }, Cmd.none )
+
+        ExitFly ->
+            ( { model | flyMode = False }, Cmd.none )
+
+        Play move ->
+            if busy model then
+                ( model, Cmd.none )
+
+            else
+                case ( move, Game.destinationPath model.game (destOf move) ) of
+                    ( WalkTo dest, Just path ) ->
+                        -- walk the picked path node by node, then apply the move
+                        ( { model | walkAnim = Just { dest = dest, path = path, index = 0 } }, nextTick )
+
+                    _ ->
+                        play move model
+
+        PlaySfx ids ->
+            ( model, Cmd.batch (List.map (\id -> audio { kind = "sfx", id = id }) ids) )
+
+        WalkTick ->
+            case model.walkAnim of
+                Just anim ->
+                    let
+                        index =
+                            anim.index + 1
+
+                        lay =
+                            mapLayout model
+
+                        x i =
+                            List.drop i anim.path
+                                |> List.head
+                                |> Maybe.andThen (View.Map.nodePoint lay model.game.map)
+                                |> Maybe.map Tuple.first
+                                |> Maybe.withDefault 0
+
+                        dx =
+                            x index - x anim.index
+
+                        facing =
+                            if dx < 0 then
+                                True
+
+                            else if dx > 0 then
+                                False
+
+                            else
+                                model.facingLeft
+
+                        stepped =
+                            { model | facingLeft = facing, moving = model.moving + 1 }
+                    in
+                    if index >= List.length anim.path - 1 then
+                        play (WalkTo anim.dest) { stepped | walkAnim = Nothing }
+
+                    else
+                        ( { stepped | walkAnim = Just { anim | index = index } }, nextTick )
+
+                Nothing ->
+                    ( model, Cmd.none )
+
+        RollSettled ->
+            ( { model | rolling = False }, Cmd.none )
+
+        DragStart x y ->
+            if busy model then
+                ( model, Cmd.none )
+
+            else
+                let
+                    ( cx, cy ) =
+                        dieCentre model
+                in
+                ( { model | drag = Just { startX = x, startY = y, grabX = x - cx, grabY = y - cy } }, Cmd.none )
+
+        DragMove x y ->
+            case model.drag of
+                Just d ->
+                    ( { model | dieAt = Just (clampToScreen model ( x - d.grabX, y - d.grabY )) }, Cmd.none )
+
+                Nothing ->
+                    ( model, Cmd.none )
+
+        DragEnd x y ->
+            case model.drag of
+                Just d ->
+                    let
+                        moved =
+                            abs (x - d.startX) + abs (y - d.startY) >= 24
+
+                        onScreen =
+                            x >= 0 && y >= 0 && x <= model.width && y <= model.height
+
+                        released =
+                            { model | drag = Nothing }
+                    in
+                    case ( moved && onScreen, dieMove model.game ) of
+                        ( True, Just move ) ->
+                            -- the die flies on to a clean sea spot near where it was let go
+                            play move { released | dieAt = Just (landingFor model ( x, y )) }
+
+                        _ ->
+                            ( released, Cmd.none )
+
+                Nothing ->
+                    ( model, Cmd.none )
+
+        DragCancel ->
+            ( { model | drag = Nothing }, Cmd.none )
+
+        Resized w h ->
+            ( placeSpots { model | width = toFloat w, height = toFloat h, dieAt = Nothing }, Cmd.none )
+
+        Launch ->
+            ( { model | flight = Maybe.map (\f -> { f | launched = True }) model.flight }, Cmd.none )
+
+        Landed ->
+            ( { model | flight = Nothing }, Cmd.none )
+
+        FlipDone ->
+            ( { model | flipping = Nothing }, Cmd.none )
+
+        ToggleMute ->
+            ( { model | muted = not model.muted }
+            , audio
+                { kind = "mute"
+                , id =
+                    if model.muted then
+                        "off"
+
+                    else
+                        "on"
+                }
+            )
+
+        ClearDrop ->
+            ( { model | moneyDrop = Nothing }, Cmd.none )
+
+        ClearEarly ->
+            ( { model | earlyEnd = Nothing }, Cmd.none )
+
+        Arrived tick ->
+            if tick == model.moving then
+                ( { model | moving = 0 }, Cmd.none )
+
+            else
+                ( model, Cmd.none )
+
+        Reload ->
+            ( model, Browser.Navigation.reload )
+
+        NoOp ->
+            ( model, Cmd.none )
+
+
+clampToScreen : Model -> ( Float, Float ) -> ( Float, Float )
+clampToScreen model ( x, y ) =
+    ( clamp dieHalf (max dieHalf (model.width - dieHalf)) x
+    , clamp dieHalf (max dieHalf (model.height - dieHalf)) y
+    )
+
+
+{-| Apply a move; remember the purse before a loss so the lost coins can fly
+off the pile, and mark a just-turned coin for its flip animation.
+-}
+play : Move -> Model -> ( Model, Cmd Msg )
+play move model =
+    let
+        ( after, cmd ) =
+            playMove move model
+
+        -- a coin was just turned: show its flip and its flight to the border once
+        ( flipped, flipCmd ) =
+            if List.length after.game.collected > List.length model.game.collected then
+                ( { after | flipping = List.head after.game.collected }
+                , Process.sleep (toFloat View.Map.coinShowMs) |> Task.perform (always FlipDone)
+                )
+
+            else
+                ( after, Cmd.none )
+    in
+    if after.game.money < model.game.money then
+        ( { flipped | moneyDrop = Just model.game.money }
+        , Cmd.batch [ cmd, flipCmd, Process.sleep 900 |> Task.perform (always ClearDrop) ]
+        )
+
+    else
+        ( flipped, Cmd.batch [ cmd, flipCmd ] )
+
+
+{-| Apply a move, then animate the piece if it moved: face the direction of
+travel and run the walk cycle for one step.
+-}
+playMove : Move -> Model -> ( Model, Cmd Msg )
+playMove move model =
+    let
+        ( after, cmd ) =
+            applyPlay move model
+    in
+    if after.game.position == model.game.position then
+        ( after, cmd )
+
+    else
+        let
+            lay =
+                mapLayout model
+
+            x id =
+                View.Map.nodePoint lay model.game.map id |> Maybe.map Tuple.first |> Maybe.withDefault 0
+
+            dx =
+                x after.game.position - x model.game.position
+
+            tick =
+                model.moving + 1
+        in
+        ( { after
+            | moving = tick
+            , facingLeft =
+                if destOf move >= 0 then
+                    -- a walked path already faced each of its steps
+                    model.facingLeft
+
+                else if dx < 0 then
+                    True
+
+                else if dx > 0 then
+                    False
+
+                else
+                    model.facingLeft
+          }
+        , Cmd.batch [ cmd, Process.sleep 450 |> Task.perform (always (Arrived tick)) ]
+        )
+
+
+applyPlay : Move -> Model -> ( Model, Cmd Msg )
+applyPlay move model =
+    case Game.tryMove move model.game of
+        Err _ ->
+            ( model, Cmd.none )
+
+        Ok next ->
+            if Just move == dieMove model.game then
+                ( { model | game = next, rolling = True, throws = model.throws + 1 }
+                , Process.sleep rollMillis |> Task.perform (always RollSettled)
+                )
+
+            else
+                let
+                    -- the walk (or flight) is over: the die slides home
+                    settled =
+                        { model | game = next }
+                in
+                case move of
+                    Fly id ->
+                        ( { settled | flight = Just { from = model.game.position, to = id, launched = False } }
+                        , Cmd.batch
+                            [ Process.sleep 40 |> Task.perform (always Launch)
+                            , Process.sleep 1300 |> Task.perform (always Landed)
+                            ]
+                        )
+
+                    WalkTo id ->
+                        case ( model.game.phase, Game.destinationPath model.game id ) of
+                            ( Walking w, Just path ) ->
+                                if w.roll /= Nothing && List.length path - 1 < w.remaining then
+                                    -- a blocked route: the walk could not use every step
+                                    ( { settled | earlyEnd = Just id }, Process.sleep 1500 |> Task.perform (always ClearEarly) )
+
+                                else
+                                    ( settled, Cmd.none )
+
+                            _ ->
+                                ( settled, Cmd.none )
+
+                    _ ->
+                        ( settled, Cmd.none )
+
+
+
+-- VIEW
+
+
+view : Model -> Html Msg
+view model =
+    let
+        g =
+            model.game
+
+        onTap id =
+            case tapMove g id of
+                Just move ->
+                    Play move
+
+                Nothing ->
+                    NoOp
+    in
+    div [ class ("app " ++ model.theme.className), attribute "data-state" (debugState g) ]
+        [ View.Map.view
+            { layout = mapLayout model
+            , game = g
+            , busy = busy model
+            , flight = model.flight
+            , compass = model.compass
+            , moving = model.moving > 0
+            , facingLeft = model.facingLeft
+            , earlyEnd = model.earlyEnd
+            , moneyDrop = model.moneyDrop
+            , flipping = model.flipping
+            , decorations = model.decorations
+            , craft = { art = model.theme.craftArt, flight = model.theme.craftFlight, bob = model.theme.craftBob }
+            , themeArt = { seaDecorations = model.theme.seaDecorations, xMark = model.theme.xMark, coinBack = model.theme.coinBack }
+            , flyMode = model.flyMode
+            , onCraft = EnterFly
+            , onBackdrop = ExitFly
+            , walking = Maybe.map (\a -> ( a.path, a.index )) model.walkAnim
+            , onTap = onTap
+            }
+        , viewDie model
+        , viewMute model.muted
+        , viewChooser model
+        , viewBanner model.theme g
+        ]
+
+
+{-| An invisible summary of the game state, for automated browser checks
+(e.g. "planning skip=2 trap=none").
+-}
+debugState : Game.Model -> String
+debugState g =
+    String.join " "
+        [ case g.phase of
+            Planning ->
+                "planning"
+
+            Walking _ ->
+                "walking"
+
+            Won ->
+                "won"
+
+            Lost ->
+                "lost"
+        , "skip=" ++ String.fromInt g.skipTurns
+        , "trap="
+            ++ (case g.trap of
+                    Just Game.Marooned ->
+                        "marooned"
+
+                    Just Game.InSwamp ->
+                        "swamp"
+
+                    Nothing ->
+                        "none"
+               )
+        ]
+
+
+{-| Before the first throw: pick the theme with big coin-back buttons
+(no text) over a darkened map; the current one is highlighted. Choosing
+starts a new map and removes the chooser (so does throwing the die).
+-}
+viewChooser : Model -> Html Msg
+viewChooser model =
+    if model.themeChosen || model.throws > 0 || Game.isGameOver model.game then
+        text ""
+
+    else
+        div [ class "chooser-layer" ]
+            [ div [ class "chooser__shade" ] []
+            , viewChooserButtons model
+            ]
+
+
+viewChooserButtons : Model -> Html Msg
+viewChooserButtons model =
+    div [ class "chooser" ]
+        (List.map
+            (\( t, label ) ->
+                Html.button
+                    [ class
+                        (if t.name == model.theme.name then
+                            "chooser__opt chooser__opt--active"
+
+                         else
+                            "chooser__opt"
+                        )
+                    , onClick (ChooseTheme t.name)
+                    , attribute "aria-label" label
+                    , attribute "aria-pressed"
+                        (if t.name == model.theme.name then
+                            "true"
+
+                         else
+                            "false"
+                        )
+                    ]
+                    [ img [ class "chooser__coin", src ("art/" ++ t.coinBack), alt "" ] [] ]
+            )
+            [ ( Theme.pirate, "Merirosvokartta" ), ( Theme.moon, "Kuukartta" ), ( Theme.jyvaskyla, "Jyväskylän kartta" ) ]
+        )
+
+
+{-| The mute toggle: a speaker icon, crossed out when muted.
+-}
+viewMute : Bool -> Html Msg
+viewMute muted =
+    Html.button
+        [ class "mute"
+        , onClick ToggleMute
+        , attribute "aria-label"
+            (if muted then
+                "Äänet päälle"
+
+             else
+                "Äänet pois"
+            )
+        , attribute "aria-pressed"
+            (if muted then
+                "true"
+
+             else
+                "false"
+            )
+        ]
+        [ Svg.svg [ SA.viewBox "0 0 24 24", SA.class "mute__icon" ]
+            (Svg.path [ SA.d "M3 9h4l5-4v14l-5-4H3z", SA.class "mute__speaker" ] []
+                :: (if muted then
+                        [ Svg.path [ SA.d "M16 9l5 6M21 9l-5 6", SA.class "mute__wave" ] [] ]
+
+                    else
+                        [ Svg.path [ SA.d "M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12", SA.class "mute__wave" ] [] ]
+                   )
+            )
+        ]
+
+
+pointer : String -> (Float -> Float -> Msg) -> Html.Attribute Msg
+pointer event toMsg =
+    custom event
+        (D.map2 (\x y -> { message = toMsg x y, preventDefault = True, stopPropagation = True })
+            (D.field "clientX" D.float)
+            (D.field "clientY" D.float)
+        )
+
+
+viewDie : Model -> Html Msg
+viewDie model =
+    let
+        move =
+            if busy model then
+                Nothing
+
+            else
+                dieMove model.game
+
+        ( cx, cy ) =
+            dieCentre model
+
+        state =
+            if model.drag /= Nothing then
+                " die-drag--dragging"
+
+            else if model.rolling then
+                ""
+
+            else if isWalking model.game then
+                " die-drag--walk"
+
+            else if move == Nothing then
+                " die-drag--idle"
+
+            else
+                " die-drag--ready"
+
+        keys =
+            case move of
+                Just m ->
+                    [ on "keydown"
+                        (D.field "key" D.string
+                            |> D.andThen
+                                (\k ->
+                                    if k == "Enter" || k == " " then
+                                        D.succeed (Play m)
+
+                                    else
+                                        D.fail "other key"
+                                )
+                        )
+                    , tabindex 0
+                    , attribute "role" "button"
+                    , attribute "aria-label" "Raahaa noppa kartalle ja heitä"
+                    ]
+
+                Nothing ->
+                    []
+    in
+    div
+        ([ class ("die-drag" ++ state)
+         , style "left" (String.fromFloat (cx - dieHalf) ++ "px")
+         , style "top" (String.fromFloat (cy - dieHalf) ++ "px")
+         , pointer "pointerdown" DragStart
+         , pointer "pointermove" DragMove
+         , pointer "pointerup" DragEnd
+         , on "pointercancel" (D.succeed DragCancel)
+         ]
+            ++ keys
+        )
+        [ Dice.view
+            { value = Maybe.withDefault 1 model.game.lastRoll
+            , rolling = model.rolling
+            , throws = model.throws
+            }
+        ]
+
+
+{-| Game over: the map dims and the treasure (won) or the pirates (lost)
+coin rises in the middle; tap anywhere for a new map. No visible text.
+-}
+viewBanner : Theme -> Game.Model -> Html Msg
+viewBanner theme g =
+    if Game.isGameOver g then
+        let
+            ( file, label ) =
+                if Game.isWon g then
+                    ( "art/" ++ theme.artDir ++ "coin-treasure.svg", "Voitit! Aarressaaren aarre on turvassa. Napauta uudelleen." )
+
+                else
+                    ( "art/" ++ theme.artDir ++ "coin-pirates.svg", "Hävisit! Miehistö nousi kapinaan. Napauta uudelleen." )
+        in
+        div
+            [ class
+                (if Game.isWon g then
+                    "endscreen endscreen--won"
+
+                 else
+                    "endscreen endscreen--lost"
+                )
+            , onClick Reload
+            , attribute "role" "button"
+            , attribute "aria-label" label
+            , tabindex 0
+            ]
+            [ img [ class "endscreen__coin", src file, alt "" ] [] ]
+
+    else
+        text ""

@@ -1,0 +1,165 @@
+{
+  "music-menu": {
+    "title": "Kesäilta (original)",
+    "key": "D dorian",
+    "bpm": 108,
+    "meter": "3/4",
+    "bars": 32,
+    "instruments": {
+      "kantele / fiddle": "melody (kantele first, fiddle second)",
+      "accordion reeds": "chords",
+      "kantele": "waltz off-beats",
+      "plucked bass": "roots",
+      "felt drum": "downbeat pulse",
+      "bell": "pentachord motif",
+      "bird chirps + wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -18.5,
+      "pad": -26.0,
+      "bass": -28.1,
+      "arp": -35.0,
+      "drums": -31.1,
+      "bell": -33.8,
+      "birds": -46.8,
+      "sea-wind": -46.9
+    },
+    "stem_peak_dbfs": {
+      "lead": -5.1,
+      "pad": -12.9,
+      "bass": -9.6,
+      "arp": -16.6,
+      "drums": -14.8,
+      "bell": -11.1,
+      "birds": -21.1,
+      "sea-wind": -29.7
+    },
+    "seconds": 53.333
+  },
+  "music-main": {
+    "title": "Järvien yli (original)",
+    "key": "G major (mixolydian touch)",
+    "bpm": 100,
+    "meter": "4/4",
+    "bars": 32,
+    "instruments": {
+      "kantele": "melody, first pass",
+      "fiddle + accordion": "melody, second pass",
+      "accordion reeds": "chords",
+      "plucked bass": "roots and fifths",
+      "kantele (accompaniment)": "off-beat pairs",
+      "felt drum + shaker": "pulse",
+      "bell": "phrase ends",
+      "bird chirps + wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -20.5,
+      "pad": -29.0,
+      "bass": -27.3,
+      "arp": -37.1,
+      "drums": -30.8,
+      "bell": -41.3,
+      "birds": -50.0,
+      "sea-wind": -49.5
+    },
+    "stem_peak_dbfs": {
+      "lead": -5.9,
+      "pad": -14.6,
+      "bass": -9.9,
+      "arp": -18.6,
+      "drums": -13.8,
+      "bell": -21.0,
+      "birds": -26.0,
+      "sea-wind": -32.5
+    },
+    "seconds": 76.8
+  },
+  "music-treasure": {
+    "title": "Helmi (original)",
+    "key": "A major",
+    "bpm": 72,
+    "meter": "4/4",
+    "bars": 16,
+    "instruments": {
+      "fiddle": "melody",
+      "high kantele": "doubling in the second half",
+      "kantele": "eighth-note ripples",
+      "accordion reeds": "chords",
+      "bowed bass": "roots",
+      "felt drum": "one per bar",
+      "bells": "rising pearl motif",
+      "bird chirps + wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -17.3,
+      "pad": -28.1,
+      "bass": -21.1,
+      "arp": -33.4,
+      "drums": -36.4,
+      "bell": -35.0,
+      "birds": -51.9,
+      "sea-wind": -48.5
+    },
+    "stem_peak_dbfs": {
+      "lead": -4.1,
+      "pad": -14.0,
+      "bass": -10.2,
+      "arp": -15.8,
+      "drums": -17.3,
+      "bell": -15.7,
+      "birds": -25.9,
+      "sea-wind": -31.5
+    },
+    "seconds": 53.333
+  },
+  "music-tension": {
+    "title": "Tuulenpuuska (original)",
+    "key": "D aeolian (kantele pentachord)",
+    "bpm": 132,
+    "meter": "5/4",
+    "bars": 24,
+    "instruments": {
+      "kantele / fiddle / accordion": "runo-style melody",
+      "plucked bass": "eighth-note ostinato",
+      "accordion reeds": "chords",
+      "bowed drone": "open fifth D-A",
+      "felt drum + shaker": "pulse",
+      "low wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -20.6,
+      "pad": -28.0,
+      "bass": -21.8,
+      "drums": -26.4,
+      "drone": -24.0,
+      "sea-wind": -43.3
+    },
+    "stem_peak_dbfs": {
+      "lead": -6.9,
+      "pad": -14.3,
+      "bass": -9.0,
+      "drums": -9.1,
+      "drone": -14.1,
+      "sea-wind": -26.3
+    },
+    "seconds": 54.545
+  },
+  "sfx-dice-roll": {
+    "seconds": 0.95
+  },
+  "sfx-coin-flip": {
+    "seconds": 0.5
+  },
+  "sfx-coin-gain": {
+    "seconds": 0.9
+  },
+  "sfx-pirates": {
+    "seconds": 2.4
+  },
+  "sfx-balloon": {
+    "seconds": 1.9
+  },
+  "sfx-win-fanfare": {
+    "seconds": 3.2
+  }
+}

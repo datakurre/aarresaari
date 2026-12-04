@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- Sea/air piece: hovering lunar lander with a gold foil skirt and aurora hover jets, cockpit to the right (mirror to fly left). 120x120, surface (waterline) centre (60,92). -->
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3fb"/>
+      <stop offset="0.6" stop-color="#c9d1dc"/>
+      <stop offset="1" stop-color="#8f99ab"/>
+    </linearGradient>
+    <linearGradient id="foil" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b8962f"/>
+      <stop offset="0.45" stop-color="#f5d76e"/>
+      <stop offset="1" stop-color="#b8962f"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7ef2c0"/>
+      <stop offset="1" stop-color="#2f7f9b"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="0.35" stop-color="#7ef2c0"/>
+      <stop offset="1" stop-color="#2f7f9b" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="pool" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7ef2c0" stop-opacity="0.7"/>
+      <stop offset="0.5" stop-color="#2f7f9b" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#2f7f9b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- glow on the mare below the hover jets -->
+  <ellipse cx="60" cy="93" rx="46" ry="9" fill="url(#pool)"/>
+  <path d="M38 94 Q60 89 82 94" fill="none" stroke="#7ef2c0" stroke-width="1.4" opacity="0.6"/>
+  <!-- hover jets -->
+  <path d="M50 76 Q53 88 56 94 Q59 88 62 76 Z" fill="url(#flame)"/>
+  <path d="M62 76 Q65 86 68 92 Q71 86 74 76 Z" fill="url(#flame)" opacity="0.8"/>
+  <!-- rear thruster puff -->
+  <path d="M16 60 Q8 64 4 60 Q8 56 16 60 Z" fill="url(#flame)" transform="rotate(-90 12 60)" opacity="0.8"/>
+  <g stroke="#101320" stroke-linejoin="round" stroke-linecap="round">
+    <!-- legs -->
+    <path d="M40 70 L26 86 M84 70 L96 86" fill="none" stroke-width="4.6"/>
+    <path d="M40 70 L26 86 M84 70 L96 86" fill="none" stroke="#c9d1dc" stroke-width="2"/>
+    <path d="M20 87 H32 M90 87 H102" fill="none" stroke-width="3.4"/>
+    <!-- foil skirt -->
+    <path d="M30 66 H90 L84 80 H38 Z" fill="url(#foil)" stroke-width="2.8"/>
+    <path d="M42 68 L46 78 M56 68 L57 78 M70 68 L69 78 M82 68 L78 78" fill="none" stroke="#b8962f" stroke-width="1.2"/>
+    <!-- engine bells -->
+    <path d="M50 79 H62 L60 76 H52 Z M62 79 H74 L72 76 H64 Z" fill="#6b7487" stroke-width="1.6"/>
+    <!-- cabin -->
+    <path d="M20 60 L30 40 Q34 34 42 34 H76 Q90 34 98 46 L104 60 Q104 66 98 66 H24 Q18 66 20 60 Z" fill="url(#metal)" stroke-width="3"/>
+    <path d="M76 39 H82 Q91 40 96 50 L98 56 H76 Z" fill="url(#glass)" stroke-width="2"/>
+    <path d="M80 43 Q88 44 91 50" fill="none" stroke="#fff" stroke-width="2" opacity="0.9"/>
+    <path d="M26 58 H70" fill="none" stroke="#8f99ab" stroke-width="1.4"/>
+    <circle cx="40" cy="48" r="4.5" fill="#0b1026" stroke-width="1.8"/>
+    <circle cx="54" cy="48" r="4.5" fill="#0b1026" stroke-width="1.8"/>
+    <circle cx="40" cy="48" r="1.8" fill="#f5d76e" stroke="none"/>
+    <circle cx="54" cy="48" r="1.8" fill="#7ef2c0" stroke="none"/>
+    <!-- fin and mast -->
+    <path d="M28 40 L20 24 H30 L40 34 Z" fill="#2f7f9b" stroke-width="2.4"/>
+    <path d="M64 34 V20" fill="none" stroke-width="2.2"/>
+    <circle cx="64" cy="18" r="3" fill="#f5d76e" stroke-width="1.4"/>
+  </g>
+  <path d="M108 18 Q108.88 21.12 112 22 Q108.88 22.88 108 26 Q107.12 22.88 104 22 Q107.12 21.12 108 18 Z" fill="#eef3fb" opacity="0.85"/>
+</svg>

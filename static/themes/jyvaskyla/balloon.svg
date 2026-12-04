@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" width="100" height="140">
+  <!-- Flight craft: hot-air balloon with blue and white (Finnish) gores and a deep-blue band, wicker basket. Basket centre (50,124). -->
+  <defs>
+    <clipPath id="env"><path d="M50 6 C78 6 94 26 92 48 C90 70 66 82 60 96 H40 C34 82 10 70 8 48 C6 26 22 6 50 6 Z"/></clipPath>
+    <linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#f4f1e8" stop-opacity="0.25"/><stop offset="0.6" stop-color="#1c2a24" stop-opacity="0"/><stop offset="1" stop-color="#1c2a24" stop-opacity="0.25"/></linearGradient>
+  </defs>
+  <g clip-path="url(#env)"><rect width="100" height="100" fill="#f4f1e8"/><path d="M45 4 Q-12.5 50 39 98 L42.5 98 Q7.5 50 46.6 4 Z" fill="#2b6e8c"/><path d="M46.6 4 Q7.5 50 42.5 98 L45.6 98 Q25 50 48 4 Z" fill="#f4f1e8"/><path d="M48 4 Q25 50 45.6 98 L48.2 98 Q40 50 49.2 4 Z" fill="#2b6e8c"/><path d="M49.2 4 Q40 50 48.2 98 L50 98 Q50 50 50 4 Z" fill="#f4f1e8"/><path d="M50 4 Q50 50 50 98 L51.8 98 Q60 50 50.8 4 Z" fill="#2b6e8c"/><path d="M50.8 4 Q60 50 51.8 98 L54.4 98 Q75 50 52 4 Z" fill="#f4f1e8"/><path d="M52 4 Q75 50 54.4 98 L57.5 98 Q92.5 50 53.4 4 Z" fill="#2b6e8c"/><path d="M53.4 4 Q92.5 50 57.5 98 L61 98 Q112.5 50 55 4 Z" fill="#f4f1e8"/><rect x="0" y="40" width="100" height="9" fill="#17405a"/><rect x="0" y="40" width="100" height="2" fill="#f4f1e8" opacity="0.5"/><rect width="100" height="100" fill="url(#shade)"/></g>
+  <path d="M50 6 C78 6 94 26 92 48 C90 70 66 82 60 96 H40 C34 82 10 70 8 48 C6 26 22 6 50 6 Z" fill="none" stroke="#1c2a24" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24 22 Q30 12 42 10" fill="none" stroke="#f4f1e8" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <rect x="38" y="94" width="24" height="6" rx="2" fill="#5d6166" stroke="#1c2a24" stroke-width="2"/>
+  <path d="M40 99 L40 114 M60 99 L60 114 M46 99 L45 114 M54 99 L55 114" stroke="#1c2a24" stroke-width="1.4"/>
+  <path d="M50 112 q-4 -6 0 -12 q4 6 0 12 Z" fill="#f2c94c" stroke="#c06a3a" stroke-width="1"/>
+  <ellipse cx="50" cy="134" rx="16" ry="3" fill="#1c2a24" opacity="0.25"/>
+  <path d="M36 114 H64 L61 132 H39 Z" fill="#c9955a" stroke="#1c2a24" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M37 120 H63 M38 126 H62" stroke="#8a5c30" stroke-width="1.4"/>
+  <path d="M44 114 L43.5 132 M50 114 V132 M56 114 L56.5 132" stroke="#8a5c30" stroke-width="1.2"/>
+  <rect x="34" y="112" width="32" height="4" rx="2" fill="#8a5c30" stroke="#1c2a24" stroke-width="2"/>
+</svg>

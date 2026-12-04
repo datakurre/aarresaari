@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <!-- 'X marks the spot': lingonberry-red cross with an ink outline. Centre (40,40); drawn about 50x50. -->
+  <circle cx="40" cy="40" r="26" fill="#f2c94c" opacity="0.25"/>
+  <path d="M20 20 L60 60 M60 20 L20 60" stroke="#1c2a24" stroke-width="13" stroke-linecap="round"/>
+  <path d="M20 20 L60 60 M60 20 L20 60" stroke="#9c2b2b" stroke-width="8" stroke-linecap="round"/>
+  <path d="M24 22 L36 34 M56 22 L50 28" stroke="#d26a5a" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" width="100" height="140">
+  <!-- Flight visual: glowing star-shaped balloon carrying a small silver pod. 100x140, pod (basket) centre (50,124). -->
+  <defs>
+    <radialGradient id="env" cx="0.38" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#fffbe8"/>
+      <stop offset="0.35" stop-color="#f5d76e"/>
+      <stop offset="1" stop-color="#b8962f"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f5d76e" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#f5d76e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pod" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3fb"/>
+      <stop offset="1" stop-color="#8f99ab"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="52" r="50" fill="url(#halo)"/>
+  <g stroke="#101320" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tethers -->
+    <path d="M27 79 L42 116 M73 79 L58 116 M50 76 V116" fill="none" stroke-width="1.6"/>
+    <!-- envelope -->
+    <path d="M50 6 Q65.28 28.97 91.85 36.4 Q74.73 58.03 75.86 85.6 Q50 76 24.14 85.6 Q25.27 58.03 8.15 36.4 Q34.72 28.97 50 6 Z" fill="url(#env)" stroke-width="3.2"/>
+    <path d="M50 30 Q57.05 42.29 70.92 45.2 Q61.41 55.71 62.93 69.8 Q50 64 37.07 69.8 Q38.59 55.71 29.08 45.2 Q42.95 42.29 50 30 Z" fill="none" stroke="#b8962f" stroke-width="1.6" opacity="0.8"/>
+    <path d="M38 30 Q44 22 50 20" fill="none" stroke="#fff" stroke-width="3" opacity="0.9"/>
+    <!-- pod -->
+    <path d="M38 116 H62 L59 129 Q50 132 41 129 Z" fill="url(#pod)" stroke-width="2.6"/>
+    <path d="M44 120 H56" fill="none" stroke="#2f7f9b" stroke-width="2.4"/>
+    <circle cx="50" cy="124.5" r="1.6" fill="#7ef2c0" stroke="none"/>
+  </g>
+  <path d="M86 11 Q87.1 14.9 91 16 Q87.1 17.1 86 21 Q84.9 17.1 81 16 Q84.9 14.9 86 11 Z" fill="#eef3fb" opacity="0.9"/>
+  <path d="M12 26.5 Q12.77 29.23 15.5 30 Q12.77 30.77 12 33.5 Q11.23 30.77 8.5 30 Q11.23 29.23 12 26.5 Z" fill="#7ef2c0" opacity="0.8"/>
+  <path d="M90 93 Q90.66 95.34 93 96 Q90.66 96.66 90 99 Q89.34 96.66 87 96 Q89.34 95.34 90 93 Z" fill="#eef3fb" opacity="0.7"/>
+</svg>

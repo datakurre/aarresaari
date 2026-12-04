@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Hidden coin (the back): night-blue disc with a silver crescent and stars. 100x100, centre (48,48), r 44, plus an ink drop shadow. -->
+  <defs>
+    <radialGradient id="face" cx="0.35" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#27315a"/>
+      <stop offset="0.6" stop-color="#0b1026"/>
+      <stop offset="1" stop-color="#060818"/>
+    </radialGradient>
+    
+  </defs>
+  <circle cx="52" cy="52" r="44" fill="#101320" opacity="0.55"/>
+  <circle cx="48" cy="48" r="44" fill="url(#face)" stroke="#101320" stroke-width="3"/>
+  <circle cx="48" cy="48" r="37" fill="none" stroke="#c9d1dc" stroke-width="2"/>
+  <circle cx="48" cy="48" r="37" fill="none" stroke="#101320" stroke-width="0.8" opacity="0.4" stroke-dasharray="1.2 3"/>
+  <circle cx="48" cy="48" r="30" fill="none" stroke="#2f7f9b" stroke-width="1.4" opacity="0.8"/>
+  <path d="M56 26 A22 22 0 1 0 56 70 A17 17 0 1 1 56 26 Z" fill="#c9d1dc" stroke="#101320" stroke-width="1.6"/>
+  <circle cx="40" cy="40" r="3" fill="#6b7487" opacity="0.7"/><circle cx="35" cy="56" r="2.2" fill="#6b7487" opacity="0.7"/>
+  <path d="M64 32 Q65.32 36.68 70 38 Q65.32 39.32 64 44 Q62.68 39.32 58 38 Q62.68 36.68 64 32 Z" fill="#f5d76e" opacity="1"/><path d="M70 54.5 Q70.77 57.23 73.5 58 Q70.77 58.77 70 61.5 Q69.23 58.77 66.5 58 Q69.23 57.23 70 54.5 Z" fill="#eef3fb" opacity="1"/><path d="M60 47.8 Q60.48 49.52 62.2 50 Q60.48 50.48 60 52.2 Q59.52 50.48 57.8 50 Q59.52 49.52 60 47.8 Z" fill="#7ef2c0" opacity="1"/>
+  <path d="M20 34 A31 31 0 0 1 44 15" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.55"/>
+</svg>

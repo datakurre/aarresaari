@@ -1,0 +1,150 @@
+{
+  "music-tavern": {
+    "stem_rms_dbfs": {
+      "lead": -21.2,
+      "bass": -25.2,
+      "chords": -31.7,
+      "drums": -24.7,
+      "sea-wind": -45.6
+    },
+    "stem_peak_dbfs": {
+      "lead": -7.9,
+      "bass": -9.4,
+      "chords": -11.6,
+      "drums": -7.6,
+      "sea-wind": -29.6
+    },
+    "song": "What shall we do with the drunken sailor? (trad.)",
+    "key": "D dorian",
+    "meter": "2/4",
+    "bpm": 124,
+    "passes": 4,
+    "instruments": {
+      "accordion lead (pass 1, 4) + offbeat accordion chords": "melody; chord stabs on the 'and' of each beat",
+      "fiddle lead (pass 2, 4, octave up)": "melody",
+      "tin-whistle lead (pass 3, breakdown)": "melody",
+      "plucked bass": "oom-pah: root on beat 1, fifth on beat 2 (quarters)",
+      "bodhran": "low on 1 and 2, high taps on the eighth offbeats, 16th pickups at phrase ends",
+      "tambourine": "backbeat on 2",
+      "shaker": "16ths in passes 2 and 4",
+      "sea-wind noise": "quiet bed"
+    },
+    "seconds": 61.93548752834467
+  },
+  "music-voyage": {
+    "stem_rms_dbfs": {
+      "lead": -19.5,
+      "bass": -27.0,
+      "chords": -27.9,
+      "drums": -27.2,
+      "sea-wind": -41.7
+    },
+    "stem_peak_dbfs": {
+      "lead": -5.7,
+      "bass": -11.5,
+      "chords": -11.0,
+      "drums": -7.9,
+      "sea-wind": -25.9
+    },
+    "song": "Blow the man down (trad.)",
+    "key": "F major",
+    "meter": "6/8",
+    "bpm": "132 (quarter)",
+    "passes": 6,
+    "instruments": {
+      "tin-whistle / fiddle / accordion / celesta leads": "melody, a different lead each pass; accordion plays a diatonic third below in pass 3",
+      "accordion chords": "dotted-quarter chords on 1 and 4 (passes 2,3,5,6)",
+      "warm pad": "sustained bar chords in passes 1 and 4",
+      "plucked bass": "root on 1, fifth on 4 of each 6/8 bar",
+      "bodhran": "DUM-ta-ta-DUM-ta-ta (low on 1 and 4, light taps between)",
+      "shaker": "every eighth, accents on 1 and 4 (passes 2-6)",
+      "tambourine": "on beat 4 in passes 3 and 5",
+      "sea-wind noise": "swelling surf bed; dotted-eighth echo on the lead"
+    },
+    "seconds": 65.45453514739229
+  },
+  "music-treasure": {
+    "stem_rms_dbfs": {
+      "lead": -18.2,
+      "bass": -20.5,
+      "chords": -23.9,
+      "drums": -36.2,
+      "sea-wind": -40.1
+    },
+    "stem_peak_dbfs": {
+      "lead": -5.9,
+      "bass": -11.1,
+      "chords": -9.4,
+      "drums": -13.1,
+      "sea-wind": -23.0
+    },
+    "song": "Shenandoah (trad.)",
+    "key": "E-flat major",
+    "meter": "4/4 (free)",
+    "bpm": 64,
+    "passes": 2,
+    "instruments": {
+      "tin whistle (pass 1) / fiddle + high celesta (pass 2)": "melody",
+      "harp (plucked)": "eighth-note arpeggio root-fifth-octave-tenth every half bar",
+      "bowed double bass": "half-note roots",
+      "string pad": "sustained half-bar chords",
+      "celesta sparkle": "one high chord tone every second bar",
+      "frame drum (low bodhran)": "soft heartbeat on 1 (pass 2 adds beat 3)",
+      "shaker": "soft offbeat eighths (pass 2)",
+      "sea-wind noise": "slow swells, with dotted-eighth echo on the lead"
+    },
+    "seconds": 60.0
+  },
+  "music-storm": {
+    "stem_rms_dbfs": {
+      "bass": -21.1,
+      "chords": -25.5,
+      "drums": -24.8,
+      "lead": -21.8,
+      "amb": -40.4,
+      "sea-wind": -38.9
+    },
+    "stem_peak_dbfs": {
+      "bass": -10.8,
+      "chords": -11.3,
+      "drums": -5.0,
+      "lead": -6.6,
+      "amb": -14.6,
+      "sea-wind": -21.5
+    },
+    "song": "Haul away, Joe (trad.)",
+    "key": "C dorian",
+    "meter": "6/8",
+    "bpm": "138 (quarter)",
+    "passes": 6,
+    "instruments": {
+      "fiddle / accordion / tin-whistle leads": "melody (pass 1 = wind, drone and drum intro; pass 4 = whistle over a sparse breakdown)",
+      "dark pad": "sustained bar chords",
+      "bowed bass": "one sustained root per bar",
+      "bodhran": "rolling 6/8: low on 1 and 4, rising taps between, fills before phrases",
+      "low tom": "a 'wave crash' every second bar",
+      "tambourine": "on 4",
+      "shaker": "every eighth",
+      "thunder + strong wind": "three thunder rolls per loop; heavy wind swells"
+    },
+    "seconds": 62.60868480725624
+  },
+  "sfx-coin-flip": {
+    "seconds": 0.34997732426303857
+  },
+  "sfx-coin-gain": {
+    "seconds": 0.75
+  },
+  "sfx-pirates": {
+    "seconds": 2.4
+  },
+  "sfx-balloon": {
+    "seconds": 2.2
+  },
+  "sfx-dice-roll": {
+    "seconds": 0.9
+  },
+  "sfx-win-fanfare": {
+    "seconds": 3.0
+  }
+}

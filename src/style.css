@@ -1,0 +1,149 @@
+/* Aarrekartta: the map is the whole screen. Pirate palette: deep sea blue,
+   sand, rope brown; theme.css (comic art) is layered on top. Drawing sizes are
+   in SVG units (about 2 units per CSS px on a 360px phone). */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b3d5c; }
+body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-action: none; overscroll-behavior: none; }
+.app { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; }
+
+.map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; touch-action: none; }
+.map__coast { fill: #1a1423; stroke: #1a1423; stroke-width: 78; stroke-linejoin: round; }
+.map__land { fill: #d9c48a; stroke: #d9c48a; stroke-width: 70; stroke-linejoin: round; }
+.map__mask { fill: #fff; stroke: #fff; stroke-width: 48; stroke-linejoin: round; }
+/* Deep water over the sea tile, so the pale sea routes read clearly. */
+.map__deep { fill: #0e5f8a; opacity: 0.5; pointer-events: none; }
+/* Islands: jungle green inside a thin sand shoreline, a lighter glade in the
+   middle, and the comic island art tinted green on top. */
+.map__green { fill: #3f9b4a; stroke: #3f9b4a; stroke-width: 52; stroke-linejoin: round; }
+.map__glade { fill: #7cc46a; stroke: #7cc46a; stroke-width: 30; stroke-linejoin: round; opacity: 0.8; }
+.map__island { mix-blend-mode: luminosity; opacity: 0.55; }
+/* One soft light halo for all routes (a single group filter, cheap). */
+.routes { filter: drop-shadow(0 0 1.5px rgba(255, 244, 214, 0.75)); }
+.map__island-detail { opacity: 0.95; }
+
+/* While a throw is pending the board greys out; `.map__lit` redraws only the
+   reachable routes and end nodes in colour on top. */
+.map__board { transition: filter 0.3s; }
+.map__board--dim { filter: grayscale(0.9) brightness(0.62); }
+.map__lit .route { stroke: #ffcc33; stroke-width: 9; }
+
+/* Theme chooser before the first throw: two big coin backs over a darkened
+   map, no text. The shade lets taps through, so the die can still be thrown. */
+.chooser__shade { position: absolute; inset: 0; z-index: 2; background: rgba(8, 6, 4, 0.62); pointer-events: none; animation: fade-in 0.4s ease-out; }
+.chooser { position: absolute; z-index: 4; left: 50%; top: 38%; transform: translateX(-50%); display: flex; gap: min(1.5rem, 4vw); }
+.chooser__opt { width: min(6.5rem, 26vw); height: min(6.5rem, 26vw); padding: 0; border: none; border-radius: 50%; background: transparent; cursor: pointer; opacity: 0.75; transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s; touch-action: manipulation; }
+.chooser__opt--active { opacity: 1; transform: scale(1.12); box-shadow: 0 0 0 5px #ffcc33, 0 0 22px 6px rgba(255, 204, 51, 0.7); }
+.chooser__opt:focus-visible { outline: 4px solid #ffcc33; outline-offset: 4px; }
+.chooser__coin { display: block; width: 100%; height: 100%; }
+
+/* Mute toggle: a small speaker icon in the top-left corner. */
+.mute { position: absolute; z-index: 3; top: 8px; left: 8px; width: 44px; height: 44px; padding: 8px; border: 3px solid #1a1423; border-radius: 50%; background: #fff4d6; box-shadow: 2px 3px 0 #1a1423; cursor: pointer; touch-action: manipulation; }
+.mute:focus-visible { outline: 3px solid #ffcc33; outline-offset: 2px; }
+.mute__icon { display: block; width: 100%; height: 100%; }
+.mute__speaker { fill: #1a1423; }
+.mute__wave { fill: none; stroke: #1a1423; stroke-width: 2.4; stroke-linecap: round; }
+
+/* Coin show (timings come from View.Map.coinShow as custom properties):
+   fly to the centre growing, hold the back, flip, hold the face, shrink into
+   the border slot. Transforms only, so it stays smooth on phones. */
+.coinshow { pointer-events: none; transform: translate(var(--nx), var(--ny)); animation: coin-to-centre var(--fly) ease-out forwards, coin-to-slot var(--return) ease-in var(--return-at) forwards; }
+.coinshow__back, .coinshow__front { transform-box: fill-box; transform-origin: center; }
+.coinshow__back { animation: coin-squash var(--half) linear var(--flip-at) forwards; }
+.coinshow__front { transform: scaleX(0); animation: coin-unsquash var(--half) linear var(--face-at) forwards; }
+.coinshow__shadow { fill: rgba(26, 20, 35, 0.3); }
+@keyframes coin-to-centre { from { transform: translate(var(--nx), var(--ny)) scale(1); } to { transform: translate(var(--cx), var(--cy)) scale(var(--big)); } }
+@keyframes coin-to-slot { from { transform: translate(var(--cx), var(--cy)) scale(var(--big)); } to { transform: translate(var(--sx), var(--sy)) scale(var(--small)); } }
+@keyframes coin-squash { to { transform: scaleX(0); } }
+@keyframes coin-unsquash { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* The purse pile. */
+.money__coin { fill: #ffcc33; stroke: #1a1423; stroke-width: 2.5; animation: money-in 0.35s ease-out backwards; }
+.money__bill { fill: #2fb35a; stroke: #1a1423; stroke-width: 2.5; animation: money-in 0.35s ease-out backwards; }
+.money__coin--leaving { animation: money-out 0.8s ease-in forwards; }
+@keyframes money-in { from { transform: translateY(-30px); opacity: 0; } }
+@keyframes money-out { to { transform: translate(-40px, -120px) rotate(-30deg); opacity: 0; } }
+.map__compass { opacity: 0.9; }
+
+.route { fill: none; stroke-linecap: round; }
+.route--land { stroke: #4a2a14; stroke-width: 6; }
+.route--sea { stroke: #e8fbff; stroke-width: 5; stroke-dasharray: 20 14; stroke-linecap: butt; }
+.route--air { stroke: #d7263d; stroke-width: 6; stroke-dasharray: 0.1 14; }
+.route--lit { stroke: #f2c14e; stroke-width: 12; }
+
+.node { stroke: #3b2a14; stroke-width: 4; }
+.node--empty { fill: #f2e2b8; }
+.node__peek { opacity: 0.85; }
+.node__known { fill: none; stroke: #f2c14e; stroke-width: 4; stroke-dasharray: 6 6; }
+.node__step { fill: rgba(242, 193, 78, 0.4); stroke: #f2c14e; stroke-width: 6; animation: pulse 1.1s ease-in-out infinite; }
+.node__fly { fill: rgba(255, 255, 255, 0.25); stroke: #fff; stroke-width: 5; stroke-dasharray: 10 6; animation: pulse 1.1s ease-in-out infinite; }
+.node__turned { fill: none; stroke: #fff4d6; stroke-width: 4; }
+.node__hit { fill: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+.coin { stroke: #1a1423; stroke-width: 3; }
+.coin--back { fill: #b8322a; }
+.coin--topaz { fill: #ffb31a; }
+.coin--emerald { fill: #18b46b; }
+.coin--ruby { fill: #e0233f; }
+.coin--pirates { fill: #1a1423; }
+.coin--horseshoe { fill: #9b5a2a; }
+.coin--blank { fill: #fff4d6; }
+.walk-path { fill: none; stroke: #1a1423; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+.node__early { fill: none; stroke: #d7263d; stroke-width: 8; animation: early-burst 1.5s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes early-burst { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+
+
+.ship { transition: transform 0.25s ease-out; pointer-events: none; }
+.ship--hidden { opacity: 0; }
+.ship__ring { fill: none; stroke: #fff; stroke-width: 7; }
+
+.balloon { pointer-events: none; }
+/* The craft waiting at a port when a flight is possible: a gentle bob. */
+.craft-wait { cursor: pointer; }
+.craft-wait .art-piece { pointer-events: none; }
+.craft__hit { fill: transparent; cursor: pointer; }
+.craft-wait--active .craft-bob { filter: drop-shadow(0 0 6px #ffcc33); }
+/* Fly mode: targets with their fare as a coin pile. */
+.flymode { pointer-events: none; }
+.flymode__backdrop { fill: transparent; }
+.flymode__coin { animation: none; }
+/* The goal ports once the treasure is carried. */
+.goal { pointer-events: none; }
+.goal__ring { fill: rgba(255, 204, 51, 0.25); stroke: #ffcc33; stroke-width: 7; animation: pulse 1.1s ease-in-out infinite; }
+.craft-bob { animation: craft-bob 1.8s ease-in-out infinite alternate; }
+@keyframes craft-bob { from { transform: translateY(0); } to { transform: translateY(calc(-1 * var(--bob))); } }
+.balloon--flying { transition: transform 1.2s ease-in-out; }
+
+@keyframes pulse { 50% { opacity: 0.45; } }
+
+/* The die lies on the map: Main positions `.die-drag` (left/top) on a free
+   sea spot; when thrown it flies on (this transition) to a clean landing spot
+   while it tumbles, and rests there. */
+.die-drag { position: absolute; z-index: 2; touch-action: none; cursor: grab; border-radius: 1.2rem; transition: left 0.7s cubic-bezier(0.2, 0.8, 0.3, 1), top 0.7s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.3s; }
+.die-drag:focus-visible { outline: 4px solid #f2c14e; outline-offset: 4px; }
+.die-drag--dragging { cursor: grabbing; z-index: 3; transition: none; }
+.die-drag--dragging .die { transform: scale(1.08); }
+/* No opacity on the 3D die (it would show the hidden faces through). */
+.die-drag--walk { pointer-events: none; }
+.die-drag--walk .die, .die-drag--idle .die { filter: grayscale(0.85) brightness(0.85); }
+.die-drag--ready .die { animation: die-wiggle 2.4s ease-in-out infinite; }
+@keyframes die-wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-6deg); } 90% { transform: rotate(6deg); } 95% { transform: rotate(-3deg); } }
+
+.endscreen { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; background: rgba(11, 20, 35, 0.6); cursor: pointer; animation: fade-in 0.6s ease-out; }
+.endscreen__coin { width: min(50vw, 50vh, 16rem); height: auto; filter: drop-shadow(0 0 2rem #ffcc33); animation: end-pulse 1.4s ease-in-out infinite alternate; }
+.endscreen--lost .endscreen__coin { filter: drop-shadow(0 0 2rem #d7263d) grayscale(0.3); }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes end-pulse { to { transform: scale(1.08) rotate(-4deg); } }
+
+/* Land party sprite sheet (static/art/party-walk.svg): 6 frames of 120 units. */
+.party--walking { animation: party-walk 0.45s steps(6) infinite; }
+.party--idle { animation: party-breathe 2.2s ease-in-out infinite; transform-origin: 60px 100px; }
+@keyframes party-walk { to { transform: translateX(-720px); } }
+@keyframes party-breathe { 50% { transform: scale(1, 1.035); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ship, .balloon--flying, .die-drag { transition: none; }
+  .die-drag--ready .die, .party--walking, .party--idle, .endscreen__coin { animation: none; }
+  .node__step, .node__fly, .node__early, .money__coin, .money__bill, .craft-bob, .goal__ring { animation: none; }
+  .coinshow { animation-duration: 1ms, 1ms; }
+  .map__board { transition: none; }
+}

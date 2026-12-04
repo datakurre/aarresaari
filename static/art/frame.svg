@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <!-- Treasure-map board border, drawn over the whole map <image> (pointer-events none).
+       Deliberately NO viewBox: one user unit = one map drawing unit and every edge is
+       placed in percentages / nested <svg x="100%">, so it fits any aspect ratio without
+       stretching the corners (works with preserveAspectRatio="none").
+       From the outer edge inwards (drawing units, approximate because the lines wobble):
+         0-9    torn, uneven parchment edge over a dark tabletop, with a burnt-paper rim
+         0-32   coin band: parchment with the faded wash of age (slot centres at 19)
+         33-35  hand-inked outer border line, 37-38 thinner inner line (irregular pen)
+         38-110 a faint age wash fading onto the map
+       Corners: curled parchment scrolls with inked flourishes, about 70x70. -->
+  <defs>
+    <!-- irregular pen: low-frequency wander plus a little nib jitter -->
+    <filter id="pen" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.014" numOctaves="2" seed="11" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.25" numOctaves="1" seed="2" result="j"/>
+      <feDisplacementMap in="d" in2="j" scale="1.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- torn paper: a ragged, uneven edge -->
+    <filter id="tear" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.04" numOctaves="4" seed="5" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="13" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="burn" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.04" numOctaves="4" seed="5" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="13" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="4"/>
+    </filter>
+    <!-- blotchy age wash -->
+    <filter id="age" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="3" seed="9" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.28  0 0 0 0 0.12  0 0 0 2.2 -0.9" result="b"/>
+      <feComposite in="b" in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.16  0 0 0 0 0.10  0 0 0 -1.2 0.7"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <linearGradient id="roll" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a6236"/>
+      <stop offset="0.3" stop-color="#f3e4c0"/>
+      <stop offset="0.55" stop-color="#e2cb98"/>
+      <stop offset="1" stop-color="#6b4422"/>
+    </linearGradient>
+
+    <!-- One curled corner, drawn for the top-left; mirrored for the others.
+         The paper corner has rolled up along the diagonal into a scroll. -->
+    <g id="corner" stroke-linecap="round" stroke-linejoin="round">
+      <!-- bare table where the corner rolled away, with a burnt lip -->
+      <path d="M0 0 H50 C40 10 32 20 25 25 C20 32 10 40 0 50 Z" fill="#241608"/>
+      <!-- the scroll roll along the diagonal -->
+      <g transform="translate(27 27) rotate(-45) scale(0.62 0.9)">
+        <path d="M-52 -10 C-20 -13 20 -13 52 -10 L52 10 C20 13 -20 13 -52 10 Z" fill="url(#roll)" stroke="#3b2a1a" stroke-width="2"/>
+        <path d="M-40 -4 C-10 -6 12 -6 40 -4 M-36 5 C-10 7 14 7 38 5" fill="none" stroke="#6b4422" stroke-width="0.9" opacity="0.7"/>
+        <!-- spiral end caps -->
+        <g fill="#efe0bb" stroke="#3b2a1a" stroke-width="1.8">
+          <ellipse cx="-52" cy="0" rx="6" ry="10.5"/>
+          <ellipse cx="52" cy="0" rx="6" ry="10.5"/>
+        </g>
+        <path d="M-52 -6 C-48 -6 -47 4 -52 4 C-55 4 -55 -2 -52 -2 C-50 -2 -50 1 -52 1" fill="none" stroke="#3b2a1a" stroke-width="1.2"/>
+        <path d="M52 -6 C56 -6 57 4 52 4 C49 4 49 -2 52 -2 C54 -2 54 1 52 1" fill="none" stroke="#3b2a1a" stroke-width="1.2"/>
+      </g>
+      <!-- inked scroll flourishes leaving the corner along both borders -->
+      <g fill="none" stroke="#3b2a1a" stroke-width="1.7">
+        <path d="M74 35 C84 26 98 28 100 36 C102 43 93 46 89 41 C86 37 90 33 94 35"/>
+        <path d="M100 36 C108 38 116 35 124 36" stroke-width="1.2"/>
+        <path d="M35 74 C26 84 28 98 36 100 C43 102 46 93 41 89 C37 86 33 90 35 94"/>
+        <path d="M36 100 C38 108 35 116 36 124" stroke-width="1.2"/>
+        <path d="M64 46 C72 50 78 56 80 64 M46 64 C50 72 56 78 64 80" stroke-width="1.3"/>
+        <path d="M80 64 c4 -1 6 2 4 5 c-2 2 -5 0 -4 -2 M64 80 c-1 4 2 6 5 4 c2 -2 0 -5 -2 -4" stroke-width="1.2"/>
+      </g>
+      <g fill="#9c3b2b" stroke="#3b2a1a" stroke-width="1">
+        <path d="M84 64 l3 -3 l3 3 l-3 3 Z"/>
+        <path d="M64 84 l3 -3 l3 3 l-3 3 Z"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- the faded wash of age, bleeding a little onto the map -->
+  <rect width="100%" height="100%" fill="none" stroke="#8a5a2b" stroke-width="150" opacity="0.22" filter="url(#soft)"/>
+  <rect width="100%" height="100%" fill="none" stroke="#000" stroke-width="140" filter="url(#age)" opacity="0.35"/>
+
+  <!-- coin band, then the hand-inked double border (strokes centred on the edge, the
+       outer half is off-canvas; the whole group is pushed through the irregular pen) -->
+  <g filter="url(#pen)">
+    <rect width="100%" height="100%" fill="none" stroke="#3b2a1a" stroke-width="76"/>
+    <rect width="100%" height="100%" fill="none" stroke="#e9d8ae" stroke-width="73"/>
+    <rect width="100%" height="100%" fill="none" stroke="#3b2a1a" stroke-width="70"/>
+    <rect width="100%" height="100%" fill="none" stroke="#e3cf9f" stroke-width="66"/>
+  </g>
+  <!-- age on the band: blotches, grain, a soft inset shadow from the outer edge -->
+  <rect width="100%" height="100%" fill="none" stroke="#000" stroke-width="64" filter="url(#age)" opacity="0.5"/>
+  <rect width="100%" height="100%" fill="none" stroke="#000" stroke-width="64" filter="url(#grain)" opacity="0.35"/>
+
+  <!-- burnt-paper rim and the torn edge over a dark tabletop -->
+  <rect width="100%" height="100%" fill="none" stroke="#5a2e12" stroke-width="30" opacity="0.65" filter="url(#burn)"/>
+  <rect width="100%" height="100%" fill="none" stroke="#241608" stroke-width="15" filter="url(#tear)"/>
+
+  <!-- curled scroll corners -->
+  <use href="#corner"/>
+  <svg x="100%" overflow="visible"><use href="#corner" transform="scale(-1 1)"/></svg>
+  <svg y="100%" overflow="visible"><use href="#corner" transform="scale(1 -1)"/></svg>
+  <svg x="100%" y="100%" overflow="visible"><use href="#corner" transform="scale(-1 -1)"/></svg>
+</svg>

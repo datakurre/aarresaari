@@ -1,0 +1,20 @@
+import { defineConfig } from 'vite';
+import elm from 'vite-plugin-elm';
+
+// Relative base so the build works under https://<user>.github.io/Aarrekartta/
+export default defineConfig({
+  base: './',
+  // static/ holds files copied verbatim to dist/ (manifest, icons, sw.js)
+  publicDir: 'static',
+  plugins: [elm()],
+  server: {
+    port: 8000,
+    strictPort: true,
+    // listen on the LAN too, so a phone on the same network can test touch controls
+    host: true,
+  },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+  },
+});

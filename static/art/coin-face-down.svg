@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Face-down coin: a plain round token with the same uniform back on every coin
+       (Afrikan tähti disc look, no decoration). Centre (48,48), r 44, soft shadow. -->
+  <ellipse cx="51" cy="52" rx="44" ry="44" fill="#3b2a1a" opacity="0.3"/>
+  <circle cx="48" cy="48" r="44" fill="#9c3b2b" stroke="#3b2a1a" stroke-width="4"/>
+  <circle cx="48" cy="48" r="38" fill="none" stroke="#7d2c20" stroke-width="2"/>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Seamless 200x200 sea tile for the treasure map: aged parchment with a faded
+       teal wash, paper grain, hand-inked wave strokes, stipple dots and a
+       latitude/longitude hairline along the tile edges (a grid every tile). -->
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.16  0 0 0 0 0.10  0 0 0 -1.1 0.62"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="blot" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="3" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.18  0 0 0 0 0.42  0 0 0 0 0.42  0 0 0 1.6 -0.55"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="3" r="0.75" fill="#2f6b6b" opacity="0.45"/>
+      <circle cx="7" cy="8" r="0.6" fill="#2f6b6b" opacity="0.35"/>
+    </pattern>
+    <g id="wave" fill="none" stroke="#245858" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+      <path d="M0 0 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0"/>
+      <path d="M4 6 q5 -5 10 0 q5 -5 10 0" stroke-width="1.4" opacity="0.7"/>
+    </g>
+  </defs>
+  <!-- parchment with a faded teal sea wash -->
+  <rect width="200" height="200" fill="#e6dcb8"/>
+  <rect width="200" height="200" fill="#2f6b6b" opacity="0.15"/>
+  <rect width="200" height="200" fill="#fff" filter="url(#blot)" opacity="0.4"/>
+  <rect width="200" height="200" fill="#fff" filter="url(#grain)" opacity="0.5"/>
+  <!-- stipple -->
+  <rect x="0" y="100" width="100" height="100" fill="url(#dots)"/>
+  <rect x="100" y="0" width="100" height="100" fill="url(#dots)"/>
+  <!-- hand-inked waves -->
+  <use href="#wave" x="22" y="34"/>
+  <use href="#wave" x="128" y="58"/>
+  <use href="#wave" x="46" y="122"/>
+  <use href="#wave" x="140" y="164"/>
+  <use href="#wave" x="150" y="112" opacity="0.6"/>
+  <use href="#wave" x="12" y="178" opacity="0.6"/>
+  <path d="M86 84 q4 -5 8 0 M98 90 q4 -5 8 0" fill="none" stroke="#2f6b6b" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+  <!-- latitude / longitude hairlines on the tile edges -->
+  <path d="M0 0.4 H200 M0.4 0 V200" stroke="#3b2a1a" stroke-width="0.8" opacity="0.32"/>
+  <path d="M100 0 V3 M0 100 H3 M50 0 V1.8 M150 0 V1.8 M0 50 H1.8 M0 150 H1.8" stroke="#3b2a1a" stroke-width="0.8" opacity="0.4"/>
+</svg>
