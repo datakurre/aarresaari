@@ -2,7 +2,7 @@
 // Network first: index.html and the hashed JS/CSS are always fetched fresh when
 // online; the cache is only an offline fallback. (The map seed comes from
 // Math.random() at page load, so even an offline reload draws a new map.)
-var CACHE = 'aarrekartta-v7';
+var CACHE = 'aarrekartta-v8';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
@@ -47,6 +47,21 @@ var SHELL = [
   'audio/sfx-win-fanfare.ogg',
   'coins/moon-back.svg',
   'coins/pirate-back.svg',
+  'coins/faces/moon-blank.webp',
+  'coins/faces/moon-emerald.webp',
+  'coins/faces/moon-gold.webp',
+  'coins/faces/moon-horseshoe.webp',
+  'coins/faces/moon-pirates.webp',
+  'coins/faces/moon-ruby.webp',
+  'coins/faces/moon-silver.webp',
+  'coins/faces/moon-treasure.webp',
+  'coins/faces/pirate-blank.webp',
+  'coins/faces/pirate-emerald.webp',
+  'coins/faces/pirate-horseshoe.webp',
+  'coins/faces/pirate-pirates.webp',
+  'coins/faces/pirate-ruby.webp',
+  'coins/faces/pirate-topaz.webp',
+  'coins/faces/pirate-treasure.webp',
   'themes/moon/balloon-star.svg',
   'themes/moon/balloon.svg',
   'themes/moon/board-sea.svg',

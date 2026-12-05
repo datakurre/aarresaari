@@ -160,7 +160,8 @@ class Coin:
 
     # relief helpers
     def raise_(self, hmap):
-        self.h = np.maximum(self.h, hmap)
+        """Raise relief; zero (or less) means no relief, so grooves stay."""
+        self.h = np.where(hmap > 1e-6, np.maximum(self.h, hmap), self.h)
 
     def add(self, hmap):
         self.h = self.h + hmap
@@ -216,7 +217,7 @@ DARK = dict(type="metal", color=(0.20, 0.19, 0.18), rough=0.42, tarnish=(0.03, 0
             rub=(0.62, 0.60, 0.56))
 DARK_SILVER = dict(type="metal", color=(0.30, 0.32, 0.36), rough=0.36, tarnish=(0.04, 0.045, 0.06),
                    rub=(0.78, 0.80, 0.84))
-PEWTER = dict(type="metal", color=(0.72, 0.66, 0.55), rough=0.34, tarnish=(0.20, 0.17, 0.12))
+PEWTER = dict(type="metal", color=(0.80, 0.69, 0.50), rough=0.34, tarnish=(0.20, 0.17, 0.12))
 
 
 def enamel(rgb, rough=0.2):
@@ -268,11 +269,14 @@ def gem_coin(theme, cut, color, ior, deco, density=20.0):
             a = math.pi / 8 + i * math.pi / 4
             c.raise_(plateau(sd_circle(0.72 * math.cos(a), 0.72 * math.sin(a), 0.03), 0.03, 0.03))
     elif deco == "petals":
-        for i in range(10):
-            a = i * 2 * math.pi / 10
-            px, py = 0.58 * math.cos(a), 0.58 * math.sin(a)
-            sd = sd_box(px, py, 0.16, 0.055, 0.05, ang=a)
-            c.raise_(chisel(sd, 0.04, 0.055))
+        for i in range(12):
+            a = i * 2 * math.pi / 12
+            px, py = 0.60 * math.cos(a), 0.60 * math.sin(a)
+            nx, ny = -math.sin(a) * 0.13, math.cos(a) * 0.13
+            sd = np.maximum(sd_circle(px + nx, py + ny, 0.19), sd_circle(px - nx, py - ny, 0.19))
+            c.raise_(chisel(sd, 0.04, 0.06))
+            c.carve(np.maximum(sd_capsule(px - 0.1 * math.cos(a), py - 0.1 * math.sin(a),
+                                          px + 0.1 * math.cos(a), py + 0.1 * math.sin(a), 0.004), sd), 0.01, 0.004)
     elif deco == "aurora":
         wave = np.sin(TH * 9 + R * 30) * 0.5 + 0.5
         c.detail += 0.7 * ((np.abs(((R * 40 + wave * 2.5) % 2) - 1)) < 0.35) * ((R > 0.45) & (R < 0.70))
@@ -290,7 +294,8 @@ def gem_coin(theme, cut, color, ior, deco, density=20.0):
     else:  # oval
         outline, kind = round_outline(0.30, 16, sx=0.95, sy=1.2), "brilliant"
     c.gem(outline, 0, 0, color, ior, kind, foil=0, density=density)
-    mats = {"base": base, 0: GOLD_BRIGHT if pirate else dict(SILVER, rough=0.12)}
+    # polished silver foil under the gem (as in old foiled settings) keeps it luminous
+    mats = {"base": base, 0: dict(SILVER, rough=0.08)}
     return c, mats
 
 
@@ -323,18 +328,18 @@ def design(name):
 
     if kind in ("topaz", "emerald", "ruby") and pirate:
         cut, col, ior, deco = {
-            "topaz": ("round", (1.0, 0.72, 0.10), 1.62, "rays"),
-            "emerald": ("octagon", (0.06, 0.62, 0.22), 1.58, "steps"),
+            "topaz": ("round", (1.0, 0.72, 0.04), 1.62, "rays"),
+            "emerald": ("octagon", (0.12, 0.80, 0.35), 1.58, "steps"),
             "ruby": ("oval", (0.80, 0.02, 0.06), 1.77, "petals"),
         }[kind]
-        return gem_coin(th, cut, col, ior, deco, 8.0 if kind == "topaz" else 20.0)
+        return gem_coin(th, cut, col, ior, deco, {"topaz": 5.0, "emerald": 7.0, "ruby": 20.0}[kind])
 
     if kind in ("ruby", "emerald") and not pirate:
         cut, col, ior, deco = {
             "ruby": ("round", srgb("#e2546f"), 1.77, "stars"),
-            "emerald": ("octagon", srgb("#4fd9a0"), 1.58, "aurora"),
+            "emerald": ("octagon", srgb("#8ef5c8"), 1.58, "aurora"),
         }[kind]
-        return gem_coin(th, cut, col, ior, deco)
+        return gem_coin(th, cut, col, ior, deco, 14.0 if kind == "ruby" else 5.0)
 
     if kind == "pirates" and pirate:
         c = Coin(rim_h=0.05)
@@ -482,8 +487,8 @@ def design(name):
             for px, py, s in ((0.52, 0.48, 0.06), (-0.55, 0.45, 0.05), (0.0, -0.66, 0.05), (-0.6, -0.3, 0.04), (0.6, -0.3, 0.04)):
                 c.raise_(chisel(sd_poly(star_pts(px, py, 4, s, s * 0.3)), 0.04, s * 0.3))
             return c, {"base": SILVER}
-        sunburst(c, 0.25, 0.74, 48, 0.018)
-        sd = sd_poly(star_pts(0, 0, 8, 0.52, 0.24, rot=math.pi / 2))
+        sunburst(c, 0.64, 0.76, 48, 0.018)
+        sd = sd_poly(star_pts(0, 0, 8, 0.60, 0.26, rot=math.pi / 2))
         c.raise_(chisel(sd, 0.10, 0.24))
         c.raise_(plateau(sd_circle(0, 0, 0.07), 0.12, 0.07))
         return c, {"base": dict(GOLD_BRIGHT, color=srgb("#f2cf6a"), rough=0.24)}
@@ -544,9 +549,9 @@ def design(name):
         c.raise_(plateau(ring, 0.02, 0.012))
         c.layer(0, soft(np.maximum(R - 0.81, 0.77 - R)))
         star = star_pts(0, 0, 5, 0.40, 0.18)
-        c.gem(star, 0, 0, srgb("#f5c84a"), 1.6, kind="star", foil=0, z=0.035, crown=0.07, pav=0.07, seat=0.06,
+        c.gem(star, 0, 0, (1.0, 0.78, 0.18), 1.6, kind="star", foil=0, density=5.0, z=0.035, crown=0.07, pav=0.07, seat=0.06,
               lip=0.06, bezel_w=0.04)
-        c.gem(round_outline(0.075, 12), 0, 0, srgb("#7ef2c0"), 1.55, kind="cabochon", z=0.105, crown=0.05, pav=0.01,
+        c.gem(round_outline(0.09, 12), 0, 0, srgb("#7ef2c0"), 1.55, density=4.0, kind="cabochon", z=0.105, crown=0.05, pav=0.01,
               setting=False)
         return c, {"base": dict(GOLD_BRIGHT, color=srgb("#f2cf6a"), rough=0.22), 0: SILVER}
 

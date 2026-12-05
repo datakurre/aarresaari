@@ -1,0 +1,57 @@
+# Coin faces (close-up)
+
+Physically based renders of the revealed coin faces, shown big in the middle of the
+board after the coin back (`../pirate-back.svg`, `../moon-back.svg`) flips.
+No text or numbers. Vite copies `static/` as is, so at runtime the files are at
+`coins/faces/<theme>-<type>.webp`.
+
+## Method
+
+Blender 5.2.3 (nixpkgs) with Cycles, built by `tools/coins/render_faces.py`;
+`tools/coins/build.sh [samples]` renders all of them and converts to WebP.
+
+- Each coin is a height field (numpy signed-distance shapes: rim, milled/reeded edge,
+  bead or star ring, relief, engraving) turned into a 900×900-quad mesh, plus layer masks
+  for a second metal, enamels and stone, and a fine bump map (lathe lines, hatching,
+  grain). Procedural noise adds wear, small scratches and roughness variation; recesses
+  are tarnished and high points rubbed bright.
+- Metals: Principled BSDF, metallic 1, roughness 0.18–0.42 (gold, silver, steel, pewter,
+  blackened silver). Enamel: dielectric with a clear coat. Moon rock: rough stone.
+- Gems: faceted glass meshes (round brilliant, octagonal step cut, oval, five-point star,
+  cabochon), IOR 1.55–1.77, volume absorption for the colour, in a bezel cup with a
+  polished silver foil.
+- Light: procedural studio world (soft box upper left, strip light right, dim sky) plus
+  a key area light from the upper left and a cool fill from the lower right.
+- Camera: 85 mm, straight down. Coin centre at the image centre, radius 92% of half
+  the width (the same 184/200 framing as the backs). Transparent background, no shadow.
+- Render: 800×800, 96 samples, OpenImageDenoise, AgX view with the Punchy look,
+  PNG RGBA → WebP (`cwebp -q 85 -alpha_q 90 -m 6`).
+
+## Files
+
+| File | Bytes | Design |
+| --- | --- | --- |
+| `pirate-topaz.webp` | 74 460 | Gold coin, round amber-yellow topaz, sunburst rays, bead ring |
+| `pirate-emerald.webp` | 68 360 | Gold coin, step-cut emerald, concentric rings and dots |
+| `pirate-ruby.webp` | 61 858 | Gold coin, oval ruby, ring of twelve chased leaves |
+| `pirate-pirates.webp` | 47 310 | Blackened silver token, skull and crossbones, red enamel ring, hammered field |
+| `pirate-horseshoe.webp` | 52 160 | Gold rim, blue enamel field, steel horseshoe with nail holes, gold stars |
+| `pirate-blank.webp` | 67 554 | Plain worn pewter disc with a rim and lathe marks |
+| `pirate-treasure.webp` | 73 986 | Gold medallion: chest with brown enamel wood, heaped coins, ruby, rays, rope ring |
+| `moon-silver.webp` | 91 760 | Silver coin, chiselled five-point star, small stars, star ring |
+| `moon-gold.webp` | 117 746 | Star-gold coin, chiselled eight-point star, ray ring |
+| `moon-ruby.webp` | 78 632 | Silver coin, round ruby, scattered four-point stars |
+| `moon-emerald.webp` | 58 018 | Silver coin, mint aurora emerald, wave guilloche, star ring |
+| `moon-pirates.webp` | 45 422 | Dark silver, navy enamel space, grumpy comet, red enamel ring |
+| `moon-horseshoe.webp` | 43 602 | Silver rim, teal enamel, gold crescent moon, gold stars |
+| `moon-blank.webp` | 44 998 | Silver rim, grey moon-rock field with craters |
+| `moon-treasure.webp` | 80 660 | Gold medallion, star-shaped gem with a mint cabochon, rays, silver ring |
+
+The moon theme's `topaz` role uses `moon-gold.webp`, as `coin-topaz.svg` = `coin-gold.svg`
+there.
+
+## Use
+
+Show as `<img>` / SVG `<image>` at 800 px or smaller, scaled down. The face and
+the back share the same framing, so they can swap at the 90° point of the flip with
+the same box (`x = y = -r·200/184`, `size = r·400/184`).

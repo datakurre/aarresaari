@@ -1,10 +1,12 @@
-module Theme exposing (Music, Sfx, Theme, all, byName, jyvaskyla, moon, pirate)
+module Theme exposing (Music, Sfx, Theme, all, byName, coinFace, jyvaskyla, moon, pirate)
 
 {-| A theme's sounds and flying craft. The game asks the active theme for its
 sound ids and sends them to `src/audio.js`, which plays
 `static/audio/<id>.ogg`; a new theme can ship its own tracks and craft art
 without game code changes.
 -}
+
+import Stone exposing (Stone(..))
 
 
 {-| Music loops for the game moments.
@@ -37,8 +39,9 @@ drawing units) the waiting craft bobs up and down. Art files are in
 The other fields: `name` (stored choice), `className` (the `.app` root class
 its CSS is scoped to), `artDir` (map art folder relative to `art/`; the map
 uses the same file names in every folder), `coinBack` (the close-up coin back,
-relative to `art/`), and whether the theme has the sea decorations and the
-"X marks the spot" art. Sound and craft ids are relative to `audio/` and
+relative to `art/`), whether the theme has the sea decorations and the
+"X marks the spot" art, and `coinFaces`: the file prefix of its rendered coin
+faces in `static/coins/faces/` (`Nothing`: flat discs). Sound and craft ids are relative to `audio/` and
 `art/`, so `../themes/<name>/...` reaches a theme folder.
 
 -}
@@ -54,6 +57,7 @@ type alias Theme =
     , craftArt : String
     , craftFlight : String
     , craftBob : Float
+    , coinFaces : Maybe String
     }
 
 
@@ -84,6 +88,7 @@ pirate =
     , craftArt = "balloon.svg"
     , craftFlight = "balloon.svg"
     , craftBob = 8
+    , coinFaces = Just "pirate"
     }
 
 
@@ -115,6 +120,7 @@ moon =
     , craftArt = "../themes/moon/balloon-star.svg"
     , craftFlight = "../themes/moon/balloon-star.svg"
     , craftBob = 6
+    , coinFaces = Just "moon"
     }
 
 
@@ -147,7 +153,45 @@ jyvaskyla =
     , craftArt = "../themes/jyvaskyla/balloon.svg"
     , craftFlight = "../themes/jyvaskyla/balloon.svg"
     , craftBob = 7
+    , coinFaces = Nothing
     }
+
+
+{-| The rendered close-up face of a turned coin (relative to `art/`), if the
+theme has them: `coins/faces/<prefix>-<type>.webp`. The moon calls its topaz
+"gold".
+-}
+coinFace : Theme -> Stone -> Maybe String
+coinFace theme stone =
+    let
+        kind =
+            case stone of
+                Treasure ->
+                    "treasure"
+
+                Ruby ->
+                    "ruby"
+
+                Emerald ->
+                    "emerald"
+
+                Topaz ->
+                    if theme.coinFaces == Just "moon" then
+                        "gold"
+
+                    else
+                        "topaz"
+
+                Pirates ->
+                    "pirates"
+
+                Horseshoe ->
+                    "horseshoe"
+
+                Blank ->
+                    "blank"
+    in
+    Maybe.map (\prefix -> "../coins/faces/" ++ prefix ++ "-" ++ kind ++ ".webp") theme.coinFaces
 
 
 {-| Every theme, in the order the chooser shows them.

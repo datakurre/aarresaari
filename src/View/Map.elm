@@ -417,7 +417,7 @@ type alias Config msg =
     , decorations : { monster : ( Float, Float ), sketch : ( Float, Float ) }
     , craft : Craft
     , flyMode : Bool
-    , themeArt : { seaDecorations : Bool, xMark : Bool, coinBack : String }
+    , themeArt : { seaDecorations : Bool, xMark : Bool, coinBack : String, coinFace : Stone -> Maybe String }
     , onTap : Int -> msg
     , onCraft : msg
     , onBackdrop : msg
@@ -655,7 +655,7 @@ view config =
         , viewBalloon lay game config.craft config.flight
         , art lay.artDir "frame.svg" vb.x vb.y vb.w vb.h [ A.class "art-frame", A.preserveAspectRatio "none" ]
         , viewSlots lay game config.flipping
-        , viewCoinShow lay config.themeArt.coinBack game config.flipping
+        , viewCoinShow lay config.themeArt game config.flipping
         , viewMoney lay game.money config.moneyDrop
         ]
 
@@ -1068,8 +1068,8 @@ map. One `g` is moved and scaled by CSS animations whose timings come from
 squashes
 away and the face (plain disc, or the treasure chest) unsquashes.
 -}
-viewCoinShow : Layout -> String -> Model -> Maybe Int -> Svg msg
-viewCoinShow lay backArt model flipping =
+viewCoinShow : Layout -> { a | coinBack : String, coinFace : Stone -> Maybe String } -> Model -> Maybe Int -> Svg msg
+viewCoinShow lay themeArt model flipping =
     case ( flipping, flipping |> Maybe.andThen (\id -> Dict.get id model.turned) ) of
         ( Just id, Just stone ) ->
             let
@@ -1119,8 +1119,16 @@ viewCoinShow lay backArt model flipping =
             g
                 [ A.class "coinshow", vars ]
                 [ Svg.ellipse [ A.cx "0", A.cy (num (r * 0.9)), A.rx (num r), A.ry (num (r * 0.3)), A.class "coinshow__shadow" ] []
-                , art "" backArt (-r * 200 / 184) (-r * 200 / 184) (r * 400 / 184) (r * 400 / 184) [ A.class "art-piece coinshow__back" ]
-                , g [ A.class "coinshow__front" ] [ coinDisc lay.artDir 0 0 r stone "" ]
+                , art "" themeArt.coinBack (-r * 200 / 184) (-r * 200 / 184) (r * 400 / 184) (r * 400 / 184) [ A.class "art-piece coinshow__back" ]
+                , g [ A.class "coinshow__front" ]
+                    [ case themeArt.coinFace stone of
+                        -- the theme's rendered face, framed like the back
+                        Just face ->
+                            art "" face (-r * 200 / 184) (-r * 200 / 184) (r * 400 / 184) (r * 400 / 184) [ A.class "art-piece" ]
+
+                        Nothing ->
+                            coinDisc lay.artDir 0 0 r stone ""
+                    ]
                 ]
 
         _ ->

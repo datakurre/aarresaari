@@ -742,7 +742,7 @@ view model =
             , flipping = model.flipping
             , decorations = model.decorations
             , craft = { art = model.theme.craftArt, flight = model.theme.craftFlight, bob = model.theme.craftBob }
-            , themeArt = { seaDecorations = model.theme.seaDecorations, xMark = model.theme.xMark, coinBack = model.theme.coinBack }
+            , themeArt = { seaDecorations = model.theme.seaDecorations, xMark = model.theme.xMark, coinBack = model.theme.coinBack, coinFace = Theme.coinFace model.theme }
             , flyMode = model.flyMode
             , onCraft = EnterFly
             , onBackdrop = ExitFly

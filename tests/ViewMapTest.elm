@@ -4,6 +4,7 @@ import Expect
 import Game exposing (Move(..), Phase(..))
 import Main exposing (dieMove, musicFor, tapMove)
 import Map exposing (Transport(..))
+import Stone
 import Test exposing (Test, describe, test)
 import Theme
 import View.Map as ViewMap exposing (convexHull, freeSpot, hitRadii, islandArt, layout)
@@ -201,6 +202,15 @@ suite =
                 in
                 ( List.map filled Theme.all, List.map (\t -> Theme.byName t.name == t) Theme.all, List.map .name Theme.all )
                     |> Expect.equal ( [ True, True, True ], [ True, True, True ], [ "pirate", "moon", "jyvaskyla" ] )
+        , test "coin faces: pirate and moon use their renders (moon topaz is gold), Jyväskylä keeps flat discs" <|
+            \_ ->
+                ( ( Theme.coinFace Theme.pirate Stone.Topaz, Theme.coinFace Theme.moon Stone.Topaz )
+                , ( Theme.coinFace Theme.moon Stone.Pirates, Theme.coinFace Theme.jyvaskyla Stone.Ruby )
+                )
+                    |> Expect.equal
+                        ( ( Just "../coins/faces/pirate-topaz.webp", Just "../coins/faces/moon-gold.webp" )
+                        , ( Just "../coins/faces/moon-pirates.webp", Nothing )
+                        )
         , test "the die throws at the start of a game" <|
             \_ -> dieMove (Game.init 3) |> Expect.equal (Just Throw)
         , test "during a walk the die and the own node do nothing" <|
