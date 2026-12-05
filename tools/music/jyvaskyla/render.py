@@ -8,7 +8,11 @@ Usage (from the repository root, see static/themes/jyvaskyla/README.md):
 Everything is synthesised (additive strings and reeds, plucked partials,
 filtered noise, a synthetic reverb). No samples or recordings.
 
-Melodies: all four tunes below are ORIGINAL, written for this game in a
+Leading motif: "Iltakellot", an ORIGINAL evening-bell motif in the spirit
+of the Harju evening chime idea (a summer tower-bell tune at dusk). It does
+not use, sample or transcribe any recording or score of a real chime.
+
+Melodies: all tunes below are ORIGINAL, written for this game in a
 Finnish folk style (a dorian waltz, a major-key schottische-like tune with a
 mixolydian flat seventh, a slow major air, and a 5/4 runo-song line on the
 five-string kantele pentachord D-E-F-G-A). No traditional song, recorded
@@ -141,6 +145,60 @@ def birds(song, rng, count, vel=0.5):
                  pan=rng.uniform(-0.85, 0.85))
 
 
+def tower_bell(freq, dur, vel=1.0, rng=None, length=5.0):
+    """Tower bell (carillon-like): hum an octave below, prime, minor-third
+    tierce, quint, nominal and upper partials, each with its own long decay,
+    plus a soft clapper strike."""
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for r, a, d in ((0.5, 0.45, 4.5), (1.0, 0.8, 3.0), (1.19, 0.38, 2.2), (1.5, 0.22, 1.6),
+                    (2.0, 0.7, 1.8), (2.51, 0.2, 0.9), (3.01, 0.14, 0.6), (4.05, 0.07, 0.35)):
+        if r * freq < 15000:
+            beat = 1 + 0.04 * np.sin(TWO_PI * rng.uniform(0.3, 1.1) * t) if rng is not None else 1
+            x += a * np.sin(TWO_PI * freq * r * t + (rng.uniform(0, TWO_PI) if rng is not None else 0)) \
+                * np.exp(-t / d) * beat
+    m = int(0.03 * SR)
+    if rng is not None:
+        x[:m] += 0.15 * S.fft_filter(rng.standard_normal(m), lo=1500, hi=7000) * np.exp(-np.arange(m) / SR / 0.006)
+    x *= np.clip(t / 0.002, 0, 1)
+    return x * vel * 0.16
+
+
+def glock(freq, dur, vel=1.0, rng=None):
+    """Glockenspiel / celesta doubling (shared celesta voice, longer ring)."""
+    return S.celesta(freq, dur, vel, rng=rng)
+
+
+def evening_bells(song, mel, offset=0.0, transpose=0, vel=0.85, pan=0.05, glock_vel=0.22):
+    """The Iltakellot motif: tower bell lead with a soft glockenspiel an octave up."""
+    for on, du, p in mel:
+        if p is None:
+            continue
+        song.note("bells", tower_bell, offset + on, du, p + transpose, vel, pan=pan)
+        song.note("bells", glock, offset + on, du, p + transpose + 12, glock_vel, pan=-pan - 0.25)
+
+
+def distant_boat(n, rng, f0=46.0, putt=6.5):
+    """A far-off motorboat crossing the lake once per loop: a low putt-putt
+    engine (pulsed harmonics, low-passed) whose loudness and stereo position
+    follow whole-loop curves, so the loop stays seamless."""
+    t = np.arange(n) / SR
+    T = n / SR
+    cyc_f = max(1, round(f0 * T)) / T          # whole number of cycles per loop
+    cyc_p = max(1, round(putt * T)) / T
+    eng = np.zeros(n)
+    for k in range(1, 9):
+        eng += np.sin(TWO_PI * cyc_f * k * t) / k
+    pulse = (0.5 + 0.5 * np.sin(TWO_PI * cyc_p * t)) ** 3
+    eng = S.circular_filter(eng * (0.3 + pulse), hi=420) + 0.15 * S.circular_filter(
+        rng.standard_normal(n) * pulse, lo=150, hi=700)
+    env = np.sin(np.pi * t / T) ** 2           # 0 at both ends of the loop
+    pos = np.cos(TWO_PI * t / T)               # drifts right to left and back
+    eng = eng / (np.max(np.abs(eng)) + 1e-9) * env
+    return np.vstack([eng * (0.5 + 0.35 * pos), eng * (0.5 - 0.35 * pos)])
+
+
 def summer_wind(n, rng, lo=500, hi=4000, depth=0.8, periods=(13, 6)):
     amb = S.sea_wind(n, rng, lo=lo, hi=hi, swell_periods=periods, depth=depth)
     return np.vstack([amb, np.roll(amb, 9973)])
@@ -179,15 +237,19 @@ MENU_TUNE = tune(  # 'Kesäilta' (original), D dorian waltz, 16 bars of 3/4
 
 
 def render_menu():
-    """'Kesäilta': D dorian waltz, 108 bpm, 32 bars of 3/4. Kantele, then fiddle."""
+    """'Kesäilta': D dorian waltz, 108 bpm, 32 bars of 3/4. The Iltakellot
+    evening-bell motif leads (tower bell + glockenspiel over kantele waltz
+    plucks), then the fiddle answers; birds, lake wind and a distant boat."""
     Dm, C, Am, F = (2, MIN), (0, MAJ), (9, MIN), (5, MAJ)
     prog16 = [Dm, Dm, C, C, Dm, Dm, Am, Am, F, F, C, C, Dm, Am, C, Dm]
     prog = prog16 * 2
     song = R.Song(bpm=108, beats=96, rng_seed=1101)
     rng = song.rng
-    play(song, "lead", kantele, MENU_TUNE, 0, 0, 0.9, pan=-0.1)
-    play(song, "lead", S.fiddle, MENU_TUNE, 48, 0, 0.62, pan=0.15)
-    play(song, "lead", kantele, MENU_TUNE[::3], 48, -12, 0.35, pan=-0.4)  # soft echo of the downbeats
+    evening_bells(song, BELLS_MENU, 0)                                     # bells lead, bars 1-16
+    play(song, "lead", kantele, BELLS_MENU[::2], 0, -12, 0.3, pan=-0.4, length=1.6)  # low kantele echo
+    play(song, "lead", S.fiddle, MENU_TUNE, 48, 0, 0.6, pan=0.15)         # fiddle answer, bars 17-32
+    evening_bells(song, BELLS_MENU[:2], 93, 0, 0.45, glock_vel=0.1)      # motif head recalled over the last bar
+
     for bar, ch in enumerate(prog):
         b = bar * 3
         if bar % 2 == 0:
@@ -198,19 +260,39 @@ def render_menu():
         for j in (1, 2):  # waltz "um-pa-pa" on kantele
             song.note("arp", kantele, b + j, 1.0, tones[j % len(tones)], 0.32, pan=0.45, length=1.4)
         song.hit("drums", soft_kick(0.45, rng), b, 0.0)
-    for k in range(4):  # little bell motif on the pentachord, once per 8 bars
-        for j, p in enumerate((74, 76, 77, 81)):
-            song.note("bell", soft_bell, 24 * k + 21 + 0.5 * j, 0.5, p, 0.4, pan=0.6)
-    birds(song, rng, 10, 0.55)
-    amb = summer_wind(song.tr.n, rng) * 0.035
+    birds(song, rng, 12, 0.55)
+    amb = summer_wind(song.tr.n, rng) * 0.035 + distant_boat(song.tr.n, rng) * 0.03
     return finish(song, {"lead": 0.4, "pad": 0.35, "arp": 0.35, "bass": 0.1, "drums": 0.08,
-                         "bell": 0.5, "birds": 0.5},
+                         "bells": 0.55, "birds": 0.5},
                   dict(title="Kesäilta (original)", key="D dorian", bpm=108, meter="3/4", bars=32,
-                       instruments={"kantele / fiddle": "melody (kantele first, fiddle second)",
+                       leitmotif="Iltakellot (original evening-bell motif)",
+                       instruments={"tower bell + glockenspiel": "Iltakellot motif, bars 1-16",
+                                    "fiddle": "answering tune, bars 17-32",
                                     "accordion reeds": "chords", "kantele": "waltz off-beats",
                                     "plucked bass": "roots", "felt drum": "downbeat pulse",
                                     "bell": "pentachord motif", "bird chirps + wind": "ambience"}),
                   amb, delay=(0.5 * song.spb, 0.25))
+
+
+# Iltakellot ("evening bells"): the theme's ORIGINAL leading motif, written for
+# this game in the spirit of a summer-evening tower chime (the Harju evening
+# chime idea). It is not taken from any recording or score of a real chime.
+# Contour of the motif: a held high note, a third down, two steps up, a leap
+# down to the tonic. Menu version: 16 bars of 3/4 over the menu chords.
+BELLS_MENU = tune(
+    "A5:2 F5:1  G5:1.5 A5:0.5 D5:1  E5:2 G5:1  C5:3 "
+    "F5:2 A5:1  D6:2 C6:1  A5:1.5 G5:0.5 E5:1  A5:3 "
+    "A5:2 F5:1  C6:1.5 A5:0.5 F5:1  G5:2 E5:1  C5:3 "
+    "D5:1 F5:1 A5:1  E5:2 C5:1  G5:1 E5:1 C5:1  D5:3")
+# Main version: 16 bars of 4/4 in G major, same contour, broader.
+BELLS_MAIN = tune(
+    "D5:3 B4:1  C5:2 D5:1 G4:1  B4:3 D5:1  A4:4 "
+    "B4:3 D5:1  G5:2 E5:1 C5:1  A5:2 F#5:1 E5:1  G5:4 "
+    "B5:3 G5:1  A5:2 E5:1 C5:1  D5:3 F#5:1  G5:4 "
+    "E5:3 C5:1  D5:2 B4:1 G4:1  A4:2 F#4:1 A4:1  G4:4")
+# Short version (one bar) for the treasure loop, in A major.
+BELLS_SHORT = tune("B5:1 G#5:0.5 A5:0.5 B5:1 E5:1")
+BELLS_SHORT_HOME = tune("E5:1 C#5:0.5 D5:0.5 E5:1 A4:1")
 
 
 # ------------------------------------------------------------ music-main
@@ -226,16 +308,19 @@ MAIN_TUNE = tune(  # 'Järvien yli' (original), G major, 16 bars of 4/4
 
 
 def render_main():
-    """'Järvien yli': G major, 100 bpm, 32 bars. Kantele tune, then fiddle with
-    accordion; gentle pulse on 1 and 3, shaker off-beats."""
+    """'Järvien yli': G major, 100 bpm, 32 bars. The Iltakellot bell motif leads
+    the first pass (kantele an octave below), then fiddle with accordion play
+    the Järvien yli tune; gentle pulse on 1 and 3, shaker off-beats."""
     G, C, D, Em, Am = (7, MAJ), (0, MAJ), (2, MAJ), (4, MIN), (9, MIN)
     prog16 = [G, C, G, D, G, C, D, G, Em, Am, D, G, C, G, D, G]
     prog = prog16 * 2
     song = R.Song(bpm=100, beats=128, rng_seed=2202)
     rng = song.rng
-    play(song, "lead", kantele, MAIN_TUNE, 0, 0, 0.95, pan=-0.05)
-    play(song, "lead", S.fiddle, MAIN_TUNE, 64, 0, 0.6, pan=0.15)
+    evening_bells(song, BELLS_MAIN, 0)                                    # bells lead, bars 1-16
+    play(song, "lead", kantele, BELLS_MAIN, 0, -12, 0.35, pan=-0.35, length=1.4)
+    play(song, "lead", S.fiddle, MAIN_TUNE, 64, 0, 0.6, pan=0.15)         # fiddle + accordion, bars 17-32
     play(song, "lead", S.accordion, MAIN_TUNE, 64, -12, 0.28, pan=-0.3)
+    evening_bells(song, BELLS_MAIN[:2], 124, 0, 0.45, glock_vel=0.1)      # motif head returns at the end
     for bar, ch in enumerate(prog):
         b = bar * 4
         for i, p in enumerate(voice(ch, 60)):
@@ -252,18 +337,18 @@ def render_main():
         song.hit("drums", soft_kick(0.38, rng), b + 2, 0.0)
         for s in range(4):
             song.hit("drums", S.shaker(0.5 if s % 2 else 0.3, rng), b + s + 0.5, 0.3)
-    for k in range(8):  # bell sparkle at phrase ends
-        song.note("bell", soft_bell, 16 * k + 14.5, 0.5, 86 if k % 2 else 83, 0.35, pan=0.55)
     birds(song, rng, 14, 0.5)
-    amb = summer_wind(song.tr.n, rng, periods=(16, 8)) * 0.03
+    amb = summer_wind(song.tr.n, rng, periods=(16, 8)) * 0.03 + distant_boat(song.tr.n, rng, f0=52) * 0.028
     return finish(song, {"lead": 0.35, "pad": 0.3, "arp": 0.3, "bass": 0.08, "drums": 0.08,
-                         "bell": 0.5, "birds": 0.5},
+                         "bells": 0.5, "birds": 0.5},
                   dict(title="Järvien yli (original)", key="G major (mixolydian touch)", bpm=100,
                        meter="4/4", bars=32,
-                       instruments={"kantele": "melody, first pass", "fiddle + accordion": "melody, second pass",
+                       leitmotif="Iltakellot (original evening-bell motif)",
+                       instruments={"tower bell + glockenspiel (kantele below)": "Iltakellot motif, first pass",
+                                    "fiddle + accordion": "Järvien yli tune, second pass",
                                     "accordion reeds": "chords", "plucked bass": "roots and fifths",
                                     "kantele (accompaniment)": "off-beat pairs", "felt drum + shaker": "pulse",
-                                    "bell": "phrase ends", "bird chirps + wind": "ambience"}),
+                                    "bird chirps + wind + distant boat": "ambience"}),
                   amb, delay=(0.75 * song.spb, 0.22))
 
 
@@ -295,18 +380,20 @@ def render_treasure():
             song.note("arp", kantele, b + 0.5 * j, 0.5, p, 0.36 if j % 2 == 0 else 0.26,
                       pan=-0.5 + 0.14 * j, length=1.6)
         song.hit("drums", soft_kick(0.35, rng, f0=55), b, 0.0)
-    for k in range(4):  # pearl motif: bells rising on the pentatonic
-        for j, p in enumerate((81, 83, 85, 88, 90)):
-            song.note("bell", soft_bell, 16 * k + 12 + 0.5 * j, 0.5, p, 0.32, pan=0.6 - 0.2 * j)
+    # short Iltakellot motif in the bars where the fiddle holds a long note
+    evening_bells(song, BELLS_SHORT, 12, 0, 0.6, glock_vel=0.16)   # bar 4 (E)
+    evening_bells(song, BELLS_SHORT, 28, 0, 0.6, glock_vel=0.16)   # bar 8 (E)
+    evening_bells(song, BELLS_SHORT_HOME, 60, 12, 0.55, glock_vel=0.14)  # bar 16 (A)
     birds(song, rng, 8, 0.45)
     amb = summer_wind(song.tr.n, rng, lo=900, hi=5000, periods=(15, 7)) * 0.03
     return finish(song, {"lead": 0.45, "pad": 0.4, "arp": 0.45, "bass": 0.1, "drums": 0.08,
-                         "bell": 0.6, "birds": 0.5},
+                         "bells": 0.6, "birds": 0.5},
                   dict(title="Helmi (original)", key="A major", bpm=72, meter="4/4", bars=16,
                        instruments={"fiddle": "melody", "high kantele": "doubling in the second half",
                                     "kantele": "eighth-note ripples", "accordion reeds": "chords",
                                     "bowed bass": "roots", "felt drum": "one per bar",
-                                    "bells": "rising pearl motif", "bird chirps + wind": "ambience"}),
+                                    "tower bell + glockenspiel": "short Iltakellot motif (bars 4, 8, 16)",
+                                    "bird chirps + wind": "ambience"}),
                   amb, delay=(0.5 * song.spb, 0.3))
 
 
@@ -368,6 +455,8 @@ def _beats(mel):
     return sum(d for _, d, _ in mel)
 
 
+assert _beats(BELLS_MENU) == 48 and _beats(BELLS_MAIN) == 64
+assert _beats(BELLS_SHORT) == 4 and _beats(BELLS_SHORT_HOME) == 4
 assert _beats(MENU_TUNE) == 48 and _beats(MAIN_TUNE) == 64 and _beats(TREASURE_TUNE) == 64
 assert all(_beats(m) == 10 for m in (RUNO_A, RUNO_B, RUNO_C))
 

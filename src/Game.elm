@@ -12,6 +12,7 @@ module Game exposing
     , formatMoney
     , hurricaneSkipTurns
     , init
+    , initStyled
     , initWithMap
     , isGameOver
     , isLost
@@ -272,12 +273,20 @@ type alias Model =
 {-| Start a new game: generate the map from the seed and place the coins.
 -}
 init : Int -> Model
-init seedValue =
+init =
+    initStyled Map.IslandsInSea
+
+
+{-| Start a new game with the map drawn in a given style (the same map and
+coins for the same seed, whatever the style).
+-}
+initStyled : Map.Style -> Int -> Model
+initStyled style seedValue =
     let
         ( gameSeed, _ ) =
             Random.step Random.independentSeed (Random.initialSeed (seedValue + 1))
     in
-    initWithMap (Map.generate seedValue) gameSeed
+    initWithMap (Map.generateWith style seedValue) gameSeed
 
 
 {-| Start a new game on a given map with a given seed.

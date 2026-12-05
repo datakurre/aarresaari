@@ -6,7 +6,9 @@ export default defineConfig({
   base: './',
   // static/ holds files copied verbatim to dist/ (manifest, icons, sw.js)
   publicDir: 'static',
-  plugins: [elm()],
+  // No Elm debugger in dev: its message-count badge would put a number on the
+  // map (the game shows no numbers).
+  plugins: [elm({ debug: false })],
   server: {
     port: 8000,
     strictPort: true,

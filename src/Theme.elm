@@ -6,6 +6,7 @@ sound ids and sends them to `src/audio.js`, which plays
 without game code changes.
 -}
 
+import Map
 import Stone exposing (Stone(..))
 
 
@@ -41,7 +42,9 @@ its CSS is scoped to), `artDir` (map art folder relative to `art/`; the map
 uses the same file names in every folder), `coinBack` (the close-up coin back,
 relative to `art/`), whether the theme has the sea decorations and the
 "X marks the spot" art, and `coinFaces`: the file prefix of its rendered coin
-faces in `static/coins/faces/` (`Nothing`: flat discs). Sound and craft ids are relative to `audio/` and
+faces in `static/coins/faces/` (`Nothing`: flat discs), and `mapStyle`:
+islands in a sea, or land with lakes. `menuCoin` is the rendered coin on the
+theme's chooser button (relative to `art/`). Sound and craft ids are relative to `audio/` and
 `art/`, so `../themes/<name>/...` reaches a theme folder.
 
 -}
@@ -58,6 +61,8 @@ type alias Theme =
     , craftFlight : String
     , craftBob : Float
     , coinFaces : Maybe String
+    , mapStyle : Map.Style
+    , menuCoin : String
     }
 
 
@@ -72,9 +77,9 @@ pirate =
     , seaDecorations = True
     , xMark = True
     , music =
-        { menu = "music-tavern"
-        , mainLoop = "music-voyage"
-        , treasureNear = "music-treasure"
+        { menu = "music-shanty-chorus"
+        , mainLoop = "music-shanty-march"
+        , treasureNear = "music-shanty-fanfare"
         , tension = "music-storm"
         }
     , sfx =
@@ -89,6 +94,8 @@ pirate =
     , craftFlight = "balloon.svg"
     , craftBob = 8
     , coinFaces = Just "pirate"
+    , mapStyle = Map.IslandsInSea
+    , menuCoin = "../menu/coin-pirate.webp"
     }
 
 
@@ -121,6 +128,8 @@ moon =
     , craftFlight = "../themes/moon/balloon-star.svg"
     , craftBob = 6
     , coinFaces = Just "moon"
+    , mapStyle = Map.IslandsInSea
+    , menuCoin = "../menu/coin-moon.webp"
     }
 
 
@@ -154,6 +163,8 @@ jyvaskyla =
     , craftFlight = "../themes/jyvaskyla/balloon.svg"
     , craftBob = 7
     , coinFaces = Nothing
+    , mapStyle = Map.LandWithLakes
+    , menuCoin = "../menu/coin-jyvaskyla.webp"
     }
 
 

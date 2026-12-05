@@ -105,11 +105,16 @@ with a warm glow, and the dimmed board drops to 60% brightness.
 Every sound is synthesised from scratch by `tools/music/jyvaskyla/render.py`
 (additive kantele-like plucks with stretched partials, the shared fiddle,
 accordion and brass voices, accordion reed pads, small bells, felt drum and
-shaker, synth bird chirps and filtered-noise summer wind; no samples).
+shaker, a synthesised tower bell with glockenspiel, synth bird chirps,
+filtered-noise summer wind and a distant motorboat; no samples).
 Format: Ogg Vorbis, stereo, 44.1 kHz. Each loop is rendered on a circular
 buffer, so it loops seamlessly. To rebuild: `tools/music/jyvaskyla/build.sh`
 (about 2.5 minutes); browser decode check:
 `playwright-python tools/music/jyvaskyla/browser_check.py`.
+
+**Leading motif:** *Iltakellot*, an original evening-bell tune inspired by
+the idea of the Harju evening chime (*Harjun iltasoitto*). It does not use the
+chime's recording or melody. See `audio/README.md`.
 
 **Melodies: all original.** No traditional tune is used. I could not check a
 printed pre-1929 source for any candidate folk melody here, so the four tunes
@@ -120,9 +125,9 @@ and a 5/4 runo-song line built on the five-string kantele pentachord
 
 | File (sound id) | Game slot (`Theme` field) | Character |
 | --- | --- | --- |
-| `music-menu` | `music.menu` | *Kesäilta*: D dorian waltz, 108 bpm, 53 s. Kantele, then fiddle; accordion, bells, birds |
-| `music-main` | `music.mainLoop` | *Järvien yli*: G major, 100 bpm, 77 s. Kantele tune, then fiddle and accordion; soft pulse and shaker |
-| `music-treasure` | `music.treasureNear` | *Helmi*: A major, 72 bpm, 53 s. Fiddle air over rippling kantele, rising bell motif |
+| `music-menu` | `music.menu` | *Kesäilta*: D dorian waltz, 108 bpm, 53 s. The Iltakellot bells lead, then the fiddle answers; kantele, accordion, birds, distant boat |
+| `music-main` | `music.mainLoop` | *Järvien yli*: G major, 100 bpm, 77 s. The Iltakellot bells lead (kantele below), then fiddle and accordion; soft pulse, distant boat |
+| `music-treasure` | `music.treasureNear` | *Helmi*: A major, 72 bpm, 53 s. Fiddle air over rippling kantele, short Iltakellot bell motif |
 | `music-tension` | `music.tension` | *Tuulenpuuska*: D aeolian, 5/4, 132 bpm, 55 s. Runo line, driving low ostinato, open-fifth drone, low wind |
 | `sfx-dice-roll` | `sfx.diceRoll` | wooden die knocking on a bench, three settling taps |
 | `sfx-coin-flip` | `sfx.coinFlip` | bright kantele ping with a spinning shimmer |

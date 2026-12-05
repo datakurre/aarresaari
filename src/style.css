@@ -9,6 +9,12 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 .map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; touch-action: none; }
 .map__coast { fill: #1a1423; stroke: #1a1423; stroke-width: 78; stroke-linejoin: round; }
 .map__land { fill: #d9c48a; stroke: #d9c48a; stroke-width: 70; stroke-linejoin: round; }
+/* Land-with-lakes maps: one mainland, lakes with a sandy shore. */
+.map__mainland { fill: #6f8f4e; }
+.map__lakeshore { fill: #d9c79a; stroke: #d9c79a; stroke-width: 100; stroke-linejoin: round; }
+.map__lake { stroke-width: 84; stroke-linejoin: round; }
+.theme-jyvaskyla .map__mainland { fill: var(--forest); }
+.theme-jyvaskyla .map__lakeshore { fill: var(--shore); stroke: var(--shore); }
 .map__mask { fill: #fff; stroke: #fff; stroke-width: 48; stroke-linejoin: round; }
 /* Deep water over the sea tile, so the pale sea routes read clearly. */
 .map__deep { fill: #0e5f8a; opacity: 0.5; pointer-events: none; }
@@ -29,14 +35,17 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 
 /* Theme chooser before the first throw: two big coin backs over a darkened
    map, no text. The shade lets taps through, so the die can still be thrown. */
-.chooser__shade { position: absolute; inset: 0; z-index: 2; background: rgba(8, 6, 4, 0.62); pointer-events: none; animation: fade-in 0.4s ease-out; }
+.chooser__shade { position: absolute; inset: 0; z-index: 2; background: rgba(8, 6, 4, 0.35) url("../static/menu/backdrop.webp") center / cover; pointer-events: none; animation: fade-in 0.4s ease-out; }
 .chooser { position: absolute; z-index: 4; left: 50%; top: 38%; transform: translateX(-50%); display: flex; gap: min(1.5rem, 4vw); }
 .chooser__opt { width: min(6.5rem, 26vw, 28vh); height: min(6.5rem, 26vw, 28vh); padding: 0; border: none; border-radius: 50%; background: transparent; cursor: pointer; opacity: 0.75; transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s; touch-action: manipulation; }
 .chooser__opt--active { opacity: 1; transform: scale(1.12); box-shadow: 0 0 0 5px #ffcc33, 0 0 22px 6px rgba(255, 204, 51, 0.7); }
 .chooser__opt:focus-visible { outline: 4px solid #ffcc33; outline-offset: 4px; }
 .chooser__coin { display: block; width: 100%; height: 100%; }
 
-/* Mute toggle: a small speaker icon in the top-left corner. */
+/* Mute toggle: a small speaker icon in the top-left corner, only on portrait
+   screens (desktop and landscape players mute through the browser). */
+@media not all and (orientation: portrait) { .mute { display: none; } }
+@media (orientation: portrait) { .mute { z-index: 7; } }
 .mute { position: absolute; z-index: 3; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); width: 44px; height: 44px; padding: 8px; border: 3px solid #1a1423; border-radius: 50%; background: #fff4d6; box-shadow: 2px 3px 0 #1a1423; cursor: pointer; touch-action: manipulation; }
 .mute:focus-visible { outline: 3px solid #ffcc33; outline-offset: 2px; }
 .mute__icon { display: block; width: 100%; height: 100%; }
@@ -55,6 +64,22 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 @keyframes coin-to-slot { from { transform: translate(var(--cx), var(--cy)) scale(var(--big)); } to { transform: translate(var(--sx), var(--sy)) scale(var(--small)); } }
 @keyframes coin-squash { to { transform: scaleX(0); } }
 @keyframes coin-unsquash { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Rendered coin faces in the border slots: a small drop shadow on the frame. */
+.slot__face { filter: drop-shadow(1px 1.5px 0 rgba(26, 20, 35, 0.5)); }
+
+/* An admired border coin: grows out of its slot, holds, shrinks back (timings
+   from View.Map.admire). Keyframe percentages cannot use custom properties,
+   so the hold is a fixed share of the total (300 / 2500 / 300 ms). */
+.slot { cursor: pointer; }
+.slot__hit { fill: transparent; pointer-events: all; }
+.admired { pointer-events: none; transform: translate(var(--sx), var(--sy)); animation: admire-pop var(--total) ease-in-out forwards; }
+.admired__face { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+@keyframes admire-pop {
+  0% { transform: translate(var(--sx), var(--sy)) scale(1); }
+  9.375%, 90.625% { transform: translate(var(--tx), var(--ty)) scale(var(--k)); }
+  100% { transform: translate(var(--sx), var(--sy)) scale(1); }
+}
 
 /* The purse pile. */
 .money__coin { fill: #ffcc33; stroke: #1a1423; stroke-width: 2.5; animation: money-in 0.35s ease-out backwards; }
@@ -145,21 +170,31 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
    taps on the map, so nothing can be thrown while it shows. */
 .portrait-menu { display: none; }
 @media (orientation: portrait) and (pointer: coarse) {
-  .portrait-menu { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; padding: 1.5rem; background: rgba(8, 6, 4, 0.92); color: #fff4d6; text-align: center; touch-action: manipulation; }
-  .portrait-menu__phone { width: 3.2rem; height: 5.4rem; border: 4px solid #fff4d6; border-radius: 0.7rem; animation: phone-turn 2.4s ease-in-out infinite; }
-  .portrait-menu__hint { font-size: 1.1rem; max-width: 18rem; line-height: 1.4; }
-  .portrait-menu__actions { display: flex; flex-direction: column; gap: 0.7rem; width: min(18rem, 80vw); }
-  .portrait-menu__btn { min-height: 2.8rem; padding: 0.5rem 1rem; border: 3px solid #1a1423; border-radius: 0.6rem; background: #fff4d6; color: #3b2a14; font: inherit; font-size: 1rem; box-shadow: 2px 3px 0 #1a1423; cursor: pointer; }
-  .portrait-menu__btn--active { background: #ffcc33; }
-  .portrait-menu__btn:focus-visible { outline: 3px solid #ffcc33; outline-offset: 2px; }
+  .portrait-menu { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; padding: 1.5rem; background: rgba(8, 6, 4, 0.45) url("../static/menu/backdrop.webp") center / cover; touch-action: manipulation; }
+  .portrait-menu__rotate { width: min(12rem, 60vw); height: auto; }
+  .portrait-menu__rotate .portrait-menu__landscape { animation: phone-turn-in 2.4s ease-in-out infinite; }
+  .pm-line { fill: none; stroke: #fff4d6; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .pm-dot { fill: #fff4d6; }
+  .pm-map { fill: #e8d3a2; stroke: #fff4d6; stroke-width: 4; stroke-linejoin: round; }
+  .pm-arrow { stroke: #ffcc33; }
+  .portrait-menu__actions { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+  .portrait-menu__icon-btn { width: 5rem; height: 5rem; padding: 0.6rem; border: 3px solid #fff4d6; border-radius: 1rem; background: rgba(255, 244, 214, 0.08); cursor: pointer; }
+  .portrait-menu__icon { width: 100%; height: 100%; }
+  .portrait-menu__themes { display: flex; gap: min(1.2rem, 4vw); }
+  .portrait-menu__coin { width: min(7rem, 27vw); height: min(7rem, 27vw); padding: 0; border: none; border-radius: 50%; background: transparent; opacity: 0.7; cursor: pointer; transition: transform 0.2s, opacity 0.2s; }
+  .portrait-menu__coin img { display: block; width: 100%; height: 100%; }
+  .portrait-menu__coin--active { opacity: 1; transform: scale(1.1); box-shadow: 0 0 0 4px #ffcc33, 0 0 18px 4px rgba(255, 204, 51, 0.6); }
+  .portrait-menu__icon-btn:focus-visible, .portrait-menu__coin:focus-visible { outline: 3px solid #ffcc33; outline-offset: 3px; }
 }
-@keyframes phone-turn { 0%, 30% { transform: rotate(0); } 50%, 80% { transform: rotate(90deg); } 100% { transform: rotate(0); } }
+@keyframes phone-turn-in { 0%, 30% { opacity: 0.25; } 60%, 100% { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .portrait-menu__phone { animation: none; }
+  .portrait-menu__rotate .portrait-menu__landscape { animation: none; }
   .ship, .balloon--flying, .die-drag { transition: none; }
   .die-drag--ready .die, .party--walking, .party--idle, .endscreen__coin { animation: none; }
   .node__step, .node__fly, .node__early, .money__coin, .money__bill, .craft-bob, .goal__ring { animation: none; }
+  .admired { animation-name: admire-still; }
+  @keyframes admire-still { 0%, 100% { transform: translate(var(--tx), var(--ty)) scale(var(--k)); } }
   .coinshow { animation-duration: 1ms, 1ms; }
   .map__board { transition: none; }
 }

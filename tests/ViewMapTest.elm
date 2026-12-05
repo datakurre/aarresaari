@@ -107,7 +107,7 @@ suite =
                             abs ((artW * k) / (artH * k) - artW / artH) < 1.0e-9 && artW * k >= w - 1.0e-9 && artH * k >= h - 1.0e-9
                         )
                     |> Expect.equal True
-        , test "a thrown die lands on a clean sea spot inside the board" <|
+        , test "a thrown die lands on open sea inside the board (off every shore, clear of nodes)" <|
             \_ ->
                 List.all
                     (\( ( w, h ), seed ) ->
@@ -118,27 +118,32 @@ suite =
                             l =
                                 layout w h
 
+                            radius =
+                                76
+
                             ( x, y ) =
-                                ViewMap.landingSpot l g.map [] 76 ( w / 2, h / 2 ) seed
+                                ViewMap.landingSpot l g.map [] radius ( w / 2, h / 2 ) seed
 
                             ( px, py ) =
                                 ViewMap.toPixels l ( x, y )
 
-                            need =
-                                (76 + 14) / l.scale
+                            hulls =
+                                g.map.landmasses
+                                    |> List.map (\lm -> lm.nodeIds |> List.filterMap (\id -> Map.getNode id g.map) |> List.map (ViewMap.nodePoint l g.map << .id) |> List.filterMap identity |> convexHull)
                         in
-                        (px >= 76 && py >= 76 && px <= w - 76 && py <= h - 76)
-                            && List.all (\n -> sqrt ((n.x - x) ^ 2 + (n.y - y) ^ 2) >= need) (Map.nodeList g.map)
+                        (px >= 0 && py >= 0 && px <= w && py <= h)
+                            && List.all (\hull -> ViewMap.hullDistance hull ( x, y ) > 39) hulls
+                            && List.all (\n -> ViewMap.nodePoint l g.map n.id |> Maybe.map (\( nx, ny ) -> sqrt ((nx - x) ^ 2 + (ny - y) ^ 2) >= 0.3 * (radius + 14) / l.scale) |> Maybe.withDefault True) (Map.nodeList g.map)
                     )
-                    [ ( ( 1024, 768 ), 1 ), ( ( 1024, 768 ), 2 ), ( ( 1024, 768 ), 3 ) ]
+                    [ ( ( 1024, 768 ), 1 ), ( ( 1024, 768 ), 2 ), ( ( 1024, 768 ), 3 ), ( ( 360, 740 ), 1 ), ( ( 360, 740 ), 4 ) ]
                     |> Expect.equal True
-        , test "the pirate theme keeps the voyage loop in play and the tavern tune at the end" <|
+        , test "the pirate theme plays the shanty march in play and the shanty chorus at the end" <|
             \_ ->
                 let
                     g =
                         Game.init 3
                 in
-                ( musicFor Theme.pirate g, musicFor Theme.pirate { g | phase = Won } ) |> Expect.equal ( Theme.pirate.music.mainLoop, "music-tavern" )
+                ( musicFor Theme.pirate g, musicFor Theme.pirate { g | phase = Won } ) |> Expect.equal ( "music-shanty-march", "music-shanty-chorus" )
         , test "over whole games, every throw walks the full roll" <|
             \_ ->
                 let

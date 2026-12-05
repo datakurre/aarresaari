@@ -65,6 +65,7 @@ type alias Model =
     , flyMode : Bool
     , theme : Theme
     , themeChosen : Bool
+    , admired : Maybe ( Int, Int )
     }
 
 
@@ -92,6 +93,8 @@ type Msg
     | FlipDone
     | WalkTick
     | EnterFly
+    | Admire Int
+    | AdmireDone Int
     | ChooseTheme String
     | NewMap Int
     | NewGame
@@ -118,9 +121,10 @@ main =
         { init =
             \flags ->
                 ( placeSpots
-                    { game = Game.init flags.seed
+                    { game = Game.initStyled (Theme.byName flags.theme).mapStyle flags.seed
                     , theme = Theme.byName flags.theme
                     , themeChosen = False
+                    , admired = Nothing
                     , rolling = False
                     , throws = 0
                     , drag = Nothing
@@ -141,7 +145,7 @@ main =
                     , walkAnim = Nothing
                     , flyMode = False
                     }
-                , audio { kind = "music", id = musicFor (Theme.byName flags.theme) (Game.init flags.seed) }
+                , audio { kind = "music", id = musicFor (Theme.byName flags.theme) (Game.initStyled (Theme.byName flags.theme).mapStyle flags.seed) }
                 )
         , update = updateWithSound
         , view = view
@@ -163,6 +167,19 @@ dieSize width height =
 dieHalfOf : Model -> Float
 dieHalfOf model =
     dieSize model.width model.height / 2
+
+
+{-| Show a collected coin enlarged for `View.Map.admireMs`.
+-}
+admireCoin : Int -> Model -> ( Model, Cmd Msg )
+admireCoin id model =
+    let
+        tick =
+            Maybe.map Tuple.second model.admired |> Maybe.withDefault 0 |> (+) 1
+    in
+    ( { model | admired = Just ( id, tick ) }
+    , Process.sleep (toFloat View.Map.admireMs) |> Task.perform (always (AdmireDone tick))
+    )
 
 
 {-| One step of the walk animation.
@@ -221,11 +238,25 @@ placeSpots model =
         rest =
             View.Map.freeSpot lay model.game.map [ compass, muteButton ] (dieHalfOf model + 22) ( 0, model.height )
 
+        -- on a land map the loon and the steamer swim on the two largest lakes
+        lakes =
+            View.Map.lakeCentres lay model.game.map
+
         monster =
-            spot [ compass, muteButton, rest ] 58 ( model.width * 0.75, model.height * 0.7 )
+            case lakes of
+                first :: _ ->
+                    first
+
+                [] ->
+                    spot [ compass, muteButton, rest ] 58 ( model.width * 0.75, model.height * 0.7 )
 
         sketch =
-            spot [ compass, muteButton, rest, monster ] 45 ( model.width * 0.3, model.height * 0.3 )
+            case lakes of
+                _ :: second :: _ ->
+                    second
+
+                _ ->
+                    spot [ compass, muteButton, rest, monster ] 45 ( model.width * 0.3, model.height * 0.3 )
     in
     { model
         | compass = compass
@@ -236,8 +267,8 @@ placeSpots model =
 
 
 {-| Where a thrown die lands (viewport pixels): a clean sea spot (no island,
-route, port or coin, off the frame band) near the middle of the board and the
-release point, picked by a seed so each throw is deterministic but varied.
+route, port or coin, off the frame band) near the release point, picked by a
+seed so each throw is deterministic but varied.
 -}
 landingFor : Model -> ( Float, Float ) -> ( Float, Float )
 landingFor model ( x, y ) =
@@ -245,8 +276,9 @@ landingFor model ( x, y ) =
         lay =
             mapLayout model
 
+        -- near where the die was let go (it rolls on a little from there)
         prefer =
-            ( (x + model.width / 2) / 2, (y + model.height / 2) / 2 )
+            ( x, y )
     in
     View.Map.landingSpot lay model.game.map model.keepClear (dieHalfOf model + 22) prefer (model.throws * 7 + model.game.turn)
         |> View.Map.toPixels lay
@@ -435,10 +467,30 @@ updateModel msg model =
             )
 
         NewMap seed ->
-            ( placeSpots { model | game = Game.init seed, dieAt = Nothing }, Cmd.none )
+            ( placeSpots { model | game = Game.initStyled model.theme.mapStyle seed, dieAt = Nothing }, Cmd.none )
 
         NewGame ->
             ( model, Random.generate NewMap (Random.int 1 2147483646) )
+
+        Admire id ->
+            case model.admired of
+                Just ( shown, _ ) ->
+                    if shown == id then
+                        -- tapping it again puts it straight back
+                        ( { model | admired = Nothing }, Cmd.none )
+
+                    else
+                        admireCoin id model
+
+                Nothing ->
+                    admireCoin id model
+
+        AdmireDone tick ->
+            if Maybe.map Tuple.second model.admired == Just tick then
+                ( { model | admired = Nothing }, Cmd.none )
+
+            else
+                ( model, Cmd.none )
 
         EnterFly ->
             ( { model | flyMode = not (busy model) }, Cmd.none )
@@ -542,7 +594,7 @@ updateModel msg model =
                     case ( moved && onScreen, dieMove model.game ) of
                         ( True, Just move ) ->
                             -- the die flies on to a clean sea spot near where it was let go
-                            play move { released | dieAt = Just (landingFor model ( x, y )) }
+                            play move released
 
                         _ ->
                             ( released, Cmd.none )
@@ -691,7 +743,13 @@ applyPlay move model =
 
         Ok next ->
             if Just move == dieMove model.game then
-                ( { model | game = next, rolling = True, throws = model.throws + 1 }
+                -- the die flies on from where it was let go to a clean sea spot
+                ( { model
+                    | game = next
+                    , rolling = True
+                    , throws = model.throws + 1
+                    , dieAt = Just (landingFor model (dieCentre model))
+                  }
                 , Process.sleep rollMillis |> Task.perform (always RollSettled)
                 )
 
@@ -761,6 +819,8 @@ view model =
             , craft = { art = model.theme.craftArt, flight = model.theme.craftFlight, bob = model.theme.craftBob }
             , themeArt = { seaDecorations = model.theme.seaDecorations, xMark = model.theme.xMark, coinBack = model.theme.coinBack, coinFace = Theme.coinFace model.theme }
             , flyMode = model.flyMode
+            , admired = Maybe.map Tuple.first model.admired
+            , onSlot = Admire
             , onCraft = EnterFly
             , onBackdrop = ExitFly
             , walking = Maybe.map (\a -> ( a.path, a.index )) model.walkAnim
@@ -846,7 +906,7 @@ viewChooserButtons model =
                             "false"
                         )
                     ]
-                    [ img [ class "chooser__coin", src ("art/" ++ t.coinBack), alt "" ] [] ]
+                    [ img [ class "chooser__coin", src ("art/" ++ t.menuCoin), alt "" ] [] ]
             )
             themeChoices
         )
@@ -862,32 +922,57 @@ themeChoices =
 
 {-| A phone held upright: the game pauses behind this menu (a full-screen
 layer, shown by CSS only for a portrait touch screen; see `.portrait-menu`).
-It offers a new map and the theme choice, and asks the player to turn the
-phone. Turning it back resumes the game exactly where it was.
+All symbols, no text (aria-labels only): a turn-the-phone picture, a new-map
+button and the theme coins. Turning it back resumes the game exactly where it was.
 -}
 viewPortraitMenu : Model -> Html Msg
 viewPortraitMenu model =
     div [ class "portrait-menu", attribute "role" "dialog", attribute "aria-label" "Käännä laite vaakatilaan" ]
-        [ div [ class "portrait-menu__phone", attribute "aria-hidden" "true" ] []
-        , div [ class "portrait-menu__hint" ] [ text "Käännä laite vaakatilaan pelataksesi." ]
+        [ -- turn the phone: an upright phone, a curved arrow, the phone on its side
+          Svg.svg [ SA.viewBox "0 0 120 80", SA.class "portrait-menu__rotate", attribute "aria-hidden" "true" ]
+            [ Svg.rect [ SA.x "8", SA.y "14", SA.width "30", SA.height "52", SA.rx "6", SA.class "pm-line" ] []
+            , Svg.circle [ SA.cx "23", SA.cy "59", SA.r "2.5", SA.class "pm-dot" ] []
+            , Svg.path [ SA.d "M46 26 C 58 8, 78 8, 86 22", SA.class "pm-line" ] []
+            , Svg.path [ SA.d "M78 22 L 87 24 L 89 14", SA.class "pm-line" ] []
+            , Svg.rect [ SA.x "58", SA.y "40", SA.width "54", SA.height "30", SA.rx "6", SA.class "pm-line portrait-menu__landscape" ] []
+            , Svg.circle [ SA.cx "105", SA.cy "55", SA.r "2.5", SA.class "pm-dot" ] []
+            ]
         , div [ class "portrait-menu__actions" ]
-            (Html.button [ class "portrait-menu__btn", onClick NewGame ] [ text "Uusi kartta" ]
-                :: List.map
+            [ Html.button [ class "portrait-menu__icon-btn", onClick NewGame, attribute "aria-label" "Uusi kartta" ]
+                [ -- a rolled-up map with a circular "new" arrow
+                  Svg.svg [ SA.viewBox "0 0 64 64", SA.class "portrait-menu__icon", attribute "aria-hidden" "true" ]
+                    [ Svg.path [ SA.d "M10 18 L 26 12 L 40 18 L 54 12 L 54 44 L 40 50 L 26 44 L 10 50 Z", SA.class "pm-map" ] []
+                    , Svg.path [ SA.d "M26 12 L 26 44 M40 18 L 40 50", SA.class "pm-line" ] []
+                    , Svg.path [ SA.d "M44 58 A 10 10 0 1 1 56 48", SA.class "pm-line pm-arrow" ] []
+                    , Svg.path [ SA.d "M50 46 L 56 48 L 58 42", SA.class "pm-line pm-arrow" ] []
+                    ]
+                ]
+            , div [ class "portrait-menu__themes" ]
+                (List.map
                     (\( t, label ) ->
                         Html.button
                             [ class
                                 (if t.name == model.theme.name then
-                                    "portrait-menu__btn portrait-menu__btn--active"
+                                    "portrait-menu__coin portrait-menu__coin--active"
 
                                  else
-                                    "portrait-menu__btn"
+                                    "portrait-menu__coin"
                                 )
                             , onClick (ChooseTheme t.name)
+                            , attribute "aria-label" label
+                            , attribute "aria-pressed"
+                                (if t.name == model.theme.name then
+                                    "true"
+
+                                 else
+                                    "false"
+                                )
                             ]
-                            [ text label ]
+                            [ img [ src ("art/" ++ t.menuCoin), alt "" ] [] ]
                     )
                     themeChoices
-            )
+                )
+            ]
         ]
 
 
@@ -987,10 +1072,16 @@ viewDie model =
     in
     div
         ([ class ("die-drag" ++ state)
-         , style "left" (String.fromFloat (cx - dieHalfOf model) ++ "px")
-         , style "top" (String.fromFloat (cy - dieHalfOf model) ++ "px")
-         , style "--die-size" (String.fromFloat (2 * dieHalfOf model) ++ "px")
-         , style "--die-half" (String.fromFloat (dieHalfOf model) ++ "px")
+
+         -- one style attribute: Elm's `style` cannot set the custom properties
+         , attribute "style"
+            (String.join "; "
+                [ "left: " ++ String.fromFloat (cx - dieHalfOf model) ++ "px"
+                , "top: " ++ String.fromFloat (cy - dieHalfOf model) ++ "px"
+                , "--die-size: " ++ String.fromFloat (2 * dieHalfOf model) ++ "px"
+                , "--die-half: " ++ String.fromFloat (dieHalfOf model) ++ "px"
+                ]
+            )
          , pointer "pointerdown" DragStart
          , pointer "pointermove" DragMove
          , pointer "pointerup" DragEnd

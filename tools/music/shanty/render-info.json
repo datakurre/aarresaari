@@ -1,0 +1,92 @@
+{
+  "soundfont": "FluidR3_GM2-2.sf2 (Frank Wen, MIT; nixpkgs soundfont-fluid)",
+  "music-shanty-march": {
+    "song": "Blow the man down (trad.), arranged as a shuffle march",
+    "key": "G major",
+    "meter": "2/4 (triplet shuffle)",
+    "bpm": 128,
+    "passes": 8,
+    "samples": 2646000,
+    "seconds": 60.0,
+    "beats": 128.0,
+    "gm_programs": {
+      "ch1": "Violin (fiddle) = GM 41",
+      "ch2": "Accordion (lead) = GM 22",
+      "ch4": "Accordion (harmony) = GM 22",
+      "ch3": "Recorder (whistle answers) = GM 75",
+      "ch5": "Accordion (off-beat chords) = GM 22",
+      "ch6": "Tuba (oom) = GM 59",
+      "ch7": "Acoustic Bass = GM 33",
+      "ch10": "GM drums: kick+floor tom stomp, claps, tambourine = GM drums"
+    },
+    "stem_rms_dbfs": {
+      "bass": -23.6,
+      "chords": -40.1,
+      "drums": -22.7,
+      "lead": -20.9
+    },
+    "limiter_max_gain_reduction_db": -1.19,
+    "rms_dbfs": -17.51,
+    "peak_dbfs": -1.8
+  },
+  "music-shanty-chorus": {
+    "song": "Original call-and-response chorus (Aarrekartta)",
+    "key": "C major",
+    "meter": "4/4",
+    "bpm": 120,
+    "units": 8,
+    "samples": 2822400,
+    "seconds": 64.0,
+    "beats": 128.0,
+    "gm_programs": {
+      "ch1": "Accordion (call) = GM 22",
+      "ch2": "Violin (call) = GM 41",
+      "ch3": "Recorder (doubling) = GM 75",
+      "ch4": "Choir Aahs (crew answer, two octaves) = GM 53",
+      "ch5": "Voice Oohs (answer, third below) = GM 54",
+      "ch8": "Brass Section (answer doubling) = GM 62",
+      "ch6": "Accordion (off-beat chords) = GM 22",
+      "ch7": "Tuba (oom-pah) = GM 59",
+      "ch10": "GM drums: kick, snare, claps, tambourine = GM drums"
+    },
+    "stem_rms_dbfs": {
+      "bass": -23.1,
+      "chords": -38.9,
+      "crew": -22.0,
+      "drums": -26.3,
+      "lead": -24.0
+    },
+    "limiter_max_gain_reduction_db": 0.0,
+    "rms_dbfs": -17.5,
+    "peak_dbfs": -1.98
+  },
+  "music-shanty-fanfare": {
+    "song": "Original brass sting-and-groove (Aarrekartta)",
+    "key": "D major",
+    "meter": "4/4",
+    "bpm": 140,
+    "bars": 16,
+    "samples": 1209600,
+    "seconds": 27.4286,
+    "beats": 64.0,
+    "gm_programs": {
+      "ch1": "Trumpet (lead) = GM 57",
+      "ch3": "Brass Section (octave below) = GM 62",
+      "ch2": "Trombone (harmony) = GM 58",
+      "ch4": "Violin (fast runs) = GM 41",
+      "ch5": "Accordion (off-beat chords) = GM 22",
+      "ch6": "Acoustic Bass = GM 33",
+      "ch10": "GM drums: kick, snare, claps, hats, toms, crash = GM drums"
+    },
+    "stem_rms_dbfs": {
+      "bass": -24.6,
+      "chords": -44.2,
+      "drums": -26.3,
+      "fiddle": -37.7,
+      "lead": -19.4
+    },
+    "limiter_max_gain_reduction_db": -0.69,
+    "rms_dbfs": -17.5,
+    "peak_dbfs": -1.8
+  }
+}

@@ -97,11 +97,16 @@ view config =
         tumbleY =
             ry + 360 * config.throws + 360 * modBy 2 (config.throws * face)
 
+        -- pips sit on the flat part of the face (inset by the rounding), so
+        -- map the 25/50/75 grid of the whole side onto it
+        onFlat p =
+            String.fromFloat ((toFloat p - roundPct) / (100 - 2 * roundPct) * 100) ++ "%"
+
         pip ( x, y ) =
             span
                 [ class "die__pip"
-                , style "left" (String.fromInt x ++ "%")
-                , style "top" (String.fromInt y ++ "%")
+                , style "left" (onFlat x)
+                , style "top" (onFlat y)
                 ]
                 []
 
@@ -126,9 +131,162 @@ view config =
                 -- a fixed tilt first, so three faces show and the cube reads as 3D
                 ("rotateX(-18deg) rotateY(24deg) rotateX(" ++ String.fromInt tumbleX ++ "deg) rotateY(" ++ String.fromInt tumbleY ++ "deg)")
             ]
-            -- three inner planes through the centre fill the rounded corners,
-            -- so the die looks solid from every angle
-            (List.map (\axis -> div [ class ("die__core die__core--" ++ axis) ] []) [ "x", "y", "z" ]
-                ++ List.map side (List.range 1 6)
-            )
+            (roundedBody ++ List.map side (List.range 1 6))
         ]
+
+
+{-| How round the die is: the rounding radius as a percentage of its side.
+-}
+roundPct : Float
+roundPct =
+    15
+
+
+{-| The rounded body of the die (`R` = `--die-r`, `h` = `--die-half`): an
+inner box filling the middle, 12 rounded edges (each a quarter cylinder of
+radius R made of 4 tangent strips) and 8 rounded corners (each a sphere of
+radius R made of 4 discs: three axis planes and one facing the corner, so a
+corner-on view is a true circle). The flat faces (with the pips) are inset by
+R, so the die is a real rounded cube, solid from every angle.
+-}
+roundedBody : List (Html msg)
+roundedBody =
+    let
+        -- h - R: the distance from the centre to an edge's axis
+        inner =
+            "(var(--die-half, 3.375rem) - var(--die-r, 1.0125rem))"
+
+        at sign =
+            "calc(" ++ inner ++ " * " ++ String.fromInt sign ++ ")"
+
+        -- inner coordinate plus R times a component of the outward normal
+        offset sign n =
+            "calc(" ++ inner ++ " * " ++ String.fromInt sign ++ " + var(--die-r, 1.0125rem) * " ++ String.fromFloat n ++ ")"
+
+        deg a =
+            String.fromFloat (a * 180 / pi) ++ "deg"
+
+        centred =
+            " translate(-50%, -50%)"
+
+        piece cls transform =
+            div [ class ("die__body " ++ cls), style "transform" transform ] []
+
+        angles =
+            -- 4 strips tangent at the middle of 4 equal slices of 90 degrees
+            List.map (\k -> (toFloat k + 0.5) * pi / 8) (List.range 0 3)
+
+        signs =
+            [ -1, 1 ]
+
+        -- edges along X: at y = sy(h-R), z = sz(h-R); normal (0, sy cos a, sz sin a)
+        edgesX =
+            List.concatMap
+                (\sy ->
+                    List.concatMap
+                        (\sz ->
+                            List.map
+                                (\a ->
+                                    let
+                                        ny =
+                                            toFloat sy * cos a
+
+                                        nz =
+                                            toFloat sz * sin a
+                                    in
+                                    piece "die__edge die__edge--x"
+                                        ("translate3d(0, " ++ offset sy ny ++ ", " ++ offset sz nz ++ ") rotateX(" ++ deg (atan2 -ny nz) ++ ")" ++ centred)
+                                )
+                                angles
+                        )
+                        signs
+                )
+                signs
+
+        -- edges along Y: at x = sx(h-R), z = sz(h-R); normal (sx cos a, 0, sz sin a)
+        edgesY =
+            List.concatMap
+                (\sx ->
+                    List.concatMap
+                        (\sz ->
+                            List.map
+                                (\a ->
+                                    let
+                                        nx =
+                                            toFloat sx * cos a
+
+                                        nz =
+                                            toFloat sz * sin a
+                                    in
+                                    piece "die__edge die__edge--y"
+                                        ("translate3d(" ++ offset sx nx ++ ", 0, " ++ offset sz nz ++ ") rotateY(" ++ deg (atan2 nx nz) ++ ")" ++ centred)
+                                )
+                                angles
+                        )
+                        signs
+                )
+                signs
+
+        -- edges along Z: at x = sx(h-R), y = sy(h-R); normal (sx cos a, sy sin a, 0)
+        edgesZ =
+            List.concatMap
+                (\sx ->
+                    List.concatMap
+                        (\sy ->
+                            List.map
+                                (\a ->
+                                    let
+                                        nx =
+                                            toFloat sx * cos a
+
+                                        ny =
+                                            toFloat sy * sin a
+                                    in
+                                    piece "die__edge die__edge--z"
+                                        ("translate3d(" ++ offset sx nx ++ ", " ++ offset sy ny ++ ", 0) rotateZ(" ++ deg (atan2 nx -ny) ++ ") rotateX(90deg)" ++ centred)
+                                )
+                                angles
+                        )
+                        signs
+                )
+                signs
+
+        -- corners: spheres of radius R at (sx, sy, sz)(h-R)
+        corners =
+            List.concatMap
+                (\sx ->
+                    List.concatMap
+                        (\sy ->
+                            List.concatMap
+                                (\sz ->
+                                    let
+                                        centre =
+                                            "translate3d(" ++ at sx ++ ", " ++ at sy ++ ", " ++ at sz ++ ")"
+
+                                        d =
+                                            sqrt 3
+
+                                        ( nx, ny, nz ) =
+                                            ( toFloat sx / d, toFloat sy / d, toFloat sz / d )
+                                    in
+                                    [ piece "die__corner" (centre ++ centred)
+                                    , piece "die__corner" (centre ++ " rotateX(90deg)" ++ centred)
+                                    , piece "die__corner" (centre ++ " rotateY(90deg)" ++ centred)
+                                    , piece "die__corner"
+                                        (centre ++ " rotateY(" ++ deg (atan2 nx nz) ++ ") rotateX(" ++ deg (asin -ny) ++ ")" ++ centred)
+                                    ]
+                                )
+                                signs
+                        )
+                        signs
+                )
+                signs
+
+        -- an inner box (h - R/3 from the centre) behind everything, so no
+        -- view can see through between the pieces
+        box =
+            List.map
+                (\t -> piece "die__box" (t ++ " translateZ(calc(var(--die-half, 3.375rem) - var(--die-r, 1.0125rem) / 3))" ++ centred))
+                [ "", "rotateY(180deg)", "rotateY(90deg)", "rotateY(-90deg)", "rotateX(90deg)", "rotateX(-90deg)" ]
+    in
+    box ++ edgesX ++ edgesY ++ edgesZ ++ corners

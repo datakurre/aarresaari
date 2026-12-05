@@ -2,6 +2,7 @@ module View.Map exposing
     ( Flight
     , Layout
     , Rect
+    , admireMs
     , artCover
     , coinRevealMs
     , coinShowMs
@@ -11,6 +12,7 @@ module View.Map exposing
     , hullDistance
     , islandArt
     , islandArtSize
+    , lakeCentres
     , landingSpot
     , layout
     , nodePoint
@@ -212,6 +214,23 @@ project lay ( x, y ) =
         ( x, y )
 
 
+{-| Centres of a land map's lakes, largest first (drawing units).
+-}
+lakeCentres : Layout -> Map -> List ( Float, Float )
+lakeCentres lay map =
+    map.lakes
+        |> List.map (List.map (project lay))
+        |> List.sortBy (\pts -> -(List.length pts))
+        |> List.map
+            (\pts ->
+                let
+                    n =
+                        toFloat (max 1 (List.length pts))
+                in
+                ( List.sum (List.map Tuple.first pts) / n, List.sum (List.map Tuple.second pts) / n )
+            )
+
+
 {-| Where a node is drawn, in drawing units.
 -}
 nodePoint : Layout -> Map -> Int -> Maybe ( Float, Float )
@@ -224,9 +243,9 @@ nodeXY lay n =
     project lay ( n.x, n.y )
 
 
-{-| A free sea spot (drawing units) for something `radius` pixels in size:
-at least that far (plus a margin) from every node, route, island shore and
-point in `avoid`, inside the board (clear of the frame band), as close as
+{-| A free open spot (drawing units) for something `radius` pixels in size:
+at least that far (plus a margin) from every node, route, shore (of an island,
+or of a lake on a land map) and point in `avoid`, inside the board (clear of the frame band), as close as
 possible to the `prefer` point (pixels). Falls back to the roomiest spot when
 nothing is free enough.
 -}
@@ -301,15 +320,21 @@ landingSpot lay map avoid radius ( prefX, prefY ) seed =
                             (Map.getNode e.to map)
                     )
 
-        -- island outlines; the drawn sand reaches 39 units beyond the hull
+        -- what is not open ground: the islands (in a sea) or the lakes (on
+        -- land); the drawn sand reaches 39 units beyond either outline
         hulls =
-            List.map
-                (\lm ->
-                    lm.nodeIds
-                        |> List.filterMap (\id -> Map.getNode id map |> Maybe.map (nodeXY lay))
-                        |> convexHull
-                )
-                map.landmasses
+            case map.style of
+                Map.IslandsInSea ->
+                    List.map
+                        (\lm ->
+                            lm.nodeIds
+                                |> List.filterMap (\id -> Map.getNode id map |> Maybe.map (nodeXY lay))
+                                |> convexHull
+                        )
+                        map.landmasses
+
+                Map.LandWithLakes ->
+                    List.map (List.map (project lay) >> convexHull) map.lakes
 
         columns =
             List.range 0 (floor ((lay.width - edgeL - edgeR) / stepPx))
@@ -349,8 +374,18 @@ landingSpot lay map avoid radius ( prefX, prefY ) seed =
                 |> List.minimum
                 |> Maybe.withDefault 1.0e9
 
+        -- the best few spots that are clear by `share` of the full need
+        roomyAt share =
+            List.filter (\c -> c.clearance >= need * share) candidates |> List.sortBy .corner |> List.take 4
+
+        -- on a crowded (small) screen relax the margin step by step, but
+        -- only ever pick open sea (positive clearance from land and routes)
         roomy =
-            List.filter (\c -> c.clearance >= need) candidates |> List.sortBy .corner |> List.take 4
+            [ 0.8, 0.6, 0.45, 0.3 ]
+                |> List.map roomyAt
+                |> List.filter (not << List.isEmpty)
+                |> List.head
+                |> Maybe.withDefault []
     in
     case List.drop (modBy (max 1 (List.length roomy)) seed) roomy of
         best :: _ ->
@@ -525,6 +560,8 @@ type alias Config msg =
     , flyMode : Bool
     , themeArt : { seaDecorations : Bool, xMark : Bool, coinBack : String, coinFace : Stone -> Maybe String }
     , onTap : Int -> msg
+    , admired : Maybe Int
+    , onSlot : Int -> msg
     , onCraft : msg
     , onBackdrop : msg
     }
@@ -715,14 +752,8 @@ view config =
                     "map__board"
                 )
             ]
-            [ Svg.rect [ A.x (num vb.x), A.y (num vb.y), A.width (num vb.w), A.height (num vb.h), A.class "map__sea", A.fill "url(#seaTile)" ] []
-            , Svg.rect [ A.x (num vb.x), A.y (num vb.y), A.width (num vb.w), A.height (num vb.h), A.class "map__deep" ] []
+            [ g [] (viewGround lay game)
             , art lay.artDir "compass-rose.svg" (compassX - 70) (compassY - 70) 140 140 [ A.class "art-piece map__compass" ]
-            , g [] (List.map (viewLandmass lay game "map__coast") game.map.landmasses)
-            , g [] (List.map (viewLandmass lay game "map__land") game.map.landmasses)
-            , g [] (List.map (viewLandmass lay game "map__green") game.map.landmasses)
-            , g [] (List.map (viewGlade lay game) game.map.landmasses)
-            , g [] (List.map (viewIsland lay game) game.map.landmasses)
             , g [ A.class "routes" ] (List.filterMap (viewEdge lay game (\e -> highlightEdge e || flightEdge e)) game.map.edges)
             , if config.themeArt.seaDecorations then
                 viewDecorations lay config.decorations
@@ -760,10 +791,54 @@ view config =
         , viewFlyable lay game config flyLinks
         , viewBalloon lay game config.craft config.flight
         , viewFrame lay
-        , viewSlots lay game config.flipping
+        , viewSlots lay config.themeArt.coinFace config.onSlot game config.flipping
+        , viewAdmired lay config.themeArt.coinFace game config.admired
         , viewCoinShow lay config.themeArt game config.flipping
         , viewMoney lay game.money config.moneyDrop
         ]
+
+
+
+-- GROUND
+
+
+{-| The ground of the board in the map's style: islands in a sea (sea tile,
+then each island: ink coast, sand, green, a lighter glade and its art), or
+one mainland with lakes (land colour, then each lake: a sandy shore and the
+water tile).
+-}
+viewGround : Layout -> Model -> List (Svg msg)
+viewGround lay game =
+    let
+        vb =
+            lay.viewBox
+
+        whole cls attrs =
+            Svg.rect ([ A.x (num vb.x), A.y (num vb.y), A.width (num vb.w), A.height (num vb.h), A.class cls ] ++ attrs) []
+    in
+    case game.map.style of
+        Map.IslandsInSea ->
+            [ whole "map__sea" [ A.fill "url(#seaTile)" ]
+            , whole "map__deep" []
+            , g [] (List.map (viewLandmass lay game "map__coast") game.map.landmasses)
+            , g [] (List.map (viewLandmass lay game "map__land") game.map.landmasses)
+            , g [] (List.map (viewLandmass lay game "map__green") game.map.landmasses)
+            , g [] (List.map (viewGlade lay game) game.map.landmasses)
+            , g [] (List.map (viewIsland lay game) game.map.landmasses)
+            ]
+
+        Map.LandWithLakes ->
+            let
+                lakePoints lake =
+                    List.map (project lay) lake
+                        |> convexHull
+                        |> List.map (\( x, y ) -> num x ++ "," ++ num y)
+                        |> String.join " "
+            in
+            [ whole "map__mainland" []
+            , g [] (List.map (\lake -> polygon [ A.points (lakePoints lake), A.class "map__lakeshore" ] []) game.map.lakes)
+            , g [] (List.map (\lake -> polygon [ A.points (lakePoints lake), A.class "map__lake", A.fill "url(#seaTile)", A.stroke "url(#seaTile)" ] []) game.map.lakes)
+            ]
 
 
 
@@ -1541,11 +1616,12 @@ bandSlots lay count =
     List.take count all
 
 
-{-| The turned coins on the board frame, in turn order. The one being turned
+{-| The turned coins on the board frame, in turn order, drawn with the
+theme's rendered faces when it has them (flat discs otherwise). The one being turned
 right now (`flipping`) is still in its coin show (`viewCoinShow`).
 -}
-viewSlots : Layout -> Model -> Maybe Int -> Svg msg
-viewSlots lay model flipping =
+viewSlots : Layout -> (Stone -> Maybe String) -> (Int -> msg) -> Model -> Maybe Int -> Svg msg
+viewSlots lay coinFace onSlot model flipping =
     let
         order =
             List.reverse model.collected
@@ -1563,7 +1639,16 @@ viewSlots lay model flipping =
                             text ""
 
                         else
-                            g [ A.class "slot" ] [ coinDisc lay.artDir sx sy slotRadius stone "" ]
+                            g [ A.class "slot", onClick (onSlot id), Html.Attributes.attribute "data-slot" (String.fromInt id) ]
+                                [ case coinFace stone of
+                                    -- the theme's rendered face, framed like the centre reveal
+                                    Just face ->
+                                        art "" face (sx - slotRadius * 200 / 184) (sy - slotRadius * 200 / 184) (slotRadius * 400 / 184) (slotRadius * 400 / 184) [ A.class "art-piece slot__face" ]
+
+                                    Nothing ->
+                                        coinDisc lay.artDir sx sy slotRadius stone ""
+                                , circle [ A.cx (num sx), A.cy (num sy), A.r (num (slotRadius + 4)), A.class "slot__hit" ] []
+                                ]
 
                     Nothing ->
                         text ""
@@ -1571,6 +1656,77 @@ viewSlots lay model flipping =
             order
             (slotPositions lay (List.length order))
         )
+
+
+{-| Admiring a collected coin: tap it in its slot and it grows to `scale`
+times its size, moves just inside the frame, holds for `holdMs`, then shrinks
+back (the grow and the shrink take `easeMs` each).
+-}
+admire : { scale : Float, holdMs : Int, easeMs : Int }
+admire =
+    { scale = 2.5, holdMs = 2500, easeMs = 300 }
+
+
+{-| Total time a coin is shown enlarged, in milliseconds.
+-}
+admireMs : Int
+admireMs =
+    admire.holdMs + 2 * admire.easeMs
+
+
+{-| The collected coin being admired, drawn on top of the board.
+-}
+viewAdmired : Layout -> (Stone -> Maybe String) -> Model -> Maybe Int -> Svg msg
+viewAdmired lay coinFace model admired =
+    let
+        order =
+            List.reverse model.collected
+
+        slot id =
+            List.map2 Tuple.pair order (slotPositions lay (List.length order))
+                |> List.filter (\( i, _ ) -> i == id)
+                |> List.head
+                |> Maybe.map Tuple.second
+    in
+    case admired |> Maybe.andThen (\id -> Maybe.map2 Tuple.pair (slot id) (Dict.get id model.turned)) of
+        Just ( ( sx, sy ), stone ) ->
+            let
+                vb =
+                    lay.viewBox
+
+                big =
+                    slotRadius * admire.scale
+
+                -- just in front of the border, fully inside the board
+                ( tx, ty ) =
+                    ( clamp (vb.x + big + 24) (vb.x + vb.w - big - 24) sx, clamp (vb.y + big + 24) (vb.y + vb.h - big - 24) sy )
+
+                share n =
+                    String.fromFloat (100 * toFloat n / toFloat admireMs) ++ "%"
+            in
+            g
+                [ A.class "admired"
+                , cssVars
+                    [ ( "--sx", num sx ++ "px" )
+                    , ( "--sy", num sy ++ "px" )
+                    , ( "--tx", num tx ++ "px" )
+                    , ( "--ty", num ty ++ "px" )
+                    , ( "--k", num admire.scale )
+                    , ( "--total", String.fromInt admireMs ++ "ms" )
+                    , ( "--in", share admire.easeMs )
+                    , ( "--out", share (admire.easeMs + admire.holdMs) )
+                    ]
+                ]
+                [ case coinFace stone of
+                    Just face ->
+                        art "" face (-slotRadius * 200 / 184) (-slotRadius * 200 / 184) (slotRadius * 400 / 184) (slotRadius * 400 / 184) [ A.class "art-piece admired__face" ]
+
+                    Nothing ->
+                        coinDisc lay.artDir 0 0 slotRadius stone "admired__face"
+                ]
+
+        Nothing ->
+            text ""
 
 
 {-| The purse as a pile on the bottom-right of the frame: one gold coin per
