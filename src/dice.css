@@ -106,8 +106,9 @@
   box-shadow: inset 0 3px 4px rgba(0, 0, 0, 0.4);
 }
 
-/* The throw: the cube tumbles to its new orientation in 0.8s while it hops. */
-.die--rolling .die__cube {
+/* The cube always eases between poses (the tumble, and the tilt easing out
+   when the roll settles), so the transform never jumps. */
+.die__cube {
   transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
@@ -124,9 +125,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .die--rolling,
-  .die--rolling .die__cube {
+  .die--rolling {
     animation: none;
+  }
+
+  .die__cube {
     transition: none;
   }
 }

@@ -90,6 +90,13 @@ view config =
         ( rx, ry ) =
             faceTurn face
 
+        ( tiltX, tiltY ) =
+            if config.rolling then
+                ( "-30", "30" )
+
+            else
+                ( "0", "0" )
+
         -- Extra whole turns per throw, so each throw tumbles to a new angle.
         tumbleX =
             rx + 720 * config.throws
@@ -132,10 +139,10 @@ view config =
             [ div
                 [ class "die__cube"
                 , style "transform"
-                    -- while rolling, a tilt reads as 3D; at rest the cube turns
-                    -- flat, so the result face sits square to the viewer and its
-                    -- pips read straight on (a tilt would skew the result face)
-                    ((if config.rolling then "rotateX(-30deg) rotateY(30deg) " else "")
+                    -- always four rotations, so CSS can interpolate between any two
+                    -- poses. While rolling the tilt reads as 3D; at rest it is zero,
+                    -- so the result face sits square to the viewer.
+                    (("rotateX(" ++ tiltX ++ "deg) rotateY(" ++ tiltY ++ "deg) ")
                         ++ "rotateX(" ++ String.fromInt tumbleX ++ "deg) rotateY(" ++ String.fromInt tumbleY ++ "deg)")
                 ]
                 (roundedBody ++ List.map side (List.range 1 6))
