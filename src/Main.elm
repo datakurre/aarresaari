@@ -94,6 +94,7 @@ type Msg
     | EnterFly
     | ChooseTheme String
     | NewMap Int
+    | NewGame
     | ExitFly
     | PlaySfx (List String)
     | Reload
@@ -436,6 +437,9 @@ updateModel msg model =
         NewMap seed ->
             ( placeSpots { model | game = Game.init seed, dieAt = Nothing }, Cmd.none )
 
+        NewGame ->
+            ( model, Random.generate NewMap (Random.int 1 2147483646) )
+
         EnterFly ->
             ( { model | flyMode = not (busy model) }, Cmd.none )
 
@@ -765,6 +769,7 @@ view model =
         , viewDie model
         , viewMute model.muted
         , viewChooser model
+        , viewPortraitMenu model
         , viewBanner model.theme g
         ]
 
@@ -843,8 +848,47 @@ viewChooserButtons model =
                     ]
                     [ img [ class "chooser__coin", src ("art/" ++ t.coinBack), alt "" ] [] ]
             )
-            [ ( Theme.pirate, "Merirosvokartta" ), ( Theme.moon, "Kuukartta" ), ( Theme.jyvaskyla, "Jyväskylän kartta" ) ]
+            themeChoices
         )
+
+
+{-| The map themes with their Finnish labels (shared by the chooser and the
+portrait menu).
+-}
+themeChoices : List ( Theme, String )
+themeChoices =
+    [ ( Theme.pirate, "Merirosvokartta" ), ( Theme.moon, "Kuukartta" ), ( Theme.jyvaskyla, "Jyväskylän kartta" ) ]
+
+
+{-| A phone held upright: the game pauses behind this menu (a full-screen
+layer, shown by CSS only for a portrait touch screen; see `.portrait-menu`).
+It offers a new map and the theme choice, and asks the player to turn the
+phone. Turning it back resumes the game exactly where it was.
+-}
+viewPortraitMenu : Model -> Html Msg
+viewPortraitMenu model =
+    div [ class "portrait-menu", attribute "role" "dialog", attribute "aria-label" "Käännä laite vaakatilaan" ]
+        [ div [ class "portrait-menu__phone", attribute "aria-hidden" "true" ] []
+        , div [ class "portrait-menu__hint" ] [ text "Käännä laite vaakatilaan pelataksesi." ]
+        , div [ class "portrait-menu__actions" ]
+            (Html.button [ class "portrait-menu__btn", onClick NewGame ] [ text "Uusi kartta" ]
+                :: List.map
+                    (\( t, label ) ->
+                        Html.button
+                            [ class
+                                (if t.name == model.theme.name then
+                                    "portrait-menu__btn portrait-menu__btn--active"
+
+                                 else
+                                    "portrait-menu__btn"
+                                )
+                            , onClick (ChooseTheme t.name)
+                            ]
+                            [ text label ]
+                    )
+                    themeChoices
+            )
+        ]
 
 
 {-| The mute toggle: a speaker icon, crossed out when muted.

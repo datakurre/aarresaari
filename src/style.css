@@ -140,7 +140,23 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 @keyframes party-walk { to { transform: translateX(-720px); } }
 @keyframes party-breathe { 50% { transform: scale(1, 1.035); } }
 
+/* Portrait phones: the game pauses behind a full-screen menu (new map, theme,
+   and a hint to turn the phone). Hidden everywhere else. Its layer also blocks
+   taps on the map, so nothing can be thrown while it shows. */
+.portrait-menu { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  .portrait-menu { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; padding: 1.5rem; background: rgba(8, 6, 4, 0.92); color: #fff4d6; text-align: center; touch-action: manipulation; }
+  .portrait-menu__phone { width: 3.2rem; height: 5.4rem; border: 4px solid #fff4d6; border-radius: 0.7rem; animation: phone-turn 2.4s ease-in-out infinite; }
+  .portrait-menu__hint { font-size: 1.1rem; max-width: 18rem; line-height: 1.4; }
+  .portrait-menu__actions { display: flex; flex-direction: column; gap: 0.7rem; width: min(18rem, 80vw); }
+  .portrait-menu__btn { min-height: 2.8rem; padding: 0.5rem 1rem; border: 3px solid #1a1423; border-radius: 0.6rem; background: #fff4d6; color: #3b2a14; font: inherit; font-size: 1rem; box-shadow: 2px 3px 0 #1a1423; cursor: pointer; }
+  .portrait-menu__btn--active { background: #ffcc33; }
+  .portrait-menu__btn:focus-visible { outline: 3px solid #ffcc33; outline-offset: 2px; }
+}
+@keyframes phone-turn { 0%, 30% { transform: rotate(0); } 50%, 80% { transform: rotate(90deg); } 100% { transform: rotate(0); } }
+
 @media (prefers-reduced-motion: reduce) {
+  .portrait-menu__phone { animation: none; }
   .ship, .balloon--flying, .die-drag { transition: none; }
   .die-drag--ready .die, .party--walking, .party--idle, .endscreen__coin { animation: none; }
   .node__step, .node__fly, .node__early, .money__coin, .money__bill, .craft-bob, .goal__ring { animation: none; }
