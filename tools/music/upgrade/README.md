@@ -1,7 +1,9 @@
 # tools/music/upgrade: sample-based audio pilot
 
 Pilot only. Output goes to `static/audio-v2/`; nothing in `static/audio/`,
-`static/themes/` or the game code is changed.
+`static/themes/` or the game code is changed. The game never used this output,
+and `static/audio-v2/` is no longer kept in git; delete it after a render (it
+would otherwise ship in `dist/`).
 
 ```sh
 tools/music/upgrade/build.sh     # needs only Nix, about 20 s

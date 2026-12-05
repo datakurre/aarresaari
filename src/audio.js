@@ -4,6 +4,13 @@
 // Browsers block autoplay, so the AudioContext starts on the first tap or key;
 // music requested before that starts then. Music loops gaplessly
 // (AudioBufferSourceNode.loop) and crossfades; it plays quieter than effects.
+//
+// Memory: a decoded track is float32 PCM (about 0.35 MB per second of stereo
+// at 44.1 kHz, so 20-25 MB for a one-minute loop). Only the sound effects stay
+// decoded; a music buffer is dropped once its track has faded out, and is
+// fetched (from the service worker cache) and decoded again when it is next
+// needed. So two tracks are in memory only while the next one decodes and
+// fades in; otherwise just one.
 
 const BASE = `${import.meta.env.BASE_URL}audio/`;
 // Ogg where the browser plays it, AAC (.m4a) otherwise. Both copies ship.
@@ -25,20 +32,37 @@ let sfxBus = null;
 let muted = false;
 let wanted = null; // music id requested by the game
 let current = null; // { id, source, gain }
-const buffers = new Map();
+let musicLoad = null; // { id, promise }: the track being loaded or playing
+const sfxBuffers = new Map(); // id -> Promise<AudioBuffer>; effects are small
 
-function load(id) {
-  if (!buffers.has(id)) {
-    const p = fetch(`${BASE}${id}.${EXT}`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`${id}: HTTP ${r.status}`);
-        return r.arrayBuffer();
-      })
-      .then((data) => ctx.decodeAudioData(data));
-    p.catch(() => buffers.delete(id)); // allow a retry later
-    buffers.set(id, p);
+function fetchBuffer(id) {
+  return fetch(`${BASE}${id}.${EXT}`)
+    .then((r) => {
+      if (!r.ok) throw new Error(`${id}: HTTP ${r.status}`);
+      return r.arrayBuffer();
+    })
+    .then((data) => ctx.decodeAudioData(data));
+}
+
+function loadSfx(id) {
+  if (!sfxBuffers.has(id)) {
+    const p = fetchBuffer(id);
+    p.catch(() => sfxBuffers.delete(id)); // allow a retry later
+    sfxBuffers.set(id, p);
   }
-  return buffers.get(id);
+  return sfxBuffers.get(id);
+}
+
+// One music request at a time; repeated calls for the same id share it.
+function loadMusic(id) {
+  if (!musicLoad || musicLoad.id !== id) {
+    const promise = fetchBuffer(id);
+    musicLoad = { id, promise };
+    promise.catch(() => {
+      if (musicLoad && musicLoad.promise === promise) musicLoad = null; // allow a retry
+    });
+  }
+  return musicLoad.promise;
 }
 
 function unlock() {
@@ -62,14 +86,28 @@ function unlock() {
 
 function startMusic(id) {
   if (current && current.id === id) return;
-  load(id)
+  loadMusic(id)
     .then((buffer) => {
-      if (wanted !== id || (current && current.id === id)) return;
+      if (wanted !== id) {
+        // No longer wanted: do not keep its decoded buffer around.
+        if (musicLoad && musicLoad.id === id) musicLoad = null;
+        return;
+      }
+      if (current && current.id === id) {
+        // Already playing from an earlier load: drop this second copy.
+        if (current.source.buffer !== buffer && musicLoad && musicLoad.id === id) musicLoad = null;
+        return;
+      }
       const now = ctx.currentTime;
       if (current) {
         const old = current;
         old.gain.gain.setValueAtTime(old.gain.gain.value, now);
         old.gain.gain.linearRampToValueAtTime(0, now + FADE);
+        // After the fade, drop the nodes so the old buffer can be freed.
+        old.source.onended = () => {
+          old.source.disconnect();
+          old.gain.disconnect();
+        };
         old.source.stop(now + FADE + 0.05);
       }
       const source = ctx.createBufferSource();
@@ -87,7 +125,7 @@ function startMusic(id) {
 
 function playSfx(id) {
   if (!ctx || muted) return;
-  load(id)
+  loadSfx(id)
     .then((buffer) => {
       const source = ctx.createBufferSource();
       source.buffer = buffer;

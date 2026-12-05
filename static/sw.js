@@ -2,7 +2,14 @@
 // Network first: index.html and the hashed JS/CSS are always fetched fresh when
 // online; the cache is only an offline fallback. (The map seed comes from
 // Math.random() at page load, so even an offline reload draws a new map.)
-var CACHE = 'aarrekartta-v13';
+//
+// Install precaches only SHELL (page, manifest, icons, art and menu images)
+// plus the hashed JS/CSS entry that index.html links. Audio (.ogg/.m4a) is
+// never precached: src/audio.js asks for one format only, and each file it
+// asks for is stored on first use and then served cache first, so a theme
+// already played keeps its sounds offline. Bump CACHE whenever a file under
+// static/ is added, renamed or changed, audio included.
+var CACHE = 'aarrekartta-v14';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
@@ -36,32 +43,6 @@ var SHELL = [
   'art/ship-sketch.svg',
   'art/ship.svg',
   'art/x-mark.svg',
-  'audio/music-shanty-chorus.ogg',
-  'audio/music-shanty-chorus.m4a',
-  'audio/music-shanty-fanfare.ogg',
-  'audio/music-shanty-fanfare.m4a',
-  'audio/music-shanty-march.ogg',
-  'audio/music-shanty-march.m4a',
-  'audio/music-storm.ogg',
-  'audio/music-storm.m4a',
-  'audio/music-tavern.ogg',
-  'audio/music-tavern.m4a',
-  'audio/music-treasure.ogg',
-  'audio/music-treasure.m4a',
-  'audio/music-voyage.ogg',
-  'audio/music-voyage.m4a',
-  'audio/sfx-balloon.ogg',
-  'audio/sfx-balloon.m4a',
-  'audio/sfx-coin-flip.ogg',
-  'audio/sfx-coin-flip.m4a',
-  'audio/sfx-coin-gain.ogg',
-  'audio/sfx-coin-gain.m4a',
-  'audio/sfx-dice-roll.ogg',
-  'audio/sfx-dice-roll.m4a',
-  'audio/sfx-pirates.ogg',
-  'audio/sfx-pirates.m4a',
-  'audio/sfx-win-fanfare.ogg',
-  'audio/sfx-win-fanfare.m4a',
   'coins/moon-back.svg',
   'coins/pirate-back.svg',
   'coins/faces/moon-blank.webp',
@@ -113,33 +94,27 @@ var SHELL = [
   'themes/moon/port-town.svg',
   'themes/moon/sea-tile.svg',
   'themes/moon/ship.svg',
-  'themes/moon/theme.css',
-  'themes/moon/audio/music-main.ogg',
-  'themes/moon/audio/music-main.m4a',
-  'themes/moon/audio/music-menu.ogg',
-  'themes/moon/audio/music-menu.m4a',
-  'themes/moon/audio/music-tension.ogg',
-  'themes/moon/audio/music-tension.m4a',
-  'themes/moon/audio/music-treasure.ogg',
-  'themes/moon/audio/music-treasure.m4a',
-  'themes/moon/audio/sfx-coin-flip.ogg',
-  'themes/moon/audio/sfx-coin-flip.m4a',
-  'themes/moon/audio/sfx-coin-gain.ogg',
-  'themes/moon/audio/sfx-coin-gain.m4a',
-  'themes/moon/audio/sfx-comet-take.ogg',
-  'themes/moon/audio/sfx-comet-take.m4a',
-  'themes/moon/audio/sfx-dice-roll.ogg',
-  'themes/moon/audio/sfx-dice-roll.m4a',
-  'themes/moon/audio/sfx-lander.ogg',
-  'themes/moon/audio/sfx-lander.m4a',
-  'themes/moon/audio/sfx-win-fanfare.ogg',
-  'themes/moon/audio/sfx-win-fanfare.m4a'
+  'themes/moon/theme.css'
 ];
+
+// The hashed entry files (assets/index-*.js and .css) that index.html links.
+function entryAssets(html) {
+  var out = [];
+  var re = /(?:src|href)="(?:\.\/)?(assets\/[^"]+)"/g;
+  var m;
+  while ((m = re.exec(html))) out.push(m[1]);
+  return out;
+}
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE)
-      .then(function (c) { return c.addAll(SHELL); })
+      .then(function (c) {
+        return c.addAll(SHELL)
+          .then(function () { return c.match('index.html'); })
+          .then(function (res) { return res ? res.text() : ''; })
+          .then(function (html) { return c.addAll(entryAssets(html)); });
+      })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -155,24 +130,49 @@ self.addEventListener('activate', function (event) {
   );
 });
 
+function store(event, req, res) {
+  var copy = res.clone();
+  event.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); }));
+}
+
+// Audio: cache first. Fetched on first use, then served from the cache.
+// Only a whole 200 reply is stored, never a 206 range reply.
+function cacheFirst(event) {
+  var req = event.request;
+  return caches.match(req).then(function (hit) {
+    if (hit) return hit;
+    return fetch(req).then(function (res) {
+      if (res && res.status === 200) store(event, req, res);
+      return res;
+    });
+  });
+}
+
+// Everything else: network first, with the cache as the offline fallback.
+function networkFirst(event) {
+  var req = event.request;
+  return fetch(req).then(function (res) {
+    if (res && res.ok) store(event, req, res);
+    return res;
+  }).catch(function () {
+    return caches.match(req).then(function (hit) {
+      if (hit) return hit;
+      if (req.mode === 'navigate') return caches.match('index.html');
+      return Response.error();
+    });
+  });
+}
+
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith(
-    fetch(req).then(function (res) {
-      if (res && res.ok) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { return c.put(req, copy); });
-      }
-      return res;
-    }).catch(function () {
-      return caches.match(req).then(function (hit) {
-        if (hit) return hit;
-        if (req.mode === 'navigate') return caches.match('index.html');
-        return Response.error();
-      });
-    })
-  );
+  if (/\.(ogg|m4a)$/.test(url.pathname)) {
+    // A ranged request (from an <audio> element) is left to the network.
+    if (req.headers.has('range')) return;
+    event.respondWith(cacheFirst(event));
+    return;
+  }
+  event.respondWith(networkFirst(event));
 });

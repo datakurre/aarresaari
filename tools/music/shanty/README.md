@@ -1,7 +1,10 @@
 # tools/music/shanty: energetic pirate-shanty music (pilot v3)
 
 Pilot only. Output goes to `static/audio-v3/`. Nothing in `static/audio/`,
-`static/audio-v2/`, `static/themes/` or the game code is changed.
+`static/audio-v2/`, `static/themes/` or the game code is changed. The shipped
+copies of these tracks live in `static/audio/` (copied by hand);
+`static/audio-v3/` is not kept in git, so delete it after a render (it would
+otherwise ship in `dist/`).
 
 ```sh
 tools/music/shanty/build.sh     # needs only Nix, about 30 s
