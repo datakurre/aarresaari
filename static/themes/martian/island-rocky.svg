@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180" width="260" height="180">
+  <path d="M11 120q4-23 32-27 11-26 39-24 17-28 43-18 29-20 48 5 34-1 41 25 36 7 34 31-2 26-33 35-48 12-93 5-62 7-92-9-25-10-19-23Z" fill="#d8b07a" opacity=".5"/>
+  <g stroke="#292724" stroke-linejoin="round" stroke-width="2.5">
+    <ellipse cx="128" cy="104" rx="62" ry="30" fill="#c26a44"/>
+    <ellipse cx="128" cy="106" rx="46" ry="20" fill="#6e2f24"/>
+    <path d="M84 108q44 22 88 0" fill="none" stroke="#e6c58d" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M74 94q20-18 54-20t56 18" fill="none" stroke="#f1e6d2" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+  <g fill="#a84f3b" stroke="#292724" stroke-width="2" stroke-linejoin="round">
+    <path d="M40 136q2-14 12-18 10 4 12 18Z"/><path d="M186 136q4-20 16-24 12 6 14 24Z"/><path d="M212 138q2-10 8-12 6 3 8 12Z" fill="#c8a878"/>
+    <path d="M100 82q3-8 9-8 5 3 5 8Z" fill="#d77b4c"/><path d="M150 80q2-6 7-6 4 2 4 6Z" fill="#d77b4c"/>
+  </g>
+  <path d="M31 142q27 8 52 3t53 0 84-3" fill="none" stroke="#f1e6d2" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+</svg>

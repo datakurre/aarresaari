@@ -1074,7 +1074,7 @@ portrait menu).
 -}
 themeChoices : List ( Theme, String )
 themeChoices =
-    [ ( Theme.pirate, "Merirosvokartta" ), ( Theme.moon, "Kuukartta" ), ( Theme.christmas, "Joulusaari" ), ( Theme.jungle, "Viidakkosaari" ) ]
+    [ ( Theme.pirate, "Merirosvokartta" ), ( Theme.moon, "Kuukartta" ), ( Theme.christmas, "Joulusaari" ), ( Theme.jungle, "Viidakkosaari" ), ( Theme.martian, "Marsin kartta" ) ]
 
 
 {-| A phone held upright: the game pauses behind this menu (a full-screen

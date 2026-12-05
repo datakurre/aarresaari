@@ -1,0 +1,158 @@
+{
+  "music-menu": {
+    "title": "Dyynien aamunkoitto",
+    "key": "E lydian",
+    "bpm": 72,
+    "bars": 16,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "pulse lead": "original melody",
+      "copper FM bells": "three-note bar figure",
+      "slow pad": "held chords",
+      "deep bass": "roots",
+      "sub pulse": "one soft beat a bar",
+      "dust wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -23.3,
+      "pad": -23.8,
+      "bass": -19.5,
+      "bells": -25.0,
+      "drums": -29.1,
+      "sea-wind": -42.5
+    },
+    "stem_peak_dbfs": {
+      "lead": -11.5,
+      "pad": -9.9,
+      "bass": -12.2,
+      "bells": -11.2,
+      "drums": -11.5,
+      "sea-wind": -25.4
+    },
+    "seconds": 53.333333333333336
+  },
+  "music-main": {
+    "title": "M\u00f6nkij\u00e4n polku",
+    "key": "G dorian",
+    "bpm": 100,
+    "bars": 24,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "pulse lead": "original walking melody",
+      "copper FM bell": "octave doubling on long notes",
+      "dust harp": "eighth-note arpeggio",
+      "plucked bass": "syncopated roots",
+      "slow pad": "chords",
+      "sub pulse and toms": "rolling beat",
+      "metal ticks": "off-beat eighths",
+      "dust wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -25.5,
+      "pad": -30.2,
+      "bass": -22.8,
+      "harp": -37.3,
+      "drums": -25.2,
+      "ticks": -47.9,
+      "sea-wind": -49.7
+    },
+    "stem_peak_dbfs": {
+      "lead": -13.0,
+      "pad": -16.0,
+      "bass": -6.0,
+      "harp": -21.5,
+      "drums": -11.5,
+      "ticks": -14.3,
+      "sea-wind": -32.3
+    },
+    "seconds": 57.6
+  },
+  "music-treasure": {
+    "title": "Kuparinen l\u00f6yt\u00f6",
+    "key": "D major",
+    "bpm": 108,
+    "bars": 16,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "pulse lead": "original treasure melody",
+      "copper FM bell": "octave sparkle",
+      "dust harp": "eighth-note figure",
+      "slow pad": "chords",
+      "plucked bass": "roots and fifths",
+      "sub pulse": "quick pattern",
+      "metal ticks": "back beats",
+      "dust wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -26.9,
+      "sparkle": -32.6,
+      "pad": -26.8,
+      "bass": -25.0,
+      "harp": -35.6,
+      "drums": -23.9,
+      "ticks": -49.4,
+      "sea-wind": -51.0
+    },
+    "stem_peak_dbfs": {
+      "lead": -15.0,
+      "sparkle": -18.1,
+      "pad": -12.7,
+      "bass": -7.2,
+      "harp": -20.3,
+      "drums": -11.7,
+      "ticks": -12.3,
+      "sea-wind": -34.5
+    },
+    "seconds": 35.55555555555556
+  },
+  "music-tension": {
+    "title": "P\u00f6lymyrskyn varjo",
+    "key": "C minor",
+    "bpm": 88,
+    "bars": 24,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "dark pulse lead": "original restrained melody",
+      "dark pad": "minor chords",
+      "muted dust harp": "low repeating pulse",
+      "deep toms": "heavy beat",
+      "metal ticks": "off-beats",
+      "low storm wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -26.2,
+      "pad": -24.2,
+      "harp": -30.9,
+      "drums": -19.6,
+      "ticks": -49.9,
+      "sea-wind": -39.7
+    },
+    "stem_peak_dbfs": {
+      "lead": -13.8,
+      "pad": -11.4,
+      "harp": -14.5,
+      "drums": -2.8,
+      "ticks": -13.2,
+      "sea-wind": -23.6
+    },
+    "seconds": 65.45453514739229
+  },
+  "sfx-dice-roll": {
+    "seconds": 1.0
+  },
+  "sfx-coin-flip": {
+    "seconds": 0.42
+  },
+  "sfx-coin-gain": {
+    "seconds": 0.9
+  },
+  "sfx-dust-storm": {
+    "seconds": 2.0
+  },
+  "sfx-balloon": {
+    "seconds": 1.9
+  },
+  "sfx-win-fanfare": {
+    "seconds": 3.2
+  }
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 120" width="720" height="120">
+  <defs>
+    <g id="wheel" stroke="#292724" stroke-linecap="round">
+      <circle r="10" fill="#3b3330" stroke-width="2.5"/>
+      <circle r="4" fill="#c8a878" stroke-width="1.5"/>
+      <path d="M0-9V-5M0 5V9M-9 0H-5M5 0H9" stroke="#c8a878" stroke-width="2"/>
+    </g>
+    <g id="rover" stroke="#292724" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="60" cy="104" rx="42" ry="5" fill="#3d1a14" opacity=".3" stroke="none"/>
+      <path d="M30 88 46 80m14 8-14-8m14 8 16-8m14 8-14-8" fill="none" stroke="#6b5a4e" stroke-width="3"/>
+      <path d="M18 64h80l6 8v10H16v-12Z" fill="#e6c58d" stroke-width="2.5"/>
+      <path d="M20 74h82" stroke="#a84f3b" stroke-width="3"/>
+      <path d="M90 64V40" stroke-width="2.5"/>
+      <path d="M84 40h12v-8H84Z" fill="#c8a878" stroke-width="2"/>
+      <circle cx="95" cy="36" r="2" fill="#5a9da0" stroke="none"/>
+      <path d="M24 64V46q0-4 4-4h6" fill="none" stroke-width="2"/>
+      <path d="M22 44q6-8 14-2l-7 6Z" fill="#c8a878" stroke-width="1.8"/>
+      <path d="M44 64q0-14 14-16h6q10 2 10 16Z" fill="#a84f3b" stroke-width="2.5"/>
+      <path d="M52 50q8 5 16 0" fill="none" stroke="#5a9da0" stroke-width="4"/>
+      <path d="M68 56q8 0 12 6" fill="none" stroke="#a84f3b" stroke-width="5"/>
+      <circle cx="60" cy="36" r="14" fill="#f1e6d2" stroke-width="2.5"/>
+      <path d="M53 30q6-4 16 0 4 4 2 10-8 4-18 0-3-5 0-10Z" fill="#5a9da0" stroke-width="2"/>
+      <path d="M57 32q4-2 8 0" fill="none" stroke="#d9efe9" stroke-width="2"/>
+    </g>
+  </defs>
+  <g transform="translate(0 0)"><use href="#rover" y="0"/><g transform="translate(30 92) rotate(0)"><use href="#wheel"/></g><g transform="translate(60 92) rotate(0)"><use href="#wheel"/></g><g transform="translate(90 92) rotate(0)"><use href="#wheel"/></g></g>
+  <g transform="translate(120 0)"><use href="#rover" y="-1"/><g transform="translate(30 92) rotate(20)"><use href="#wheel"/></g><g transform="translate(60 92) rotate(20)"><use href="#wheel"/></g><g transform="translate(90 92) rotate(20)"><use href="#wheel"/></g></g>
+  <g transform="translate(240 0)"><use href="#rover" y="0"/><g transform="translate(30 92) rotate(40)"><use href="#wheel"/></g><g transform="translate(60 92) rotate(40)"><use href="#wheel"/></g><g transform="translate(90 92) rotate(40)"><use href="#wheel"/></g></g>
+  <g transform="translate(360 0)"><use href="#rover" y="1"/><g transform="translate(30 92) rotate(60)"><use href="#wheel"/></g><g transform="translate(60 92) rotate(60)"><use href="#wheel"/></g><g transform="translate(90 92) rotate(60)"><use href="#wheel"/></g></g>
+  <g transform="translate(480 0)"><use href="#rover" y="0"/><g transform="translate(30 92) rotate(80)"><use href="#wheel"/></g><g transform="translate(60 92) rotate(80)"><use href="#wheel"/></g><g transform="translate(90 92) rotate(80)"><use href="#wheel"/></g></g>
+  <g transform="translate(600 0)"><use href="#rover" y="-1"/><g transform="translate(30 92) rotate(100)"><use href="#wheel"/></g><g transform="translate(60 92) rotate(100)"><use href="#wheel"/></g><g transform="translate(90 92) rotate(100)"><use href="#wheel"/></g></g>
+</svg>

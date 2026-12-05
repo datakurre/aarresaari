@@ -218,6 +218,7 @@ DARK = dict(type="metal", color=(0.20, 0.19, 0.18), rough=0.42, tarnish=(0.03, 0
 DARK_SILVER = dict(type="metal", color=(0.30, 0.32, 0.36), rough=0.36, tarnish=(0.04, 0.045, 0.06),
                    rub=(0.78, 0.80, 0.84))
 PEWTER = dict(type="metal", color=(0.80, 0.69, 0.50), rough=0.34, tarnish=(0.20, 0.17, 0.12))
+COPPER = dict(type="metal", color=(0.90, 0.52, 0.36), rough=0.30, tarnish=(0.20, 0.07, 0.04))
 
 
 def enamel(rgb, rough=0.2):
@@ -280,7 +281,7 @@ def leaf_relief(c, cx, cy, ang, half_len, half_w, h=0.06):
 def gem_coin(theme, cut, color, ior, deco, density=20.0):
     pirate = theme == "pirate"
     c = Coin()
-    base = GOLD if theme in ("pirate", "christmas", "jungle") else SILVER
+    base = COPPER if theme == "martian" else GOLD if theme in ("pirate", "christmas", "jungle") else SILVER
     c.beads(0.815, 60 if pirate else 72, 0.017, 0.03)
     if not pirate:
         c.star_ring(0.735, 16, 0.035, 0.03)
@@ -362,6 +363,8 @@ def design(name):
 
     if jungle:
         return jungle_design(kind)
+    if th == "martian":
+        return martian_design(kind)
 
     if kind in ("topaz", "emerald", "ruby") and christmas:
         cut, col, ior, deco = {
@@ -740,12 +743,94 @@ def jungle_design(kind):
     raise SystemExit("unknown jungle coin " + kind)
 
 
+def martian_design(kind):
+    """Marsin kartta: rusty copper coins with orbit rings, craters and dust
+    swirls on night-navy, rust and blue-green enamels."""
+    if kind in ("topaz", "emerald", "ruby"):
+        cut, col, ior, deco = {
+            "topaz": ("round", srgb("#e6a84a"), 1.62, "rays"),
+            "emerald": ("octagon", srgb("#3f8f86"), 1.58, "steps"),
+            "ruby": ("oval", srgb("#b8402e"), 1.77, "stars"),
+        }[kind]
+        return gem_coin("martian", cut, col, ior, deco, {"topaz": 6.0, "emerald": 8.0, "ruby": 14.0}[kind])
+    if kind == "pirates":
+        # A dust devil takes the purse: a raised three-arm swirl on night-navy
+        # enamel, ringed in rust.
+        c = Coin(rim_h=0.05)
+        c.beads(0.82, 56, 0.016, 0.028)
+        field = R < 0.74
+        c.h = np.where(field, -0.012, c.h)
+        sw = np.full_like(X, 9.0)
+        for k in range(3):
+            pts = []
+            for i in range(32):
+                u = i / 31
+                a = k * 2 * math.pi / 3 + u * 2.6
+                pts.append(((0.06 + 0.56 * u) * math.cos(a), (0.06 + 0.56 * u) * math.sin(a)))
+            for i, ((ax_, ay), (bx, by)) in enumerate(zip(pts[:-1], pts[1:])):
+                sw = np.minimum(sw, sd_capsule(ax_, ay, bx, by, 0.075 - 0.05 * i / 30))
+        for i in range(14):
+            a = i * 2.4
+            rr = 0.25 + 0.4 * ((i * 0.618) % 1)
+            sw = np.minimum(sw, sd_circle(rr * math.cos(a), rr * math.sin(a), 0.018))
+        c.raise_(plateau(sw, 0.06, 0.03) - 0.012)
+        hub = sd_circle(0, 0, 0.1)
+        c.raise_(plateau(hub, 0.07, 0.05) - 0.012)
+        ring = np.maximum(R - 0.79, 0.745 - R)
+        c.carve(ring, 0.024, 0.006)
+        relief = (sw < 0.004) | (hub < 0.004)
+        c.layer(0, blur(relief.astype(np.float32), 1))
+        c.layer(1, blur((field & ~relief).astype(np.float32), 1))
+        c.layer(2, soft(ring + 0.004) * (c.h < -0.015))
+        return c, {"base": DARK, 0: dict(COPPER, rough=0.24),
+                   1: enamel(srgb("#172534"), 0.18), 2: enamel(srgb("#a84f3b"), 0.2)}
+    if kind == "horseshoe":
+        # The lucky coin: a cratered planet and two small moons on an orbit,
+        # in copper on blue-green enamel.
+        c = Coin()
+        c.star_ring(0.815, 20, 0.03, 0.03)
+        field = R < 0.77
+        c.h = np.where(field, -0.012, c.h)
+        planet = sd_circle(-0.08, -0.06, 0.34)
+        c.raise_(plateau(planet, 0.05, 0.02) + plateau(planet, 0.03, 0.3) - 0.012)
+        for px, py, rr in ((-0.18, 0.04, 0.07), (0.04, -0.18, 0.05), (-0.22, -0.22, 0.04), (0.08, 0.10, 0.035)):
+            c.carve(sd_circle(px, py, rr), 0.025, rr)
+        orbit = np.abs(np.hypot((X + 0.08) / 1.0, (Y + 0.06) / 0.55) - 0.6) - 0.01
+        orbit = np.maximum(orbit, -planet)
+        c.raise_(plateau(orbit, 0.02, 0.01) - 0.012)
+        m1, m2 = sd_circle(0.50, 0.12, 0.07), sd_circle(-0.55, -0.30, 0.05)
+        c.raise_(plateau(np.minimum(m1, m2), 0.06, 0.04) - 0.012)
+        relief = (planet < 0.004) | (orbit < 0.004) | (m1 < 0.004) | (m2 < 0.004)
+        c.layer(0, blur(relief.astype(np.float32), 1))
+        c.layer(1, blur((field & ~relief).astype(np.float32), 1))
+        return c, {"base": COPPER, 0: dict(COPPER, color=(0.98, 0.62, 0.42), rough=0.18),
+                   1: enamel(srgb("#5a9da0"), 0.16)}
+    if kind == "blank":
+        c = Coin(rim_h=0.05)
+        c.beads(0.82, 60, 0.015, 0.026)
+        field = R < 0.77
+        c.h = np.where(field, -0.008 + 0.012 * value_noise(30, 41), c.h)
+        c.detail += 0.45 * value_noise(120, 42) * field
+        c.layer(1, blur(field.astype(np.float32), 1))
+        return c, {"base": COPPER, 1: enamel(srgb("#c8a878"), 0.32)}
+    if kind == "treasure":
+        c = Coin(rim_in=0.88, rim_h=0.06)
+        c.beads(0.84, 72, 0.015, 0.028)
+        c.star_ring(0.72, 12, 0.05, 0.035)
+        sunburst(c, 0.40, 0.62, 24, 0.02)
+        c.gem(round_outline(0.30, 16), 0, 0.0, srgb("#c4553a"), 1.62, kind="cabochon", foil=0,
+              density=6.0, z=0.05, crown=0.10, pav=0.04)
+        return c, {"base": dict(GOLD_BRIGHT, color=srgb("#e9b07a"), rough=0.22), 0: SILVER}
+    raise SystemExit("unknown martian coin " + kind)
+
+
 ALL = ["pirate-topaz", "pirate-emerald", "pirate-ruby", "pirate-pirates", "pirate-horseshoe", "pirate-blank",
        "pirate-treasure", "moon-silver", "moon-gold", "moon-ruby", "moon-emerald", "moon-pirates", "moon-horseshoe",
        "moon-blank", "moon-treasure", "christmas-topaz", "christmas-emerald", "christmas-ruby",
        "christmas-pirates", "christmas-horseshoe", "christmas-blank", "christmas-treasure",
        "jungle-topaz", "jungle-emerald", "jungle-ruby", "jungle-pirates", "jungle-horseshoe",
-       "jungle-blank", "jungle-treasure"]
+       "jungle-blank", "jungle-treasure", "martian-topaz", "martian-emerald", "martian-ruby",
+       "martian-pirates", "martian-horseshoe", "martian-blank", "martian-treasure"]
 
 
 # --------------------------------------------------------------------------

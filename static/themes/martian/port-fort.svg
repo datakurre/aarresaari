@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120" width="140" height="120">
+  <defs><radialGradient id="glass" cx="35%" cy="30%" r="80%"><stop stop-color="#d9efe9"/><stop offset=".55" stop-color="#8cc3c1"/><stop offset="1" stop-color="#5a9da0"/></radialGradient></defs>
+  <ellipse cx="71" cy="106" rx="56" ry="8" fill="#292724" opacity=".34"/>
+  <g stroke="#292724" stroke-width="3" stroke-linejoin="round">
+    <path d="M18 102V88h104v14Z" fill="#c8a878"/>
+    <path d="M24 88q0-52 46-52t46 52Z" fill="url(#glass)"/>
+    <path d="M58 102V84q12-10 24 0v18Z" fill="#292724"/>
+  </g>
+  <path d="M70 36v52M36 60q34 10 68 0M28 76q42 10 84 0M46 44q-8 20-6 44m54-44q8 20 6 44" fill="none" stroke="#292724" stroke-width="1.5" opacity=".55"/>
+  <path d="M42 52q8-10 18-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <path d="M24 95h94" stroke="#a84f3b" stroke-width="2"/>
+  <path d="M70 36V16" stroke="#292724" stroke-width="3" stroke-linecap="round"/>
+  <path d="M70 18h20l-5 6 5 6H70Z" fill="#d77b4c" stroke="#292724" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="70" cy="15" r="3" fill="#e6c58d" stroke="#292724" stroke-width="1.5"/>
+</svg>

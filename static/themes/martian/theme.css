@@ -1,0 +1,127 @@
+/* Marsin kartta (martian) theme. Every rule is scoped to the app root so the
+   other themes' palettes can stay loaded alongside it. The palette follows
+   the martian postcards (tools/art/postcards/README.md). */
+.theme-martian {
+  --dust: #a04a36;
+  --dust-deep: #6e2f24;
+  --rust: #a84f3b;
+  --burnt: #d77b4c;
+  --ochre: #e6c58d;
+  --sand: #c8a878;
+  --canal: #5a9da0;
+  --navy: #172534;
+  --frost: #f1e6d2;
+  --ink: #292724;
+  --copper: #c0703f;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background-color: var(--dust-deep);
+  background-image: url("sea-tile.svg");
+  background-size: 200px 200px;
+}
+
+html:has(.theme-martian),
+html:has(.theme-martian) body { background: var(--dust-deep); }
+
+.theme-martian .mute {
+  background: var(--frost);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--rust), 0 0 12px rgba(241, 230, 210, .45);
+}
+.theme-martian .mute:focus-visible { outline-color: var(--ochre); }
+.theme-martian .mute__speaker { fill: var(--ink); }
+.theme-martian .mute__wave { stroke: var(--ink); }
+
+/* A rust-red sea of dust, a dark scarp, ochre plateaus and pale sand flats. */
+.theme-martian .map__sea { fill: url(#seaTile) var(--dust); }
+.theme-martian .map__deep { fill: #3d1a14; opacity: .35; }
+.theme-martian .map__coast { fill: #5e2a20; stroke: #5e2a20; stroke-width: 78; }
+.theme-martian .map__land { fill: #c58550; stroke: #c58550; stroke-width: 70; }
+.theme-martian .map__green { fill: #d39d64; stroke: #d39d64; stroke-width: 52; }
+.theme-martian .map__glade { fill: #e6c58d; stroke: #e6c58d; stroke-width: 30; opacity: .7; }
+.theme-martian .map__island { opacity: .95; }
+.theme-martian .map__island-detail { opacity: .95; }
+.theme-martian .map__compass { opacity: .98; }
+
+/* Frost-pale rover tracks with an ink shadow; blue-green canals across the
+   dust; crater-chain dots for air routes. Reachable steps glow ochre. */
+.theme-martian .route-halo { transform: translate(1px, 1.5px); }
+.theme-martian .route-halo .route { stroke: var(--ink); stroke-opacity: .85; opacity: 1; }
+.theme-martian .route { fill: none; }
+.theme-martian .route--land { stroke: var(--frost); stroke-width: 6; stroke-dasharray: 8 5; stroke-linecap: round; }
+.theme-martian .route--sea { stroke: #7fc4c4; stroke-width: 6; stroke-dasharray: 22 8; }
+.theme-martian .route--air { stroke: var(--navy); stroke-width: 7; stroke-dasharray: .1 13; stroke-linecap: round; }
+.theme-martian .route--lit,
+.theme-martian .map__lit .route { stroke: var(--ochre); stroke-width: 10; opacity: 1; }
+.theme-martian .map__lit .route-halo { transform: none; }
+.theme-martian .map__lit .route-halo .route { stroke: var(--ochre); stroke-opacity: .38; stroke-width: 14; }
+.theme-martian .map__lit .route-halo--outer { display: inline; }
+.theme-martian .map__lit .route-halo--outer .route { stroke-opacity: .12; stroke-width: 18; stroke-dasharray: none; }
+.theme-martian .map__veil { fill: rgba(23, 18, 16, .55); }
+.theme-martian .map__board--dim .map__deep { fill: #1e1210; opacity: .6; }
+.theme-martian .map__board--dim .map__land { fill: #8a766a; stroke: #8a766a; }
+.theme-martian .map__board--dim .map__green { fill: #9a877a; stroke: #9a877a; }
+.theme-martian .map__board--dim .map__glade { fill: #aea093; stroke: #aea093; }
+.theme-martian .map__board--dim .routes .route--sea { stroke: #8aa3a3; }
+
+.theme-martian .node { fill: var(--sand); stroke: var(--ink); stroke-width: 3; }
+.theme-martian .node--empty { fill: var(--frost); }
+.theme-martian .node--target { stroke: var(--ochre); stroke-width: 5; }
+.theme-martian .node__ring { fill: rgba(230, 197, 141, .2); stroke: var(--ochre); stroke-width: 4; stroke-dasharray: 6 4; }
+.theme-martian .node__step { fill: rgba(230, 197, 141, .3); stroke: var(--ochre); }
+.theme-martian .node__fly { fill: rgba(90, 157, 160, .22); stroke: var(--canal); }
+.theme-martian .node__turned { stroke: var(--frost); }
+.theme-martian .node__early { stroke: var(--burnt); }
+.theme-martian .ship__ring { stroke: var(--ochre); stroke-width: 5; }
+/* An ink rim under the ring, in place of a drop-shadow filter on the skiff. */
+.theme-martian .ship__halo { stroke: var(--ink); stroke-width: 9; stroke-opacity: .45; }
+
+/* Close-up reveal and border slots in the same copper-and-navy palette. */
+.theme-martian .coin { stroke: var(--ink); stroke-width: 3; }
+.theme-martian .coin--back { fill: var(--navy); stroke: var(--copper); }
+.theme-martian .coin--topaz { fill: #e6a84a; }
+.theme-martian .coin--emerald { fill: #3f8f86; }
+.theme-martian .coin--ruby { fill: #b8402e; }
+.theme-martian .coin--pirates { fill: var(--navy); stroke: var(--rust); }
+.theme-martian .coin--horseshoe { fill: var(--canal); stroke: var(--copper); }
+.theme-martian .coin--blank { fill: var(--sand); }
+.theme-martian .flip__shadow { fill: rgba(61, 26, 20, .42); }
+.theme-martian .minimap__land { fill: #c58550; stroke: #c58550; }
+.theme-martian .minimap__x { stroke: var(--canal); }
+.theme-martian .money__coin { fill: var(--ochre); stroke: var(--ink); }
+.theme-martian .money__bill { fill: var(--canal); stroke: var(--ink); }
+
+/* Clean silhouettes and no filters on the board: WebKit before Safari 17
+   redraws them in software on every repaint (old iPads). */
+.theme-martian .art-piece { pointer-events: none; }
+/* A bounded float that holds its last pose, so the board goes idle. */
+.theme-martian .art-balloon {
+  animation: martian-float 2.6s ease-in-out 6 alternate forwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.theme-martian .endscreen { background: rgba(23, 37, 52, .7); }
+.theme-martian .endscreen__coin { filter: drop-shadow(0 0 2rem var(--ochre)); }
+.theme-martian .endscreen--lost .endscreen__coin { filter: drop-shadow(0 0 2rem var(--rust)); }
+.theme-martian .goal__ring { fill: rgba(230, 197, 141, .28); stroke: var(--ochre); }
+
+/* A frost-white die with rust pips. No border or outer shadow on the inset
+   face (see src/dice.css); the resting outline uses the theme ink. */
+.theme-martian .die { --die-ink: var(--ink); }
+.theme-martian .die__cube { --die-body: #e4d3b8; }
+.theme-martian .die .die__cube .die__face {
+  background: radial-gradient(circle at 35% 30%, #fffaf2, var(--frost) 62%, #cdb89a);
+}
+.theme-martian .die__pip {
+  background: var(--rust);
+  border: 2px solid var(--ink);
+  box-shadow: inset 1px 1px 0 rgba(241, 230, 210, .45);
+}
+
+@keyframes martian-float {
+  from { transform: translateY(-3px) rotate(-1deg); }
+  to { transform: translateY(3px) rotate(1deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-martian .art-balloon { animation: none; }
+}

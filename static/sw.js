@@ -3,15 +3,15 @@
 // online; the cache is only an offline fallback. (The map seed comes from
 // Math.random() at page load, so even an offline reload draws a new map.)
 //
-// Install precaches the shell, all map/menu art, and the Christmas and jungle
-// soundtracks.
+// Install precaches the shell, all map/menu art, and the Christmas, jungle
+// and martian soundtracks.
 // Pirate and moon audio still cache on first use. The event postcards
 // (postcards/<theme>/<slug>-landscape.webp) are not precached either: each is
 // stored the first time it is shown (network first, below), so a card added
 // later needs no list change here. Offline, a card never shown before fails
 // to load and the game skips it. Bump CACHE whenever a file
 // under static/ is added, renamed or changed, including audio.
-var CACHE = 'aarrekartta-v19';
+var CACHE = 'aarrekartta-v20';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
@@ -106,11 +106,26 @@ var SHELL = [
   'coins/faces/jungle-ruby-256.webp',
   'coins/faces/jungle-topaz-256.webp',
   'coins/faces/jungle-treasure-256.webp',
+  'coins/faces/martian-blank.webp',
+  'coins/faces/martian-emerald.webp',
+  'coins/faces/martian-horseshoe.webp',
+  'coins/faces/martian-pirates.webp',
+  'coins/faces/martian-ruby.webp',
+  'coins/faces/martian-topaz.webp',
+  'coins/faces/martian-treasure.webp',
+  'coins/faces/martian-blank-256.webp',
+  'coins/faces/martian-emerald-256.webp',
+  'coins/faces/martian-horseshoe-256.webp',
+  'coins/faces/martian-pirates-256.webp',
+  'coins/faces/martian-ruby-256.webp',
+  'coins/faces/martian-topaz-256.webp',
+  'coins/faces/martian-treasure-256.webp',
   'menu/backdrop.webp',
   'menu/coin-moon.webp',
   'menu/coin-pirate.webp',
   'menu/coin-christmas.webp',
   'menu/coin-jungle.webp',
+  'menu/coin-martian.webp',
   'themes/christmas/audio/music-menu.ogg',
   'themes/christmas/audio/music-menu.m4a',
   'themes/christmas/audio/music-main.ogg',
@@ -185,6 +200,43 @@ var SHELL = [
   'themes/jungle/sea-tile.svg',
   'themes/jungle/ship.svg',
   'themes/jungle/theme.css',
+  'themes/martian/audio/music-menu.ogg',
+  'themes/martian/audio/music-menu.m4a',
+  'themes/martian/audio/music-main.ogg',
+  'themes/martian/audio/music-main.m4a',
+  'themes/martian/audio/music-treasure.ogg',
+  'themes/martian/audio/music-treasure.m4a',
+  'themes/martian/audio/music-tension.ogg',
+  'themes/martian/audio/music-tension.m4a',
+  'themes/martian/audio/sfx-dice-roll.ogg',
+  'themes/martian/audio/sfx-dice-roll.m4a',
+  'themes/martian/audio/sfx-coin-flip.ogg',
+  'themes/martian/audio/sfx-coin-flip.m4a',
+  'themes/martian/audio/sfx-coin-gain.ogg',
+  'themes/martian/audio/sfx-coin-gain.m4a',
+  'themes/martian/audio/sfx-dust-storm.ogg',
+  'themes/martian/audio/sfx-dust-storm.m4a',
+  'themes/martian/audio/sfx-balloon.ogg',
+  'themes/martian/audio/sfx-balloon.m4a',
+  'themes/martian/audio/sfx-win-fanfare.ogg',
+  'themes/martian/audio/sfx-win-fanfare.m4a',
+  'themes/martian/balloon.svg',
+  'themes/martian/coin-back.svg',
+  'themes/martian/coin-pirates.svg',
+  'themes/martian/coin-treasure.svg',
+  'themes/martian/coin-treasuremap.svg',
+  'themes/martian/compass-rose.svg',
+  'themes/martian/frame.svg',
+  'themes/martian/frame.webp',
+  'themes/martian/island-palm.svg',
+  'themes/martian/island-rocky.svg',
+  'themes/martian/island-small.svg',
+  'themes/martian/party-walk.svg',
+  'themes/martian/port-fort.svg',
+  'themes/martian/port-town.svg',
+  'themes/martian/sea-tile.svg',
+  'themes/martian/ship.svg',
+  'themes/martian/theme.css',
   'themes/moon/balloon-star.svg',
   'themes/moon/balloon.svg',
   'themes/moon/board-sea.svg',

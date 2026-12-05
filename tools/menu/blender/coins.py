@@ -1,11 +1,11 @@
 """The two menu coin buttons (theme chooser), rendered with Blender Cycles.
 
     blender -b --factory-startup -P tools/menu/blender/coins.py -- \
-        --out /tmp/menu --samples 96 --res 512 [--only pirate|moon|christmas|jungle]
+        --out /tmp/menu --samples 96 --res 512 [--only pirate|moon|christmas|jungle|martian]
 
 Writes <out>/coin-<name>.png (RGBA, transparent background) for pirate (gold
-doubloon), moon (silver lunar token), christmas (frosted snowflake coin), and jungle (bronze-gold
-leaf coin).
+doubloon), moon (silver lunar token), christmas (frosted snowflake coin), jungle (bronze-gold
+leaf coin), and martian (rusty copper planet-and-moons coin).
 Top-down camera, coin radius 92% of half the frame, light from the upper left,
 soft contact shadow toward the lower right. tools/menu/blender/build.sh turns
 the PNGs into WebP.
@@ -283,7 +283,37 @@ def jungle():
                1: enamel(srgb("#285b42"), 0.16)}
 
 
-DESIGNS = {"pirate": pirate, "moon": moon, "christmas": christmas, "jungle": jungle}
+COPPER = dict(GOLD, color=(0.90, 0.52, 0.36), rough=0.28, tarnish=(0.20, 0.07, 0.04))
+
+
+def martian():
+    """Rusty copper coin: a raised cratered planet on a tilted orbit with two
+    small moons, on night-navy enamel with a rust enamel ring."""
+    c = Coin(rim_in=0.90, rim_h=0.06, notches=180)
+    c.beads(0.855, 80, 0.014, 0.028)
+    c.star_ring(0.77, 20, 0.03, 0.03)
+    ring = np.maximum(R - 0.715, 0.67 - R)
+    c.carve(ring, 0.02, 0.006)
+    field = R < 0.66
+    c.h = np.where(field, -0.014, c.h)
+    planet = sd_circle(-0.04, -0.02, 0.30)
+    c.raise_(plateau(planet, 0.05, 0.02) + plateau(planet, 0.03, 0.28) - 0.014)
+    for px, py, rr in ((-0.14, 0.08, 0.065), (0.08, -0.14, 0.05), (-0.18, -0.18, 0.035), (0.10, 0.12, 0.03)):
+        c.carve(sd_circle(px, py, rr), 0.022, rr)
+    orbit = np.abs(np.hypot(X + 0.04, (Y + 0.02) / 0.5) - 0.52) - 0.012
+    orbit = np.maximum(orbit, -(planet + 0.01) * ((Y + 0.02) > 0))
+    c.raise_(plateau(orbit, 0.022, 0.01) - 0.014)
+    m1, m2 = sd_circle(0.44, 0.10, 0.06), sd_circle(-0.50, -0.20, 0.045)
+    c.raise_(plateau(np.minimum(m1, m2), 0.06, 0.04) - 0.014)
+    relief = (planet < 0.002) | (orbit < 0.002) | (m1 < 0.002) | (m2 < 0.002)
+    c.layer(1, blur((field & ~relief).astype(np.float32), 1))
+    c.layer(0, blur(soft(ring + 0.004) * (c.h < -0.012), 1))
+    return c, {"base": COPPER,
+               0: enamel(srgb("#a84f3b"), 0.2),
+               1: enamel(srgb("#172534"), 0.16)}
+
+
+DESIGNS = {"pirate": pirate, "moon": moon, "christmas": christmas, "jungle": jungle, "martian": martian}
 
 
 def render(name, out, res, samples):

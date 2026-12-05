@@ -1,4 +1,4 @@
-module Theme exposing (Music, Sfx, Theme, all, byName, christmas, coinFace, jungle, moon, pirate, postcardFor, postcardVariants)
+module Theme exposing (Music, Sfx, Theme, all, byName, christmas, coinFace, jungle, martian, moon, pirate, postcardFor, postcardVariants)
 
 {-| A theme's sounds and flying craft. The game asks the active theme for its
 sound ids and sends them to `src/audio.js`, which plays
@@ -200,6 +200,42 @@ jungle =
     }
 
 
+{-| The Marsin kartta martian theme (`static/themes/martian/`): a rust-red
+sea of dust, ochre mesas and craters, domed outposts, blue-green canals, a
+rover with an explorer in a rust suit, a dust-sand skiff, an ochre survey
+balloon, and original pulse-lead and copper-bell music with a dust-storm
+effect.
+-}
+martian : Theme
+martian =
+    { name = "martian"
+    , className = "theme-martian"
+    , artDir = "../themes/martian/"
+    , coinBack = "../themes/martian/coin-back.svg"
+    , seaDecorations = False
+    , music =
+        { menu = "../themes/martian/audio/music-menu"
+        , mainLoop = "../themes/martian/audio/music-main"
+        , treasureNear = "../themes/martian/audio/music-treasure"
+        , tension = "../themes/martian/audio/music-tension"
+        }
+    , sfx =
+        { diceRoll = "../themes/martian/audio/sfx-dice-roll"
+        , coinFlip = "../themes/martian/audio/sfx-coin-flip"
+        , coinGain = "../themes/martian/audio/sfx-coin-gain"
+        , pirates = "../themes/martian/audio/sfx-dust-storm"
+        , balloon = "../themes/martian/audio/sfx-balloon"
+        , winFanfare = "../themes/martian/audio/sfx-win-fanfare"
+        }
+    , craftArt = "../themes/martian/balloon.svg"
+    , craftFlight = "../themes/martian/balloon.svg"
+    , craftBob = 6
+    , coinFaces = Just "martian"
+    , menuCoin = "../menu/coin-martian.webp"
+    , postcards = "postcards/martian/"
+    }
+
+
 {-| The close-up face of a turned coin (relative to `art/`), if the theme has
 one: the treasure map is the theme's `coin-treasuremap.svg`; the others are
 the rendered `coins/faces/<prefix>-<type>.webp`. The moon calls its topaz
@@ -303,7 +339,7 @@ postcardVariants shipped theme event =
 -}
 all : List Theme
 all =
-    [ pirate, moon, christmas, jungle ]
+    [ pirate, moon, christmas, jungle, martian ]
 
 
 {-| A theme by its stored name (the pirate theme for anything else).

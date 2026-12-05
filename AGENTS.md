@@ -33,7 +33,7 @@ Pages deploy run the same commands on every push to `main`.
 
 ## Themes
 
-Four themes ship today: pirate (default), moon, Christmas, and jungle (Viidakkosaari). Each theme has its own folder:
+Five themes ship today: pirate (default), moon, Christmas, jungle (Viidakkosaari), and martian (Marsin kartta). Each theme has its own folder:
 
 | Theme | Art | Music and sound | Menu coin | Coin faces |
 |---|---|---|---|---|
@@ -41,6 +41,7 @@ Four themes ship today: pirate (default), moon, Christmas, and jungle (Viidakkos
 | moon | `static/themes/moon/` (SVG) | `static/themes/moon/audio/` | `static/menu/coin-moon.webp` | `static/coins/faces/moon-*.webp` |
 | christmas | `static/themes/christmas/` (SVG) | `static/themes/christmas/audio/` | `static/menu/coin-christmas.webp` | `static/coins/faces/christmas-*.webp` |
 | jungle | `static/themes/jungle/` (SVG) | `static/themes/jungle/audio/` | `static/menu/coin-jungle.webp` | `static/coins/faces/jungle-*.webp` |
+| martian | `static/themes/martian/` (SVG) | `static/themes/martian/audio/` | `static/menu/coin-martian.webp` | `static/coins/faces/martian-*.webp` |
 
 ### Checklist for a new theme
 
@@ -123,7 +124,7 @@ Four themes ship today: pirate (default), moon, Christmas, and jungle (Viidakkos
   art credit.
 - **Music (pirate):** `tools/music/build.sh` regenerates `static/audio/` from scratch.
   `tools/music/shanty/build.sh` renders the shanty tracks.
-- **Music (moon):** `tools/music/moon/`. **Christmas:** `tools/music/christmas/`. **Jungle:** `tools/music/jungle/`.
+- **Music (moon):** `tools/music/moon/`. **Christmas:** `tools/music/christmas/`. **Jungle:** `tools/music/jungle/`. **Martian:** `tools/music/martian/`.
 - **SFX:** `tools/sfx/layer_sfx.py`.
 
 Every script needs only Nix. Scripts never write outside their own output folder, and

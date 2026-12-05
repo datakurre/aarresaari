@@ -61,12 +61,21 @@ converts both the full-size and slot-size WebP files.
 | `jungle-horseshoe.webp` | 49 142 | Gold rim, river-teal enamel and a raised three-leaf gold sprig |
 | `jungle-blank.webp` | 37 976 | Beaded bronze-gold disc with linen enamel |
 | `jungle-treasure.webp` | 65 624 | Bronze-gold medallion with a jade star gem, ochre centre and leaf ring |
+| `martian-topaz.webp` | 73 152 | Rusty copper coin with an amber round gem and sunburst rays |
+| `martian-emerald.webp` | 62 336 | Copper coin with a blue-green step-cut gem in orbit rings |
+| `martian-ruby.webp` | 82 120 | Copper coin with a rust-red oval gem and scattered four-point stars |
+| `martian-pirates.webp` | 50 338 | Dark metal, raised copper dust-devil swirl over night-navy enamel and rust ring |
+| `martian-horseshoe.webp` | 47 180 | Copper rim, blue-green enamel, cratered copper planet with an orbit and two moons |
+| `martian-blank.webp` | 38 944 | Beaded copper disc with dune-sand enamel |
+| `martian-treasure.webp` | 71 192 | Pale copper-gold medallion with a rust-red cabochon, rays and star ring |
 
 The moon theme's `topaz` role uses `moon-gold.webp`, as `coin-topaz.svg` = `coin-gold.svg`
 there. The Christmas theme adds a `christmas-*` set with winter-coloured metals,
 gems, and snowflake reliefs, and the jungle theme a `jungle-*` set with
-bronze-gold metals, canopy enamels and leaf reliefs; both are rendered by the
-same Blender script (jungle at 32 samples).
+bronze-gold metals, canopy enamels and leaf reliefs, and the martian theme a
+`martian-*` set with rusty copper, night-navy and blue-green enamels, orbit,
+planet and dust-swirl reliefs; all are rendered by the same Blender script
+(jungle and martian at 32 samples).
 
 ## Slot copies (`*-256.webp`)
 
@@ -117,6 +126,13 @@ cwebp -q 85 -alpha_q 90 -m 6 -resize 256 256 /tmp/<name>.png -o <name>-256.webp
 | `jungle-horseshoe-256.webp` | 10 584 |
 | `jungle-blank-256.webp` | 9 200 |
 | `jungle-treasure-256.webp` | 12 872 |
+| `martian-topaz-256.webp` | 15 960 |
+| `martian-emerald-256.webp` | 12 502 |
+| `martian-ruby-256.webp` | 12 096 |
+| `martian-pirates-256.webp` | 11 692 |
+| `martian-horseshoe-256.webp` | 10 638 |
+| `martian-blank-256.webp` | 9 450 |
+| `martian-treasure-256.webp` | 14 622 |
 
 Re-make both sizes whenever `tools/coins/build.sh` re-renders the originals.
 

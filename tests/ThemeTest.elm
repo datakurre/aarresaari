@@ -14,10 +14,37 @@ suite =
                 Theme.all
                     |> List.all isComplete
                     |> Expect.equal True
-        , test "the chooser registry contains the four themes once" <|
+        , test "the chooser registry contains the five themes once" <|
             \_ ->
                 List.map .name Theme.all
-                    |> Expect.equal [ "pirate", "moon", "christmas", "jungle" ]
+                    |> Expect.equal [ "pirate", "moon", "christmas", "jungle", "martian" ]
+        , test "stored martian choice resolves to Marsin kartta" <|
+            \_ ->
+                Theme.byName "martian"
+                    |> Expect.equal Theme.martian
+        , test "the martian record is fully filled with its own folder" <|
+            \_ ->
+                ( isComplete Theme.martian
+                , List.all (String.contains "martian")
+                    [ Theme.martian.artDir
+                    , Theme.martian.coinBack
+                    , Theme.martian.music.menu
+                    , Theme.martian.music.mainLoop
+                    , Theme.martian.music.treasureNear
+                    , Theme.martian.music.tension
+                    , Theme.martian.sfx.diceRoll
+                    , Theme.martian.sfx.coinFlip
+                    , Theme.martian.sfx.coinGain
+                    , Theme.martian.sfx.pirates
+                    , Theme.martian.sfx.balloon
+                    , Theme.martian.sfx.winFanfare
+                    , Theme.martian.craftArt
+                    , Theme.martian.craftFlight
+                    , Theme.martian.menuCoin
+                    , Theme.martian.postcards
+                    ]
+                )
+                    |> Expect.equal ( True, True )
         , test "stored jungle choice resolves to Viidakkosaari" <|
             \_ ->
                 Theme.byName "jungle"
@@ -77,6 +104,19 @@ suite =
                         , Just "../coins/faces/christmas-pirates.webp"
                         , Just "../themes/christmas/coin-treasuremap.svg"
                         , Just "../coins/faces/christmas-blank.webp"
+                        ]
+        , test "every martian coin face is a shipped file (see static/sw.js)" <|
+            \_ ->
+                [ Treasure, Ruby, Emerald, Topaz, Pirates, TreasureMap, Blank ]
+                    |> List.map (Theme.coinFace Theme.martian)
+                    |> Expect.equal
+                        [ Just "../coins/faces/martian-treasure.webp"
+                        , Just "../coins/faces/martian-ruby.webp"
+                        , Just "../coins/faces/martian-emerald.webp"
+                        , Just "../coins/faces/martian-topaz.webp"
+                        , Just "../coins/faces/martian-pirates.webp"
+                        , Just "../themes/martian/coin-treasuremap.svg"
+                        , Just "../coins/faces/martian-blank.webp"
                         ]
         , test "every jungle coin face is a shipped file (see static/sw.js)" <|
             \_ ->
