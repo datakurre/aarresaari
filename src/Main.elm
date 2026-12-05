@@ -94,6 +94,7 @@ type Msg
     | EnterFly
     | ChooseTheme String
     | NewMap Int
+    | NewGame
     | ExitFly
     | PlaySfx (List String)
     | Reload
@@ -148,11 +149,20 @@ main =
         }
 
 
-{-| Half the die's size in CSS pixels (6.75rem at 16px/rem).
+{-| The die's size in CSS pixels for a `width` x `height` viewport: 108px
+(6.75rem) on phones and larger screens, and smaller on short or narrow ones
+(30% of the shorter side, never under 56px), so it always fits the screen.
 -}
-dieHalf : Float
-dieHalf =
-    54
+dieSize : Float -> Float -> Float
+dieSize width height =
+    clamp 56 108 (0.3 * min width height)
+
+
+{-| Half the die's size for the model's current viewport, in CSS pixels.
+-}
+dieHalfOf : Model -> Float
+dieHalfOf model =
+    dieSize model.width model.height / 2
 
 
 {-| One step of the walk animation.
@@ -209,7 +219,7 @@ placeSpots model =
             ( lay.viewBox.x + 30 / lay.scale, lay.viewBox.y + 30 / lay.scale )
 
         rest =
-            View.Map.freeSpot lay model.game.map [ compass, muteButton ] (dieHalf + 22) ( 0, model.height )
+            View.Map.freeSpot lay model.game.map [ compass, muteButton ] (dieHalfOf model + 22) ( 0, model.height )
 
         monster =
             spot [ compass, muteButton, rest ] 58 ( model.width * 0.75, model.height * 0.7 )
@@ -238,7 +248,7 @@ landingFor model ( x, y ) =
         prefer =
             ( (x + model.width / 2) / 2, (y + model.height / 2) / 2 )
     in
-    View.Map.landingSpot lay model.game.map model.keepClear (dieHalf + 22) prefer (model.throws * 7 + model.game.turn)
+    View.Map.landingSpot lay model.game.map model.keepClear (dieHalfOf model + 22) prefer (model.throws * 7 + model.game.turn)
         |> View.Map.toPixels lay
 
 
@@ -427,6 +437,9 @@ updateModel msg model =
         NewMap seed ->
             ( placeSpots { model | game = Game.init seed, dieAt = Nothing }, Cmd.none )
 
+        NewGame ->
+            ( model, Random.generate NewMap (Random.int 1 2147483646) )
+
         EnterFly ->
             ( { model | flyMode = not (busy model) }, Cmd.none )
 
@@ -587,8 +600,12 @@ updateModel msg model =
 
 clampToScreen : Model -> ( Float, Float ) -> ( Float, Float )
 clampToScreen model ( x, y ) =
-    ( clamp dieHalf (max dieHalf (model.width - dieHalf)) x
-    , clamp dieHalf (max dieHalf (model.height - dieHalf)) y
+    let
+        half =
+            dieHalfOf model
+    in
+    ( clamp half (max half (model.width - half)) x
+    , clamp half (max half (model.height - half)) y
     )
 
 
@@ -752,6 +769,7 @@ view model =
         , viewDie model
         , viewMute model.muted
         , viewChooser model
+        , viewPortraitMenu model
         , viewBanner model.theme g
         ]
 
@@ -830,8 +848,47 @@ viewChooserButtons model =
                     ]
                     [ img [ class "chooser__coin", src ("art/" ++ t.coinBack), alt "" ] [] ]
             )
-            [ ( Theme.pirate, "Merirosvokartta" ), ( Theme.moon, "Kuukartta" ), ( Theme.jyvaskyla, "Jyväskylän kartta" ) ]
+            themeChoices
         )
+
+
+{-| The map themes with their Finnish labels (shared by the chooser and the
+portrait menu).
+-}
+themeChoices : List ( Theme, String )
+themeChoices =
+    [ ( Theme.pirate, "Merirosvokartta" ), ( Theme.moon, "Kuukartta" ), ( Theme.jyvaskyla, "Jyväskylän kartta" ) ]
+
+
+{-| A phone held upright: the game pauses behind this menu (a full-screen
+layer, shown by CSS only for a portrait touch screen; see `.portrait-menu`).
+It offers a new map and the theme choice, and asks the player to turn the
+phone. Turning it back resumes the game exactly where it was.
+-}
+viewPortraitMenu : Model -> Html Msg
+viewPortraitMenu model =
+    div [ class "portrait-menu", attribute "role" "dialog", attribute "aria-label" "Käännä laite vaakatilaan" ]
+        [ div [ class "portrait-menu__phone", attribute "aria-hidden" "true" ] []
+        , div [ class "portrait-menu__hint" ] [ text "Käännä laite vaakatilaan pelataksesi." ]
+        , div [ class "portrait-menu__actions" ]
+            (Html.button [ class "portrait-menu__btn", onClick NewGame ] [ text "Uusi kartta" ]
+                :: List.map
+                    (\( t, label ) ->
+                        Html.button
+                            [ class
+                                (if t.name == model.theme.name then
+                                    "portrait-menu__btn portrait-menu__btn--active"
+
+                                 else
+                                    "portrait-menu__btn"
+                                )
+                            , onClick (ChooseTheme t.name)
+                            ]
+                            [ text label ]
+                    )
+                    themeChoices
+            )
+        ]
 
 
 {-| The mute toggle: a speaker icon, crossed out when muted.
@@ -930,8 +987,10 @@ viewDie model =
     in
     div
         ([ class ("die-drag" ++ state)
-         , style "left" (String.fromFloat (cx - dieHalf) ++ "px")
-         , style "top" (String.fromFloat (cy - dieHalf) ++ "px")
+         , style "left" (String.fromFloat (cx - dieHalfOf model) ++ "px")
+         , style "top" (String.fromFloat (cy - dieHalfOf model) ++ "px")
+         , style "--die-size" (String.fromFloat (2 * dieHalfOf model) ++ "px")
+         , style "--die-half" (String.fromFloat (dieHalfOf model) ++ "px")
          , pointer "pointerdown" DragStart
          , pointer "pointermove" DragMove
          , pointer "pointerup" DragEnd

@@ -1,12 +1,12 @@
 /* A 3D die: `.die` holds the perspective, `.die__cube` turns (its transform is
    set by Dice.elm), six `.die__face`s sit on the cube's sides. Opposite faces
-   sum to 7: 1 front, 6 back, 2 top, 5 bottom, 3 right, 4 left. */
+   sum to 7: 1 front, 6 back, 2 top, 5 bottom, 3 right, 4 left.
+   Main sets `--die-size` and `--die-half` inline on the die (it scales to the
+   screen); the values here are only the fallback. */
 .die {
-  --die-size: 6.75rem;
-  --die-half: 3.375rem;
   position: relative;
-  width: var(--die-size);
-  height: var(--die-size);
+  width: var(--die-size, 6.75rem);
+  height: var(--die-size, 6.75rem);
   perspective: 28rem;
   user-select: none;
   -webkit-user-select: none;
@@ -49,12 +49,12 @@
 .die__core--x { transform: rotateY(90deg); }
 .die__core--y { transform: rotateX(90deg); }
 
-.die__face--1 { transform: translateZ(var(--die-half)); }
-.die__face--6 { transform: rotateY(180deg) translateZ(var(--die-half)); }
-.die__face--3 { transform: rotateY(90deg) translateZ(var(--die-half)); }
-.die__face--4 { transform: rotateY(-90deg) translateZ(var(--die-half)); }
-.die__face--2 { transform: rotateX(90deg) translateZ(var(--die-half)); }
-.die__face--5 { transform: rotateX(-90deg) translateZ(var(--die-half)); }
+.die__face--1 { transform: translateZ(var(--die-half, 3.375rem)); }
+.die__face--6 { transform: rotateY(180deg) translateZ(var(--die-half, 3.375rem)); }
+.die__face--3 { transform: rotateY(90deg) translateZ(var(--die-half, 3.375rem)); }
+.die__face--4 { transform: rotateY(-90deg) translateZ(var(--die-half, 3.375rem)); }
+.die__face--2 { transform: rotateX(90deg) translateZ(var(--die-half, 3.375rem)); }
+.die__face--5 { transform: rotateX(-90deg) translateZ(var(--die-half, 3.375rem)); }
 
 .die__pip {
   position: absolute;
