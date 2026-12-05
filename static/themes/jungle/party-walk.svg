@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 120" width="720" height="120">
+  <defs>
+    <g id="explorer" stroke="#26372d" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="60" cy="101" rx="22" ry="5" fill="#1d4a46" opacity=".24" stroke="none"/>
+      <path d="M42 100h9m21 0h9" stroke="#4a3626" stroke-width="4"/>
+      <path d="M47 86q13 4 26 0l-1 6H48Z" fill="#c7ad7e" stroke-width="2"/>
+      <path d="M46 63q14-9 28 0l3 25q-17 6-34 0Z" fill="#2f4f86" stroke-width="2.5"/>
+      <path d="M48 62q12 8 24 0l2 6q-10 9-28 1Z" fill="#bd694d" stroke-width="2"/>
+      <path d="M70 66q8 6 6 16" fill="none" stroke="#bd694d" stroke-width="4"/>
+      <path d="M41 68 33 82m46-14 8 10" fill="none" stroke="#2f4f86" stroke-width="6"/>
+      <path d="M44 70q-6 10-2 18" fill="none" stroke="#7a5a3a" stroke-width="3"/>
+      <rect x="37" y="66" width="10" height="16" rx="3" fill="#8ca878" stroke-width="2"/>
+      <circle cx="60" cy="47" r="16" fill="#c9926a" stroke-width="2.5"/>
+      <path d="M40 41q20-6 40 0l-4 4H44Z" fill="#d7ad69" stroke-width="2.5"/>
+      <path d="M47 41q2-14 13-14t13 14Z" fill="#d7ad69" stroke-width="2.5"/>
+      <path d="M47 38h26" stroke="#bd694d" stroke-width="2.5"/>
+      <circle cx="55" cy="49" r="1.7" fill="#26372d" stroke="none"/><circle cx="66" cy="49" r="1.7" fill="#26372d" stroke="none"/>
+      <path d="M55 56q5 4 10 0" fill="none" stroke="#7a3f2e" stroke-width="1.8"/>
+      <path d="M84 86q4-30 0-50" fill="none" stroke="#7a5a3a" stroke-width="3"/>
+    </g>
+  </defs>
+  <g transform="translate(0 0)"><use href="#explorer"/><path d="M48 90 40 99m33-9 9 7" fill="none" stroke="#a88a5c" stroke-width="5" stroke-linecap="round"/></g>
+  <g transform="translate(120 0)"><use href="#explorer"/><path d="m48 90-4 10m28-10 4 10" fill="none" stroke="#a88a5c" stroke-width="5" stroke-linecap="round"/></g>
+  <g transform="translate(240 0)"><use href="#explorer"/><path d="m48 90-9 7m31-7 11 1" fill="none" stroke="#a88a5c" stroke-width="5" stroke-linecap="round"/></g>
+  <g transform="translate(360 0)"><use href="#explorer"/><path d="m48 90-4 10m28-10 4 10" fill="none" stroke="#a88a5c" stroke-width="5" stroke-linecap="round"/></g>
+  <g transform="translate(480 0)"><use href="#explorer"/><path d="m48 90-10 2m32-2 10 8" fill="none" stroke="#a88a5c" stroke-width="5" stroke-linecap="round"/></g>
+  <g transform="translate(600 0)"><use href="#explorer"/><path d="m48 90-4 10m28-10 4 10" fill="none" stroke="#a88a5c" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

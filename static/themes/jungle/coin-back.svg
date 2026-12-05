@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs><radialGradient id="bronze" cx="32%" cy="25%"><stop stop-color="#f2dca8"/><stop offset=".56" stop-color="#c79a55"/><stop offset="1" stop-color="#7a5a32"/></radialGradient></defs>
+  <circle cx="50" cy="50" r="46" fill="#26372d" opacity=".22"/>
+  <circle cx="50" cy="48" r="43" fill="url(#bronze)" stroke="#26372d" stroke-width="3"/>
+  <circle cx="50" cy="48" r="35" fill="#285b42" stroke="#26372d" stroke-width="2"/>
+  <g fill="#8ca878" stroke="#26372d" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M50 22q-9 13 0 26 9-13 0-26Z"/><path d="M27 61q16 1 23-13-16-2-23 13Z"/><path d="M73 61q-16 1-23-13 16-2 23 13Z"/>
+  </g>
+  <circle cx="50" cy="48" r="5" fill="#bd694d" stroke="#26372d" stroke-width="1.5"/>
+</svg>

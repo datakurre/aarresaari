@@ -5,6 +5,7 @@ import Expect
 import Game exposing (Move(..), Phase(..))
 import Map exposing (Kind(..), SpecialPlace(..), Transport(..))
 import Postcard exposing (Event(..))
+import Random
 import Stone exposing (Stone(..))
 import Test exposing (Test, describe, test)
 import Theme
@@ -130,6 +131,38 @@ homeLandmass g =
     Map.getNode Map.homeId g.map |> Maybe.andThen .landmass
 
 
+{-| A deck where every event has just its primary picture.
+-}
+primaryOnly : Event -> List String
+primaryOnly e =
+    [ Postcard.slug e ++ ".webp" ]
+
+
+{-| The shipped files of one test build: moon's ruby with two alternatives,
+moon's topaz with none, an alternative without its primary (emerald), and
+look-alike names that are not alternatives.
+-}
+testShipped : List String
+testShipped =
+    [ "postcards/moon/ruby-haul-landscape-alt-2.webp"
+    , "postcards/moon/ruby-haul-landscape.webp"
+    , "postcards/moon/ruby-haul-landscape-alt-1.webp"
+    , "postcards/moon/topaz-haul-landscape.webp"
+    , "postcards/moon/emerald-haul-landscape-alt-1.webp"
+    , "postcards/moon/ruby-haul-landscape-alt-x.webp"
+    , "postcards/moon/ruby-haul-landscape-alt-.webp"
+    , "postcards/moon/ruby-haul-landscape-alt-1.png"
+    , "postcards/pirate/ruby-haul-landscape-alt-3.webp"
+    ]
+
+
+{-| Picks over seeds 1..n.
+-}
+picks : Int -> List String -> List (Maybe String)
+picks n candidates =
+    List.range 1 n |> List.map (\s -> Postcard.pickVariant (Random.initialSeed s) candidates |> Maybe.map Tuple.first)
+
+
 suite : Test
 suite =
     describe "Postcard"
@@ -176,6 +209,111 @@ suite =
                     , Theme.postcardFor [ "postcards/pirate/ruby-haul-landscape.webp" ] Theme.moon RubyHaul
                     )
                         |> Expect.equal ( Just "postcards/pirate/ruby-haul-landscape.webp", Nothing )
+            ]
+        , describe "variants"
+            [ test "an event's variants: the primary first, then its shipped alternatives in order" <|
+                \_ ->
+                    Theme.postcardVariants testShipped Theme.moon RubyHaul
+                        |> Expect.equal
+                            [ "postcards/moon/ruby-haul-landscape.webp"
+                            , "postcards/moon/ruby-haul-landscape-alt-1.webp"
+                            , "postcards/moon/ruby-haul-landscape-alt-2.webp"
+                            ]
+            , test "no alternatives: only the primary; no primary: nothing (an alternative never stands in)" <|
+                \_ ->
+                    ( Theme.postcardVariants testShipped Theme.moon TopazHaul
+                    , Theme.postcardVariants testShipped Theme.moon EmeraldHaul
+                    , Theme.postcardVariants testShipped Theme.pirate RubyHaul
+                    )
+                        |> Expect.equal ( [ "postcards/moon/topaz-haul-landscape.webp" ], [], [] )
+            , test "postcardFor is the first variant (the primary)" <|
+                \_ ->
+                    Postcard.all
+                        |> List.all (\e -> Theme.postcardFor testShipped Theme.moon e == List.head (Theme.postcardVariants testShipped Theme.moon e))
+                        |> Expect.equal True
+            , test "pickVariant: every candidate comes up over a sample of seeds" <|
+                \_ ->
+                    let
+                        candidates =
+                            [ "a", "b", "c" ]
+
+                        sample =
+                            picks 60 candidates
+                    in
+                    List.all (\c -> List.member (Just c) sample) candidates
+                        |> Expect.equal True
+            , test "pickVariant: one candidate is always that one; none is Nothing" <|
+                \_ ->
+                    ( picks 20 [ "only" ] |> List.all ((==) (Just "only"))
+                    , Postcard.pickVariant (Random.initialSeed 7) []
+                    )
+                        |> Expect.equal ( True, Nothing )
+            , test "pickVariant: the same seed gives the same pick" <|
+                \_ ->
+                    picks 30 [ "a", "b", "c", "d" ]
+                        |> Expect.equal (picks 30 [ "a", "b", "c", "d" ])
+            , test "pickVariant advances the seed" <|
+                \_ ->
+                    Postcard.pickVariant (Random.initialSeed 3) [ "a", "b" ]
+                        |> Maybe.map Tuple.second
+                        |> Expect.notEqual (Just (Random.initialSeed 3))
+            , test "add picks each card's picture once, from the deck's seed, reproducibly" <|
+                \_ ->
+                    let
+                        variants e =
+                            Theme.postcardVariants testShipped Theme.moon e
+
+                        deckOf seed =
+                            Postcard.newDeck seed |> Postcard.add variants [ RubyHaul, TopazHaul, EmeraldHaul ]
+
+                        images seed =
+                            List.map .image (deckOf seed).queue
+                    in
+                    ( ( List.map .event (deckOf 5).queue, images 5 == images 5 )
+                    , List.map .primary (deckOf 5).queue
+                    , List.range 1 40 |> List.filterMap (images >> List.head)
+                        |> List.foldl
+                            (\i acc ->
+                                if List.member i acc then
+                                    acc
+
+                                else
+                                    acc ++ [ i ]
+                            )
+                            []
+                        |> List.sort
+                    )
+                        |> Expect.equal
+                            ( ( [ RubyHaul, TopazHaul ], True )
+                            , [ "postcards/moon/ruby-haul-landscape.webp", "postcards/moon/topaz-haul-landscape.webp" ]
+                            , variants RubyHaul |> List.sort
+                            )
+            , test "a failed alternative falls back to the primary once, then the card is skipped" <|
+                \_ ->
+                    let
+                        alt =
+                            { event = RubyHaul, image = "ruby-alt-1.webp", primary = "ruby.webp" }
+
+                        deck =
+                            Postcard.newDeck 1
+                                |> (\d -> { d | queue = [ alt, { event = Marooned, image = "marooned.webp", primary = "marooned.webp" } ] })
+                                |> Postcard.reveal
+                                |> Postcard.failed
+                    in
+                    ( Maybe.map .image deck.showing, Maybe.map .event (Postcard.failed deck).showing )
+                        |> Expect.equal ( Just "ruby.webp", Just Marooned )
+            , test "the shipped files of every theme give one primary per event, alternatives after it" <|
+                \_ ->
+                    let
+                        base t e =
+                            "postcards/" ++ t.name ++ "/" ++ Postcard.slug e ++ "-landscape"
+
+                        shipped =
+                            List.concatMap (\t -> List.concatMap (\e -> [ base t e ++ ".webp", base t e ++ "-alt-1.webp" ]) Postcard.all) Theme.all
+                    in
+                    List.concatMap (\t -> List.map (\e -> Theme.postcardVariants shipped t e == [ base t e ++ ".webp", base t e ++ "-alt-1.webp" ]) Postcard.all) Theme.all
+                        |> List.all identity
+                        |> Expect.equal True
             ]
         , describe "forMove: coins"
             [ test "gems" <|
@@ -291,33 +429,36 @@ suite =
                 \_ ->
                     let
                         deck =
-                            Postcard.emptyDeck |> Postcard.add [ FirstSeaVoyage, IslandLandfall, RubyHaul ] |> Postcard.reveal
+                            Postcard.newDeck 1 |> Postcard.add primaryOnly [ FirstSeaVoyage, IslandLandfall, RubyHaul ] |> Postcard.reveal
                     in
-                    ( ( deck.showing, deck.ready, deck.queue ), (Postcard.loaded deck).ready )
+                    ( ( Maybe.map .event deck.showing, deck.ready, List.map .event deck.queue ), (Postcard.loaded deck).ready )
                         |> Expect.equal ( ( Just FirstSeaVoyage, False, [ IslandLandfall, RubyHaul ] ), True )
             , test "closing a card opens the next; the last closes the deck" <|
                 \_ ->
-                    Postcard.emptyDeck
-                        |> Postcard.add [ RubyHaul, Marooned ]
+                    Postcard.newDeck 1
+                        |> Postcard.add primaryOnly [ RubyHaul, Marooned ]
                         |> Postcard.reveal
                         |> Postcard.loaded
                         |> Postcard.dismiss
-                        |> (\d -> ( ( d.showing, d.ready ), (Postcard.dismiss d).showing ))
+                        |> (\d -> ( ( Maybe.map .event d.showing, d.ready ), (Postcard.dismiss d).showing ))
                         |> Expect.equal ( ( Just Marooned, False ), Nothing )
             , test "each card shows once a game; a later move's cards wait behind the open one" <|
                 \_ ->
                     let
                         deck =
-                            Postcard.emptyDeck
-                                |> Postcard.add [ RubyHaul, RubyHaul ]
+                            Postcard.newDeck 1
+                                |> Postcard.add primaryOnly [ RubyHaul, RubyHaul ]
                                 |> Postcard.reveal
-                                |> Postcard.add [ RubyHaul, PiratesStealPurse ]
+                                |> Postcard.add primaryOnly [ RubyHaul, PiratesStealPurse ]
                                 |> Postcard.reveal
                     in
-                    ( deck.showing, deck.queue, deck.seen )
+                    ( Maybe.map .event deck.showing, List.map .event deck.queue, deck.seen )
                         |> Expect.equal ( Just RubyHaul, [ PiratesStealPurse ], [ RubyHaul, PiratesStealPurse ] )
             , test "nothing waiting: reveal and loaded open nothing" <|
                 \_ ->
-                    Postcard.emptyDeck |> Postcard.reveal |> Postcard.loaded |> Expect.equal Postcard.emptyDeck
+                    Postcard.newDeck 1 |> Postcard.reveal |> Postcard.loaded |> Expect.equal (Postcard.newDeck 1)
+            , test "an event with no picture gets no card and is not marked seen" <|
+                \_ ->
+                    Postcard.newDeck 1 |> Postcard.add (always []) [ RubyHaul ] |> Expect.equal (Postcard.newDeck 1)
             ]
         ]

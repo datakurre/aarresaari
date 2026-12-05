@@ -115,6 +115,7 @@ type Msg
     | Reload
     | RevealPostcard
     | PostcardLoaded
+    | PostcardFailed
     | DismissPostcard
     | NoOp
 
@@ -167,7 +168,7 @@ initModel flags =
             , themeChosen = False
             , mapScale = validScale flags.scale
             , admired = Nothing
-            , postcards = Postcard.emptyDeck
+            , postcards = Postcard.newDeck flags.seed
             , shippedPostcards = flags.postcards
             , rolling = False
             , throws = 0
@@ -519,7 +520,7 @@ updateModel msg model =
                 )
 
         NewMap seed ->
-            ( placeSpots { model | game = Game.initAt model.mapScale seed, dieAt = Nothing, postcards = Postcard.emptyDeck }, Cmd.none )
+            ( placeSpots { model | game = Game.initAt model.mapScale seed, dieAt = Nothing, postcards = Postcard.newDeck seed }, Cmd.none )
 
         NewGame ->
             ( model, Random.generate NewMap (Random.int 1 2147483646) )
@@ -741,6 +742,10 @@ updateModel msg model =
                 Cmd.none
             )
 
+        PostcardFailed ->
+            -- an alternative falls back to the primary picture once; else skip
+            ( { model | postcards = Postcard.failed model.postcards }, Cmd.none )
+
         DismissPostcard ->
             ( { model | postcards = Postcard.dismiss model.postcards }, Cmd.none )
 
@@ -794,19 +799,19 @@ play move model =
 
 
 {-| Queue the postcards of a move (`Postcard.forMove`; each card once a
-game; only events whose landscape card ships in this theme, see
-`Theme.postcardFor`) and open the first once the move's own show is over:
-the die's roll, the balloon's flight, or the coin's flip. A card does not
-open in the middle of a later move's roll, walk or coin (see
-`RevealPostcard`).
+game; only events whose landscape card ships in this theme, with one of its
+pictures picked at random, see `Theme.postcardVariants`) and open the first
+once the move's own show is over: the die's roll, the balloon's flight, or the
+coin's flip. A card does not open in the middle of a later move's roll, walk
+or coin (see `RevealPostcard`).
 -}
 queuePostcards : Model -> Model -> Bool -> Model -> ( Model, Cmd Msg )
 queuePostcards before after coinTurned model =
     let
         deck =
-            Postcard.forMove before.game after.game
-                |> List.filter (\event -> Theme.postcardFor model.shippedPostcards model.theme event /= Nothing)
-                |> (\events -> Postcard.add events model.postcards)
+            Postcard.add (Theme.postcardVariants model.shippedPostcards model.theme)
+                (Postcard.forMove before.game after.game)
+                model.postcards
 
         delay =
             if coinTurned then
@@ -947,6 +952,7 @@ view model =
 
                 Nothing ->
                     NoOp
+
         mapConfig =
             { board = model.board
             , game = g
@@ -971,7 +977,7 @@ view model =
             , onTap = onTap
             }
     in
-    div [ class ("app " ++ model.theme.className), attribute "data-state" (debugState g ++ " postcard=" ++ (Maybe.map Postcard.slug model.postcards.showing |> Maybe.withDefault "none")) ]
+    div [ class ("app " ++ model.theme.className), attribute "data-state" (debugState g ++ " postcard=" ++ (Maybe.map (.event >> Postcard.slug) model.postcards.showing |> Maybe.withDefault "none")) ]
         [ View.Map.view mapConfig
         , viewDie model
         , View.Map.coinLayer mapConfig
@@ -981,7 +987,7 @@ view model =
         , Html.Lazy.lazy2 viewChooser (not (model.themeChosen || model.throws > 0 || Game.isGameOver g)) model.theme.name
         , Html.Lazy.lazy3 viewPortraitMenu model.theme.name model.muted model.mapScale
         , Html.Lazy.lazy2 viewBanner model.theme g
-        , Html.Lazy.lazy3 viewPostcard model.shippedPostcards model.theme model.postcards
+        , Html.Lazy.lazy viewPostcard model.postcards
         ]
 
 
@@ -1068,7 +1074,7 @@ portrait menu).
 -}
 themeChoices : List ( Theme, String )
 themeChoices =
-    [ ( Theme.pirate, "Merirosvokartta" ), ( Theme.moon, "Kuukartta" ), ( Theme.christmas, "Joulusaari" ) ]
+    [ ( Theme.pirate, "Merirosvokartta" ), ( Theme.moon, "Kuukartta" ), ( Theme.christmas, "Joulusaari" ), ( Theme.jungle, "Viidakkosaari" ) ]
 
 
 {-| A phone held upright: the game pauses behind this menu (a full-screen
@@ -1434,15 +1440,16 @@ viewDice value rolling throws =
 
 {-| The open event postcard: the theme's landscape picture (`Postcard.aspect`),
 centred and sized to fit the screen with a margin, over a dimmed map. It stays
-hidden until the picture has loaded; one that fails to load (offline and never
-shown before, say) is skipped. No visible text (the event is the dialog's
-aria-label). A tap anywhere, Enter or Space on the focused card, or Escape
-closes it.
+hidden until the picture has loaded (the one picked when the card was queued,
+`Postcard.add`); one that fails to load (offline and never shown before, say)
+falls back to the primary picture once, then is skipped (`Postcard.failed`).
+No visible text (the event is the dialog's aria-label). A tap anywhere, Enter
+or Space on the focused card, or Escape closes it.
 -}
-viewPostcard : List String -> Theme -> Postcard.Deck -> Html Msg
-viewPostcard shipped theme deck =
-    case Maybe.andThen (\event -> Theme.postcardFor shipped theme event |> Maybe.map (Tuple.pair event)) deck.showing of
-        Just ( event, path ) ->
+viewPostcard : Postcard.Deck -> Html Msg
+viewPostcard deck =
+    case deck.showing of
+        Just { event, image } ->
             let
                 ( aw, ah ) =
                     Postcard.aspect
@@ -1487,10 +1494,10 @@ viewPostcard shipped theme deck =
                     ]
                     [ img
                         [ class "postcard__img"
-                        , src path
+                        , src image
                         , alt ""
                         , on "load" (D.succeed PostcardLoaded)
-                        , on "error" (D.succeed DismissPostcard)
+                        , on "error" (D.succeed PostcardFailed)
                         ]
                         []
                     ]

@@ -1,4 +1,4 @@
-module Theme exposing (Music, Sfx, Theme, all, byName, christmas, coinFace, moon, pirate, postcardFor)
+module Theme exposing (Music, Sfx, Theme, all, byName, christmas, coinFace, jungle, moon, pirate, postcardFor, postcardVariants)
 
 {-| A theme's sounds and flying craft. The game asks the active theme for its
 sound ids and sends them to `src/audio.js`, which plays
@@ -165,6 +165,41 @@ christmas =
     }
 
 
+{-| The Viidakkosaari jungle theme (`static/themes/jungle/`): river-teal
+water, rainforest islands with ruins and stilt huts, an explorer in a blue
+shirt, a dugout sailboat, a leaf-marked balloon, and original marimba and
+hand-drum music with monkey and bird effects.
+-}
+jungle : Theme
+jungle =
+    { name = "jungle"
+    , className = "theme-jungle"
+    , artDir = "../themes/jungle/"
+    , coinBack = "../themes/jungle/coin-back.svg"
+    , seaDecorations = False
+    , music =
+        { menu = "../themes/jungle/audio/music-menu"
+        , mainLoop = "../themes/jungle/audio/music-main"
+        , treasureNear = "../themes/jungle/audio/music-treasure"
+        , tension = "../themes/jungle/audio/music-tension"
+        }
+    , sfx =
+        { diceRoll = "../themes/jungle/audio/sfx-dice-roll"
+        , coinFlip = "../themes/jungle/audio/sfx-coin-flip"
+        , coinGain = "../themes/jungle/audio/sfx-coin-gain"
+        , pirates = "../themes/jungle/audio/sfx-monkeys"
+        , balloon = "../themes/jungle/audio/sfx-balloon"
+        , winFanfare = "../themes/jungle/audio/sfx-win-fanfare"
+        }
+    , craftArt = "../themes/jungle/balloon.svg"
+    , craftFlight = "../themes/jungle/balloon.svg"
+    , craftBob = 7
+    , coinFaces = Just "jungle"
+    , menuCoin = "../menu/coin-jungle.webp"
+    , postcards = "postcards/jungle/"
+    }
+
+
 {-| The close-up face of a turned coin (relative to `art/`), if the theme has
 one: the treasure map is the theme's `coin-treasuremap.svg`; the others are
 the rendered `coins/faces/<prefix>-<type>.webp`. The moon calls its topaz
@@ -214,30 +249,61 @@ coinRender theme stone =
     Maybe.map (\prefix -> "../coins/faces/" ++ prefix ++ "-" ++ kind ++ ".webp") theme.coinFaces
 
 
-{-| The landscape picture of an event's postcard in the theme, if it ships:
-`postcards/<theme>/<slug>-landscape.webp` (relative to the site root), when
-that path is in `shipped` (the landscape cards the build found, see
+{-| The primary landscape picture of an event's postcard in the theme, if it
+ships: `postcards/<theme>/<slug>-landscape.webp` (relative to the site root),
+when that path is in `shipped` (the landscape cards the build found, see
 `vite.config.js`). `Nothing` means the event has no card in this theme yet and
 the game shows none (never a portrait picture in the landscape card).
 -}
 postcardFor : List String -> Theme -> Postcard.Event -> Maybe String
 postcardFor shipped theme event =
+    List.head (postcardVariants shipped theme event)
+
+
+{-| Every shipped picture of an event's postcard in the theme, the primary
+first, then its alternatives `postcards/<theme>/<slug>-landscape-alt-<n>.webp`
+in order of `n` (only those in `shipped`). Empty when the primary does not
+ship: an alternative never stands in for a missing primary. The game picks
+one at random (`Postcard.pickVariant`).
+-}
+postcardVariants : List String -> Theme -> Postcard.Event -> List String
+postcardVariants shipped theme event =
     let
-        path =
-            theme.postcards ++ Postcard.slug event ++ "-landscape.webp"
+        base =
+            theme.postcards ++ Postcard.slug event ++ "-landscape"
+
+        primary =
+            base ++ ".webp"
+
+        altNumber path =
+            if String.startsWith (base ++ "-alt-") path && String.endsWith ".webp" path then
+                path
+                    |> String.dropLeft (String.length base + 5)
+                    |> String.dropRight 5
+                    |> (\n ->
+                            if String.all Char.isDigit n then
+                                String.toInt n
+
+                            else
+                                Nothing
+                       )
+                    |> Maybe.map (\n -> ( n, path ))
+
+            else
+                Nothing
     in
-    if List.member path shipped then
-        Just path
+    if List.member primary shipped then
+        primary :: (List.filterMap altNumber shipped |> List.sortBy Tuple.first |> List.map Tuple.second)
 
     else
-        Nothing
+        []
 
 
 {-| Every theme, in the order the chooser shows them.
 -}
 all : List Theme
 all =
-    [ pirate, moon, christmas ]
+    [ pirate, moon, christmas, jungle ]
 
 
 {-| A theme by its stored name (the pirate theme for anything else).

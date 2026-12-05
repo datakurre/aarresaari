@@ -2,7 +2,7 @@ module Postcard exposing
     ( Event(..), all, slug, label
     , forMove
     , aspect
-    , Deck, emptyDeck, add, reveal, loaded, dismiss
+    , Card, Deck, newDeck, pickVariant, add, reveal, loaded, failed, dismiss
     )
 
 {-| Event postcards: a full-screen picture card shown when something
@@ -16,22 +16,28 @@ added. It adds no game state.
 
 A `Deck` is the presentation state: each card is shown at most once a game,
 cards from one move queue behind each other in story order, a card opens
-only once its picture has loaded (one that fails to load is skipped), and one
-tap closes a card (the next queued one then shows).
+only once its picture has loaded, and one tap closes a card (the next queued
+one then shows).
 
 The cards are landscape pictures (`aspect`); which ones ship is decided per
-theme by `Theme.postcardFor`.
+theme by `Theme.postcardVariants`. An event can have several pictures (the
+primary card and its `-landscape-alt-<n>` alternatives): `add` picks one at
+random with equal chance (`pickVariant`) when the card is queued, from the
+deck's own seed, so a game's picks are reproducible. The picked picture is
+the card's for good. If it fails to load, the card falls back to the primary
+picture once; if that fails too (or the primary was the pick), it is skipped.
 
 @docs Event, all, slug, label
 @docs forMove
 @docs aspect
-@docs Deck, emptyDeck, add, reveal, loaded, dismiss
+@docs Card, Deck, newDeck, pickVariant, add, reveal, loaded, failed, dismiss
 
 -}
 
 import Dict
 import Game
 import Map exposing (Kind(..), SpecialPlace(..))
+import Random
 import Stone exposing (Stone(..))
 
 
@@ -346,37 +352,75 @@ aspect =
     ( 3, 2 )
 
 
-{-| The cards of one game: `seen` every card queued so far (each shows once a
-game), `queue` the cards waiting, oldest first, `showing` the card being
-opened, and `ready` whether its picture has loaded (only then is it visible).
+{-| A queued card: its `event`, the `image` picked for it (a path relative to
+the site root, used for loading and showing), and the event's `primary`
+picture (the one fallback if the pick fails to load).
 -}
-type alias Deck =
-    { seen : List Event
-    , queue : List Event
-    , showing : Maybe Event
-    , ready : Bool
+type alias Card =
+    { event : Event
+    , image : String
+    , primary : String
     }
 
 
-{-| A new game's deck: nothing seen, nothing waiting.
+{-| The cards of one game: `seen` every event queued so far (each shows once
+a game), `queue` the cards waiting, oldest first, `showing` the card being
+opened, `ready` whether its picture has loaded (only then is it visible), and
+`seed` the seed the next picture pick uses.
 -}
-emptyDeck : Deck
-emptyDeck =
-    { seen = [], queue = [], showing = Nothing, ready = False }
+type alias Deck =
+    { seen : List Event
+    , queue : List Card
+    , showing : Maybe Card
+    , ready : Bool
+    , seed : Random.Seed
+    }
+
+
+{-| A new game's deck: nothing seen, nothing waiting; the picture picks start
+from `seed` (the game's map seed, so one game always picks the same way).
+-}
+newDeck : Int -> Deck
+newDeck seed =
+    { seen = [], queue = [], showing = Nothing, ready = False, seed = Random.initialSeed seed }
+
+
+{-| Pick one of an event's pictures, each with the same chance, and the seed
+for the next pick (the seed always advances). `Nothing` for no pictures.
+-}
+pickVariant : Random.Seed -> List String -> Maybe ( String, Random.Seed )
+pickVariant seed candidates =
+    case candidates of
+        first :: rest ->
+            Just (Random.step (Random.uniform first rest) seed)
+
+        [] ->
+            Nothing
 
 
 {-| Queue the cards of a move that this game has not seen yet (they show on
-`reveal`); a card seen before is skipped.
+`reveal`); a card seen before is skipped. `variants` gives an event's
+pictures, primary first (`Theme.postcardVariants`); an event with none gets
+no card. Each queued card's picture is picked here (`pickVariant`).
 -}
-add : List Event -> Deck -> Deck
-add events deck =
+add : (Event -> List String) -> List Event -> Deck -> Deck
+add variants events deck =
     List.foldl
         (\event d ->
             if List.member event d.seen then
                 d
 
             else
-                { d | seen = d.seen ++ [ event ], queue = d.queue ++ [ event ] }
+                case ( variants event, pickVariant d.seed (variants event) ) of
+                    ( primary :: _, Just ( image, seed ) ) ->
+                        { d
+                            | seen = d.seen ++ [ event ]
+                            , queue = d.queue ++ [ { event = event, image = image, primary = primary } ]
+                            , seed = seed
+                        }
+
+                    _ ->
+                        d
         )
         deck
         events
@@ -402,8 +446,26 @@ loaded deck =
     { deck | ready = deck.showing /= Nothing }
 
 
-{-| Close the open card (or skip it, if its picture failed to load); the next
-waiting one (if any) starts opening straight away.
+{-| The open card's picture failed to load (offline and never shown before,
+say): an alternative falls back to the event's primary picture once; the
+primary itself failing skips the card (`dismiss`).
+-}
+failed : Deck -> Deck
+failed deck =
+    case deck.showing of
+        Just card ->
+            if card.image /= card.primary then
+                { deck | showing = Just { card | image = card.primary }, ready = False }
+
+            else
+                dismiss deck
+
+        Nothing ->
+            deck
+
+
+{-| Close the open card; the next waiting one (if any) starts opening
+straight away.
 -}
 dismiss : Deck -> Deck
 dismiss deck =

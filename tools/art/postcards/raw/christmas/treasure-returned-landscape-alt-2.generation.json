@@ -1,0 +1,21 @@
+{
+  "slug": "treasure-returned",
+  "file": "treasure-returned-landscape-alt-2.png",
+  "event": "treasure-returned",
+  "variant": "landscape-alt-2",
+  "source_primary": "treasure-returned-landscape.generation.json",
+  "source_alt_1": "treasure-returned-landscape-alt-1.generation.json",
+  "tool": "OpenCode generate_image",
+  "model": "openrouter/black-forest-labs/flux-3-1-image",
+  "prompt": "A cohesive wide landscape 3:2 illustrated winter-adventure postcard series for Aarrekartta's Christmas-island theme. Wide horizontal 3:2 landscape postcard: the composition reads left to right and the action spreads naturally across the wide frame, recomposed for the horizontal format rather than cropped from a vertical card. Crisp, friendly hand-inked storybook shapes with confident dark outlines, flat muted color blocks, delicate snow and print grain, small warm window glows; winter-night navy (#10283b), ice blue (#397b91), snow white (#edf6f5), frost blue (#aacbd0), spruce green (#31594d), cranberry (#b63c50), candle gold (#f2c86e), ink (#17252c). Use the same pale frosted border on every card, with simple spruce-green and cranberry corner ornaments and tiny snowflake motifs; clear margins and one readable wide composition that stays clear at thumbnail size. Illustrated, not photorealistic, not overly detailed. Keep the same original snow explorer in a cranberry coat and recurring friendly expedition crew wherever people appear; original characters only, no third-party IP. No text, letters, numbers, labels, logos or watermarks. Preserve palette, line weight, border and winter print treatment across the whole set. Scene: the crew arrives at a welcoming home harbor carrying the recovered star-gem; friends raise warm lanterns beneath falling snow, grand victory. Wide composition: an over-the-shoulder view from behind the explorer and crew as they arrive, their cranberry-coated backs and the recovered star gem at the lower left of the frame, while the welcoming home harbor with warm windows and snowy roofs opens to the right and friends raise their lanterns along the snowy quay below, a frozen canal with ice-capped mooring posts and snow-laden spruce behind the crowd; pale dawn light on the falling snow with the last lanterns still raised, the star gem's spruce-green glow bright among them, grand victory. Single-card rule: exactly one illustration on the card — one single picture, one wide landscape scene, not a grid, not a collage, not a contact sheet, not a comic strip, not multiple panels, frames or repeated scenes. The card carries no writing of any kind: no title, no caption, no letters, no numbers, no glyphs, no labels, no logo, no watermark, anywhere — not in the sky, sea, snow, border or ornaments.",
+  "aspect_ratio": "3:2 (wide landscape) requested in the prompt text; the OpenCode generate_image tool exposes no explicit aspect-ratio parameter",
+  "resolution": "1224x816",
+  "quality": "not exposed by the OpenCode generate_image tool for this model",
+  "output_format": "jpeg returned by the OpenRouter FLUX 3.1 Image endpoint; the generate_image tool saved it with the real .jpg extension, converted to png with ImageMagick via Nix and verified with identify before the intermediate jpeg was removed",
+  "seed": null,
+  "seed_note": "The OpenRouter FLUX 3.1 Image endpoint does not support a reproducible seed; exact reproduction is not possible, so no seed is recorded.",
+  "references": [],
+  "references_note": "The configured model accepts text input only; no reference images were used.",
+  "usage": null,
+  "usage_note": "The generate_image tool returned no usage metadata for this request."
+}

@@ -54,10 +54,19 @@ converts both the full-size and slot-size WebP files.
 | `christmas-horseshoe.webp` | 52 730 | Gold rim, icy-blue enamel and raised silver snowflake |
 | `christmas-blank.webp` | 31 908 | Worn silver disc with pale winter enamel and star ring |
 | `christmas-treasure.webp` | 77 128 | Candle-gold medallion with a spruce star gem and gold centre |
+| `jungle-topaz.webp` | 74 294 | Bronze-gold coin with an ochre round gem and rays |
+| `jungle-emerald.webp` | 57 230 | Bronze-gold coin with a jade step-cut gem in a ring of leaves |
+| `jungle-ruby.webp` | 61 222 | Bronze-gold coin with a red oval gem and chased petals |
+| `jungle-pirates.webp` | 45 048 | Dark bronze, raised gold leaf over canopy-green enamel and terracotta ring |
+| `jungle-horseshoe.webp` | 49 142 | Gold rim, river-teal enamel and a raised three-leaf gold sprig |
+| `jungle-blank.webp` | 37 976 | Beaded bronze-gold disc with linen enamel |
+| `jungle-treasure.webp` | 65 624 | Bronze-gold medallion with a jade star gem, ochre centre and leaf ring |
 
 The moon theme's `topaz` role uses `moon-gold.webp`, as `coin-topaz.svg` = `coin-gold.svg`
 there. The Christmas theme adds a `christmas-*` set with winter-coloured metals,
-gems, and snowflake reliefs; those files are rendered by the same Blender script.
+gems, and snowflake reliefs, and the jungle theme a `jungle-*` set with
+bronze-gold metals, canopy enamels and leaf reliefs; both are rendered by the
+same Blender script (jungle at 32 samples).
 
 ## Slot copies (`*-256.webp`)
 
@@ -101,6 +110,13 @@ cwebp -q 85 -alpha_q 90 -m 6 -resize 256 256 /tmp/<name>.png -o <name>-256.webp
 | `christmas-horseshoe-256.webp` | 10 886 |
 | `christmas-blank-256.webp` | 7 700 |
 | `christmas-treasure-256.webp` | 15 952 |
+| `jungle-topaz-256.webp` | 16 090 |
+| `jungle-emerald-256.webp` | 11 854 |
+| `jungle-ruby-256.webp` | 12 812 |
+| `jungle-pirates-256.webp` | 10 580 |
+| `jungle-horseshoe-256.webp` | 10 584 |
+| `jungle-blank-256.webp` | 9 200 |
+| `jungle-treasure-256.webp` | 12 872 |
 
 Re-make both sizes whenever `tools/coins/build.sh` re-renders the originals.
 

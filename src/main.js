@@ -5,6 +5,8 @@ import './theme.css';
 import '../static/themes/moon/theme.css';
 // Joulusaari's winter palette is scoped under .theme-christmas.
 import '../static/themes/christmas/theme.css';
+// Viidakkosaari's rainforest palette is scoped under .theme-jungle.
+import '../static/themes/jungle/theme.css';
 import { Elm } from './Main.elm';
 import { connectAudio, initialTheme, initiallyMuted } from './audio.js';
 

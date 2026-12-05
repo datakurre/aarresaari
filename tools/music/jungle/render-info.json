@@ -1,0 +1,163 @@
+{
+  "music-menu": {
+    "title": "Lehv\u00e4st\u00f6n aamu",
+    "key": "F major",
+    "bpm": 76,
+    "bars": 16,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "reed flute": "original melody",
+      "marimba": "five-note bar figure",
+      "warm pad": "held chords",
+      "deep bass": "roots",
+      "log drums": "two soft strokes a bar",
+      "synthetic birds": "sparse calls",
+      "leafy air": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -20.5,
+      "pad": -26.4,
+      "bass": -22.7,
+      "marimba": -27.7,
+      "drums": -32.0,
+      "birds": -45.4,
+      "sea-wind": -46.5
+    },
+    "stem_peak_dbfs": {
+      "lead": -10.4,
+      "pad": -12.9,
+      "bass": -15.3,
+      "marimba": -11.8,
+      "drums": -9.4,
+      "birds": -13.7,
+      "sea-wind": -29.8
+    },
+    "seconds": 50.526326530612245
+  },
+  "music-main": {
+    "title": "Polku lehv\u00e4st\u00f6ss\u00e4",
+    "key": "A dorian",
+    "bpm": 96,
+    "bars": 24,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "marimba": "original walking melody",
+      "reed flute": "octave doubling on long notes",
+      "plucked bass": "syncopated roots",
+      "warm pad": "chords",
+      "toms and hand drum": "walking beat",
+      "shaker": "eighth notes",
+      "synthetic birds": "occasional calls",
+      "leafy air": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -26.0,
+      "pad": -31.2,
+      "bass": -24.4,
+      "marimba": -33.0,
+      "drums": -30.6,
+      "shaker": -39.4,
+      "birds": -50.5,
+      "sea-wind": -51.1
+    },
+    "stem_peak_dbfs": {
+      "lead": -10.4,
+      "pad": -17.0,
+      "bass": -7.3,
+      "marimba": -18.8,
+      "drums": -14.3,
+      "shaker": -13.7,
+      "birds": -16.8,
+      "sea-wind": -34.7
+    },
+    "seconds": 60.0
+  },
+  "music-treasure": {
+    "title": "Auringon aukio",
+    "key": "C major",
+    "bpm": 104,
+    "bars": 16,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "reed flute": "original treasure melody",
+      "high marimba": "octave sparkle",
+      "marimba": "eighth-note figure",
+      "warm pad": "chords",
+      "plucked bass": "roots and fifths",
+      "log drums": "quick pattern",
+      "synthetic birds": "calls",
+      "leafy air": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -21.4,
+      "sparkle": -33.8,
+      "pad": -28.0,
+      "bass": -25.2,
+      "marimba": -26.8,
+      "drums": -27.4,
+      "birds": -46.4,
+      "sea-wind": -51.4
+    },
+    "stem_peak_dbfs": {
+      "lead": -11.9,
+      "sparkle": -16.7,
+      "pad": -14.4,
+      "bass": -7.6,
+      "marimba": -14.1,
+      "drums": -11.2,
+      "birds": -18.1,
+      "sea-wind": -36.3
+    },
+    "seconds": 36.92308390022676
+  },
+  "music-tension": {
+    "title": "Varjojen polku",
+    "key": "D minor",
+    "bpm": 92,
+    "bars": 24,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "low reed flute": "original restrained melody",
+      "dark pad": "minor chords",
+      "muted marimba": "low repeating pulse",
+      "deep toms": "heavy beat",
+      "shaker": "off-beats",
+      "low wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -21.1,
+      "pad": -25.9,
+      "marimba": -24.4,
+      "drums": -21.1,
+      "shaker": -44.8,
+      "sea-wind": -42.5
+    },
+    "stem_peak_dbfs": {
+      "lead": -11.0,
+      "pad": -11.8,
+      "marimba": -13.5,
+      "drums": -4.9,
+      "shaker": -15.6,
+      "sea-wind": -25.8
+    },
+    "seconds": 62.60868480725624
+  },
+  "sfx-dice-roll": {
+    "seconds": 1.0
+  },
+  "sfx-coin-flip": {
+    "seconds": 0.42
+  },
+  "sfx-coin-gain": {
+    "seconds": 0.85
+  },
+  "sfx-monkeys": {
+    "seconds": 1.9
+  },
+  "sfx-balloon": {
+    "seconds": 1.9
+  },
+  "sfx-win-fanfare": {
+    "seconds": 3.2
+  }
+}

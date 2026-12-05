@@ -33,13 +33,14 @@ Pages deploy run the same commands on every push to `main`.
 
 ## Themes
 
-Three themes ship today: pirate (default), moon, and Christmas. Each theme has its own folder:
+Four themes ship today: pirate (default), moon, Christmas, and jungle (Viidakkosaari). Each theme has its own folder:
 
 | Theme | Art | Music and sound | Menu coin | Coin faces |
 |---|---|---|---|---|
 | pirate | `static/art/` (SVG) | `static/audio/` | `static/menu/coin-pirate.webp` | `static/coins/faces/pirate-*.webp` |
 | moon | `static/themes/moon/` (SVG) | `static/themes/moon/audio/` | `static/menu/coin-moon.webp` | `static/coins/faces/moon-*.webp` |
 | christmas | `static/themes/christmas/` (SVG) | `static/themes/christmas/audio/` | `static/menu/coin-christmas.webp` | `static/coins/faces/christmas-*.webp` |
+| jungle | `static/themes/jungle/` (SVG) | `static/themes/jungle/audio/` | `static/menu/coin-jungle.webp` | `static/coins/faces/jungle-*.webp` |
 
 ### Checklist for a new theme
 
@@ -101,7 +102,8 @@ Three themes ship today: pirate (default), moon, and Christmas. Each theme has i
   `<slug>-landscape-alt-<n>` with their own sidecars. Preserve the event and theme style,
   but vary the framing, pose, time of day, or background details so alternatives are
   meaningfully different rather than near-duplicates; review them together in a contact
-  sheet. Do not ship/register alternatives until the app has a deliberate selection policy.
+  sheet. Alternatives ship only with their sidecar; the game picks among the primary and
+  its shipped alternatives at random (`Postcard.pickVariant`, see `static/postcards/README.md`).
   The current FLUX model is registered for text input and image output, so do not rely on
   image references; reference-image attempts may cause OpenCode to select a different
   provider/model. Prompt-level style consistency is not a guarantee: review a contact sheet
@@ -121,7 +123,7 @@ Three themes ship today: pirate (default), moon, and Christmas. Each theme has i
   art credit.
 - **Music (pirate):** `tools/music/build.sh` regenerates `static/audio/` from scratch.
   `tools/music/shanty/build.sh` renders the shanty tracks.
-- **Music (moon):** `tools/music/moon/`.
+- **Music (moon):** `tools/music/moon/`. **Christmas:** `tools/music/christmas/`. **Jungle:** `tools/music/jungle/`.
 - **SFX:** `tools/sfx/layer_sfx.py`.
 
 Every script needs only Nix. Scripts never write outside their own output folder, and

@@ -14,10 +14,37 @@ suite =
                 Theme.all
                     |> List.all isComplete
                     |> Expect.equal True
-        , test "the chooser registry contains the three themes once" <|
+        , test "the chooser registry contains the four themes once" <|
             \_ ->
                 List.map .name Theme.all
-                    |> Expect.equal [ "pirate", "moon", "christmas" ]
+                    |> Expect.equal [ "pirate", "moon", "christmas", "jungle" ]
+        , test "stored jungle choice resolves to Viidakkosaari" <|
+            \_ ->
+                Theme.byName "jungle"
+                    |> Expect.equal Theme.jungle
+        , test "the jungle record is fully filled with its own folder" <|
+            \_ ->
+                ( isComplete Theme.jungle
+                , List.all (String.contains "jungle")
+                    [ Theme.jungle.artDir
+                    , Theme.jungle.coinBack
+                    , Theme.jungle.music.menu
+                    , Theme.jungle.music.mainLoop
+                    , Theme.jungle.music.treasureNear
+                    , Theme.jungle.music.tension
+                    , Theme.jungle.sfx.diceRoll
+                    , Theme.jungle.sfx.coinFlip
+                    , Theme.jungle.sfx.coinGain
+                    , Theme.jungle.sfx.pirates
+                    , Theme.jungle.sfx.balloon
+                    , Theme.jungle.sfx.winFanfare
+                    , Theme.jungle.craftArt
+                    , Theme.jungle.craftFlight
+                    , Theme.jungle.menuCoin
+                    , Theme.jungle.postcards
+                    ]
+                )
+                    |> Expect.equal ( True, True )
         , test "stored Christmas choice resolves to Joulusaari" <|
             \_ ->
                 Theme.byName "christmas"
@@ -50,6 +77,19 @@ suite =
                         , Just "../coins/faces/christmas-pirates.webp"
                         , Just "../themes/christmas/coin-treasuremap.svg"
                         , Just "../coins/faces/christmas-blank.webp"
+                        ]
+        , test "every jungle coin face is a shipped file (see static/sw.js)" <|
+            \_ ->
+                [ Treasure, Ruby, Emerald, Topaz, Pirates, TreasureMap, Blank ]
+                    |> List.map (Theme.coinFace Theme.jungle)
+                    |> Expect.equal
+                        [ Just "../coins/faces/jungle-treasure.webp"
+                        , Just "../coins/faces/jungle-ruby.webp"
+                        , Just "../coins/faces/jungle-emerald.webp"
+                        , Just "../coins/faces/jungle-topaz.webp"
+                        , Just "../coins/faces/jungle-pirates.webp"
+                        , Just "../themes/jungle/coin-treasuremap.svg"
+                        , Just "../coins/faces/jungle-blank.webp"
                         ]
         ]
 

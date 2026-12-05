@@ -1,10 +1,11 @@
 """The two menu coin buttons (theme chooser), rendered with Blender Cycles.
 
     blender -b --factory-startup -P tools/menu/blender/coins.py -- \
-        --out /tmp/menu --samples 96 --res 512 [--only pirate|moon|christmas]
+        --out /tmp/menu --samples 96 --res 512 [--only pirate|moon|christmas|jungle]
 
 Writes <out>/coin-<name>.png (RGBA, transparent background) for pirate (gold
-doubloon), moon (silver lunar token), and christmas (frosted snowflake coin).
+doubloon), moon (silver lunar token), christmas (frosted snowflake coin), and jungle (bronze-gold
+leaf coin).
 Top-down camera, coin radius 92% of half the frame, light from the upper left,
 soft contact shadow toward the lower right. tools/menu/blender/build.sh turns
 the PNGs into WebP.
@@ -245,7 +246,44 @@ def christmas():
                1: enamel(srgb("#285b4c"), 0.16)}
 
 
-DESIGNS = {"pirate": pirate, "moon": moon, "christmas": christmas}
+def _leaf(cx, cy, ang, half_len, half_w):
+    """A pointed leaf (vesica) distance field, long axis at angle ang."""
+    rr = (half_len ** 2 + half_w ** 2) / (2 * half_w)
+    nx, ny = -math.sin(ang), math.cos(ang)
+    off = rr - half_w
+    return np.maximum(sd_circle(cx + nx * off, cy + ny * off, rr), sd_circle(cx - nx * off, cy - ny * off, rr))
+
+
+def jungle():
+    """Bronze-gold coin with three raised gold leaves on canopy-green enamel."""
+    c = Coin(rim_in=0.90, rim_h=0.06, notches=180)
+    c.beads(0.855, 80, 0.014, 0.028)
+    for rr in (0.75, 0.68):
+        c.raise_(plateau(np.abs(R - rr) - 0.008, 0.022, 0.008))
+    field = R < 0.66
+    c.h = np.where(field, -0.014, c.h)
+    leaves = np.full_like(X, 9.0)
+    relief = np.zeros_like(X)
+    for a in (math.radians(100), math.radians(220), math.radians(340)):
+        cx, cy = 0.27 * math.cos(a), 0.27 * math.sin(a) - 0.03
+        sd = _leaf(cx, cy, a, 0.29, 0.12)
+        relief = np.maximum(relief, plateau(sd, 0.05, 0.015) + plateau(sd, 0.04, 0.12))
+        ux, uy = math.cos(a), math.sin(a)
+        c.carve(np.maximum(sd_capsule(cx - ux * 0.25, cy - uy * 0.25, cx + ux * 0.25, cy + uy * 0.25, 0.007), sd),
+                0.02, 0.006)
+        leaves = np.minimum(leaves, sd)
+    c.raise_(relief - 0.014)
+    # A small terracotta bead joins the three leaves.
+    bead = plateau(sd_circle(0, -0.03, 0.06), 0.05, 0.04)
+    c.raise_(bead - 0.014)
+    c.layer(0, blur((sd_circle(0, -0.03, 0.06) < 0.002).astype(np.float32), 1))
+    c.layer(1, blur((field & (leaves > 0.002) & (sd_circle(0, -0.03, 0.06) > 0.002)).astype(np.float32), 1))
+    return c, {"base": dict(GOLD, rough=0.24),
+               0: enamel(srgb("#bd694d"), 0.2),
+               1: enamel(srgb("#285b42"), 0.16)}
+
+
+DESIGNS = {"pirate": pirate, "moon": moon, "christmas": christmas, "jungle": jungle}
 
 
 def render(name, out, res, samples):

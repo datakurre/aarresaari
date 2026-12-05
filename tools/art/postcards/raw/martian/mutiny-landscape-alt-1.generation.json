@@ -1,0 +1,21 @@
+{
+  "event": "mutiny",
+  "variant": "landscape-alt-1",
+  "source_primary": "mutiny-landscape.generation.json",
+  "model": "openrouter/black-forest-labs/flux-3-1-image",
+  "prompt": "A cohesive horizontal 3:2 Mars-expedition collector-postcard series for an original family-friendly adventure game. Hand-painted retro planetary field-guide illustration with confident charcoal ink contours, fine cross-hatching, sparse screenprint grain and dusty gouache color. Palette: oxidized Mars rust #a84f3b, burnt orange #d77b4c, pale ochre #e6c58d, dune sand #c8a878, muted blue-green #5a9da0, deep night-sky navy #172534, dark ink #292724. Same warm pale-sand border on every card, with a thin dark-rust rule and small engraved orbit/star corner marks; balanced margins and one clear central story action. Keep the same original three-person expedition crew in practical, unmarked suits: lead explorer in a rust-red suit with teal neck scarf, companion in ochre suit, companion in muted blue-green suit; recurring simple boxy rover with no logos. Optimistic, quiet spirit of discovery, illustrative not photorealistic. Absolutely prohibit all text and typography: no title, caption, letters, numerals, words, glyphs, labels, signs, banners, maps with writing, plaques, posters, logos, watermarks or pseudo-text. Leave the entire border, clothing, instruments, habitat walls, crates and props blank and unmarked. One single continuous landscape scene recomposed from left to right for a wide horizontal 3:2 postcard frame, readable at thumbnail size; do not crop, rotate, or split a vertical composition, and no grids, split panels, collage, or contact sheet. No third-party characters, costumes, vehicles, emblems or recognizable IP.\n\nScene 19, mutiny (alternate landscape view): a rover-level camera beside the parked rover, its wheel tracks in the regolith large and sharp across the bottom foreground leading away from the camera, coarse rust soil and stones close and sharp. The focal action is the slow turn away: the weary three-person crew walk side by side across the near mid-ground toward the left, away from the rover, while the single lantern and the small habitat glow warm on the right horizon at the foot of a low dark ridge. Different terrain landmarks: the habitat rests against the ridge instead of standing alone on the plain, and a line of wind-carved stones marks the track between. Dusk fades toward night: the sky is deep night-sky navy with the first stars appearing, the lantern a single warm point ahead of the crew. A bittersweet ending, no weapons, no shouting and no violence, all surfaces blank, no writing.",
+  "aspect_ratio": "3:2 horizontal landscape, specified in the prompt; the generate_image tool exposes no aspect-ratio parameter",
+  "resolution": "1224x816",
+  "quality": "not exposed by the generate_image tool",
+  "output_format": "png",
+  "endpoint_output_format": "jpeg",
+  "format_note": "The OpenRouter FLUX 3.1 Image endpoint returned a baseline JPEG (1224x816) via the generate_image tool although the target file name ends in .png; this single intermediate JPEG was converted losslessly to PNG with ImageMagick (run ad hoc via Nix, nixpkgs#imagemagick), the PNG was verified with identify at 1224x816 before the intermediate JPEG was removed.",
+  "seed": null,
+  "seed_note": "FLUX 3.1 Image on this OpenRouter endpoint does not support a reproducible seed through the generate_image tool; exact reproduction is not guaranteed.",
+  "references": [],
+  "references_note": "No reference images were used; the recurring series style block carries palette, border and rendering. The configured FLUX model is registered text-only in the OpenCode config, so references could not be sent anyway.",
+  "usage": null,
+  "usage_note": "The generate_image tool did not return usage metadata for this job.",
+  "generate_image_job_id": "image_24802a58b003vNWvF66C3lOXte",
+  "generated_via": "OpenCode generate_image tool; model openrouter/black-forest-labs/flux-3-1-image from experimental.image_generate"
+}

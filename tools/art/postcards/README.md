@@ -10,9 +10,13 @@ The postcard presentation exists (`src/Postcard.elm`: the event mapping and
 the card queue; `src/Main.elm` `viewPostcard`: the card overlay). The card is
 **landscape** (3:2, `Postcard.aspect`), and only landscape pictures ship:
 
-    raw/<theme>/<slug>-landscape.{png,jpg}  ->  static/postcards/<theme>/<slug>-landscape.webp
+    raw/<theme>/<slug>-landscape.{png,jpg}        ->  static/postcards/<theme>/<slug>-landscape.webp
+    raw/<theme>/<slug>-landscape-alt-<n>.{png,jpg} ->  static/postcards/<theme>/<slug>-landscape-alt-<n>.webp
 
-`ship.sh` makes the shipped copies (612 px wide WebP, quality 80). The build
+`ship.sh` makes the shipped copies (612 px wide WebP, quality 80), only for
+the themes registered in `src/Theme.elm`. It ships an alternative only when its
+`<slug>-landscape-alt-<n>.generation.json` sidecar exists (the PNG is used when
+both a PNG and a JPEG exist) and lists the alternatives it left out. The build
 picks up every landscape file in `static/postcards/` (see `vite.config.js`);
 an event without one in the active theme shows no card, never a portrait
 picture. The cards are cached on first show, not precached, so adding one needs
@@ -54,8 +58,10 @@ no-third-party-IP rule.
 | `martian` | Retro planetary field-guide illustration, charcoal contours and dusty gouache, rust, burnt orange, ochre, dune sand, muted blue-green and night-sky navy; orbit/star border and a recurring suited crew with rover. |
 | `jungle` | Hand-painted botanical travel plate, dark-green ink, cross-hatching and layered foliage, canopy/jade/fern greens, river teal, ochre, terracotta and linen; leaf-engraved border and a recurring three-person expedition. |
 
-`subnautical`, `martian`, and `jungle` are visual-only theme studies under
-`raw/`; they are not yet registered in `src/Theme.elm` or selectable in-game.
+`subnautical` and `martian` are visual-only theme studies under `raw/`; they
+are not yet registered in `src/Theme.elm` or selectable in-game. `jungle` is
+registered (Viidakkosaari) and its landscape cards ship from `ship.sh`; its
+board art in `static/themes/jungle/` takes its palette from this style block.
 
 The configured FLUX model accepts text input and image output, so reference
 images are not available for this set. A reference-image attempt may cause
@@ -82,8 +88,18 @@ Optional landscape alternatives use `<slug>-landscape-alt-1.png` and
 `<slug>-landscape-alt-2.png`, each with its own sidecar. Keep the primary
 `<slug>-landscape` source unchanged; alternatives must show the same event in a
 meaningfully different composition while preserving the theme's style block.
-They remain raw-only until the game has a selection policy for choosing among
-multiple cards for one event.
+They ship (with `ship.sh`) once their sidecar exists. The game picks among
+the primary and the shipped alternatives at random, with equal chance, when the
+card is queued (`Postcard.pickVariant`, seeded per game from the map seed); a
+picked alternative that fails to load falls back to the primary once, then the
+card is skipped. Keep the credit line in `static/postcards/README.md` for
+every shipped copy, alternatives included.
+
+The raw archive contains two landscape alternatives for every one of the 19
+events in all six theme folders (228 alternate images total), alongside each
+theme's primary landscape and portrait set. Pirate, Moon, and Christmas are the
+registered themes; Subnautical, Martian, and Jungle remain visual studies until
+they are registered in the game.
 
 ## Event slugs
 

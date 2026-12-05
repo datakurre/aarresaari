@@ -10,6 +10,7 @@ text in any image. Vite copies `static/` as is, so at runtime the files are at
 | `coin-pirate.webp` | 512×512, alpha | 56.9 KB | Gold doubloon after `coins/pirate-back.svg`: skull and crossed cutlasses on an antique-gold hatched field, twisted rope ring, 16-point compass star, wave guilloche, bead ring, milled rim |
 | `coin-moon.webp` | 512×512, alpha | 44.3 KB | Silver lunar token after `coins/moon-back.svg`: cratered crescent and five-star cluster on midnight-blue enamel, double ring, ring of 24 stars, rosette guilloche, bead ring, milled rim |
 | `coin-christmas.webp` | 512×512, alpha | 40,674 | Frosted silver snowflake over spruce-green enamel, with cranberry enamel details |
+| `coin-jungle.webp` | 512×512, alpha | 37,928 | Bronze-gold coin with three raised gold leaves on canopy-green enamel and a terracotta enamel centre (48 samples) |
 | `backdrop.webp` | 720×720, opaque | 40.2 KB | Dark, vignetted portolan sea chart on crumpled parchment: teal watercolour sea in the middle, ragged inked coasts with white shore lines, islands, rhumb lines (sepia, faded red, faded green) from a centre hub and a ring of 16 hubs, fold creases, compass rose lower right, burnt dark rim |
 
 Coins: top-down 85 mm camera, coin radius 92% of half the image (235.5 px),

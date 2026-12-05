@@ -252,10 +252,35 @@ def lathe(c, r1, k=220, amp=0.35):
     c.detail += amp * (0.5 + 0.5 * np.sin(R * k * math.pi)) * (R < r1)
 
 
+def sd_leaf(cx, cy, ang, half_len, half_w):
+    """A pointed leaf (vesica) centred at (cx, cy), its long axis at angle ang."""
+    rr = (half_len ** 2 + half_w ** 2) / (2 * half_w)
+    nx, ny = -math.sin(ang), math.cos(ang)
+    off = rr - half_w
+    return np.maximum(sd_circle(cx + nx * off, cy + ny * off, rr), sd_circle(cx - nx * off, cy - ny * off, rr))
+
+
+def leaf_relief(c, cx, cy, ang, half_len, half_w, h=0.06):
+    """A raised leaf with a carved midrib and side veins; returns its distance field."""
+    sd = sd_leaf(cx, cy, ang, half_len, half_w)
+    c.raise_(plateau(sd, h * 0.6, 0.015) + plateau(sd, h * 0.4, half_w))
+    ux, uy = math.cos(ang), math.sin(ang)
+    nx, ny = -uy, ux
+    c.carve(np.maximum(sd_capsule(cx - ux * half_len * 0.85, cy - uy * half_len * 0.85,
+                                  cx + ux * half_len * 0.85, cy + uy * half_len * 0.85, 0.006), sd), 0.02, 0.006)
+    for k in (-0.5, -0.15, 0.2, 0.55):
+        bx, by = cx + ux * half_len * k, cy + uy * half_len * k
+        for side in (-1, 1):
+            ex = bx + ux * half_w * 0.6 + side * nx * half_w * 0.75
+            ey = by + uy * half_w * 0.6 + side * ny * half_w * 0.75
+            c.carve(np.maximum(sd_capsule(bx, by, ex, ey, 0.004), sd), 0.014, 0.004)
+    return sd
+
+
 def gem_coin(theme, cut, color, ior, deco, density=20.0):
     pirate = theme == "pirate"
     c = Coin()
-    base = GOLD if theme in ("pirate", "christmas") else SILVER
+    base = GOLD if theme in ("pirate", "christmas", "jungle") else SILVER
     c.beads(0.815, 60 if pirate else 72, 0.017, 0.03)
     if not pirate:
         c.star_ring(0.735, 16, 0.035, 0.03)
@@ -281,6 +306,13 @@ def gem_coin(theme, cut, color, ior, deco, density=20.0):
         wave = np.sin(TH * 9 + R * 30) * 0.5 + 0.5
         c.detail += 0.7 * ((np.abs(((R * 40 + wave * 2.5) % 2) - 1)) < 0.35) * ((R > 0.45) & (R < 0.70))
         c.star_ring(0.56, 8, 0.045, 0.035, points=4)
+    elif deco == "leaves":
+        for i in range(10):
+            a = i * 2 * math.pi / 10 + math.pi / 10
+            sd = sd_leaf(0.60 * math.cos(a), 0.60 * math.sin(a), a + math.pi / 2, 0.15, 0.055)
+            c.raise_(chisel(sd, 0.04, 0.05))
+            c.carve(np.maximum(sd_capsule(0.50 * math.cos(a), 0.50 * math.sin(a),
+                                          0.70 * math.cos(a), 0.70 * math.sin(a), 0.004), sd), 0.01, 0.004)
     elif deco == "stars":
         lathe(c, 0.70)
         for i, (px, py, s) in enumerate([(0.55, 0.30, 0.06), (-0.50, 0.40, 0.045), (-0.42, -0.52, 0.055),
@@ -326,6 +358,10 @@ def design(name):
     th, kind = name.split("-", 1)
     pirate = th == "pirate"
     christmas = th == "christmas"
+    jungle = th == "jungle"
+
+    if jungle:
+        return jungle_design(kind)
 
     if kind in ("topaz", "emerald", "ruby") and christmas:
         cut, col, ior, deco = {
@@ -641,10 +677,75 @@ def design(name):
     raise SystemExit("unknown coin " + name)
 
 
+def jungle_design(kind):
+    """Viidakkosaari: warm bronze-gold coins with leaf reliefs and canopy enamels."""
+    if kind in ("topaz", "emerald", "ruby"):
+        cut, col, ior, deco = {
+            "topaz": ("round", srgb("#e0a43a"), 1.62, "rays"),
+            "emerald": ("octagon", srgb("#43866a"), 1.58, "leaves"),
+            "ruby": ("oval", srgb("#c2413a"), 1.77, "petals"),
+        }[kind]
+        return gem_coin("jungle", cut, col, ior, deco, {"topaz": 6.0, "emerald": 8.0, "ruby": 14.0}[kind])
+    if kind == "pirates":
+        # Monkeys snatch the purse: one big raised leaf on canopy-green enamel,
+        # ringed in terracotta.
+        c = Coin(rim_h=0.05)
+        c.beads(0.82, 56, 0.016, 0.028)
+        field = R < 0.74
+        c.h = np.where(field, -0.012, c.h)
+        leaf = leaf_relief(c, 0.0, 0.0, math.radians(60), 0.56, 0.24, h=0.07)
+        stem = sd_capsule(-0.28, -0.48, -0.33, -0.62, 0.018)
+        c.raise_(plateau(stem, 0.04, 0.012))
+        ring = np.maximum(R - 0.79, 0.745 - R)
+        c.carve(ring, 0.024, 0.006)
+        relief = (leaf < 0.004) | (stem < 0.004)
+        c.layer(0, blur(relief.astype(np.float32), 1))
+        c.layer(1, blur((field & ~relief).astype(np.float32), 1))
+        c.layer(2, soft(ring + 0.004) * (c.h < -0.015))
+        return c, {"base": DARK, 0: dict(GOLD, rough=0.24),
+                   1: enamel(srgb("#285b42"), 0.18), 2: enamel(srgb("#bd694d"), 0.2)}
+    if kind == "horseshoe":
+        # A three-leaf sprig in gold on river-teal enamel.
+        c = Coin()
+        c.star_ring(0.815, 20, 0.03, 0.03)
+        field = R < 0.77
+        c.h = np.where(field, -0.012, c.h)
+        sds = [leaf_relief(c, 0.30 * math.cos(a), 0.30 * math.sin(a) - 0.05, a, 0.30, 0.12, h=0.06)
+               for a in (math.radians(90), math.radians(210), math.radians(330))]
+        relief = np.minimum.reduce(sds) < 0.004
+        c.layer(0, blur(relief.astype(np.float32), 1))
+        c.layer(1, blur((field & ~relief).astype(np.float32), 1))
+        return c, {"base": GOLD, 0: GOLD_BRIGHT, 1: enamel(srgb("#398b87"), 0.16)}
+    if kind == "blank":
+        c = Coin(rim_h=0.05)
+        c.beads(0.82, 60, 0.015, 0.026)
+        field = R < 0.77
+        c.h = np.where(field, -0.008 + 0.012 * value_noise(30, 31), c.h)
+        c.detail += 0.45 * value_noise(120, 32) * field
+        c.layer(1, blur(field.astype(np.float32), 1))
+        return c, {"base": GOLD, 1: enamel(srgb("#eee0be"), 0.3)}
+    if kind == "treasure":
+        c = Coin(rim_in=0.88, rim_h=0.06)
+        c.beads(0.84, 72, 0.015, 0.028)
+        for i in range(12):
+            a = i * 2 * math.pi / 12
+            sd = sd_leaf(0.64 * math.cos(a), 0.64 * math.sin(a), a + math.pi / 2, 0.13, 0.05)
+            c.raise_(chisel(sd, 0.04, 0.05))
+        star = star_pts(0, 0.0, 5, 0.46, 0.22, rot=math.pi / 2)
+        c.gem(star, 0, 0.0, srgb("#43866a"), 1.58, kind="star", foil=0,
+              density=8.0, z=0.04, crown=0.07, pav=0.07, seat=0.06, lip=0.06, bezel_w=0.04)
+        c.gem(round_outline(0.10, 12), 0, 0.0, srgb("#e0a43a"), 1.62,
+              kind="cabochon", setting=False, density=4.0, z=0.125, crown=0.04, pav=0.01)
+        return c, {"base": dict(GOLD_BRIGHT, color=srgb("#e6b862"), rough=0.22), 0: SILVER}
+    raise SystemExit("unknown jungle coin " + kind)
+
+
 ALL = ["pirate-topaz", "pirate-emerald", "pirate-ruby", "pirate-pirates", "pirate-horseshoe", "pirate-blank",
        "pirate-treasure", "moon-silver", "moon-gold", "moon-ruby", "moon-emerald", "moon-pirates", "moon-horseshoe",
        "moon-blank", "moon-treasure", "christmas-topaz", "christmas-emerald", "christmas-ruby",
-       "christmas-pirates", "christmas-horseshoe", "christmas-blank", "christmas-treasure"]
+       "christmas-pirates", "christmas-horseshoe", "christmas-blank", "christmas-treasure",
+       "jungle-topaz", "jungle-emerald", "jungle-ruby", "jungle-pirates", "jungle-horseshoe",
+       "jungle-blank", "jungle-treasure"]
 
 
 # --------------------------------------------------------------------------

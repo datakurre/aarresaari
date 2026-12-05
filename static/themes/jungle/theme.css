@@ -1,0 +1,127 @@
+/* Viidakkosaari jungle theme. Every rule is scoped to the app root so the
+   parchment, moon and winter palettes can stay loaded alongside it. The
+   palette follows the jungle postcards (tools/art/postcards/README.md). */
+.theme-jungle {
+  --river: #2a6966;
+  --river-deep: #1d4a46;
+  --river-teal: #398b87;
+  --canopy: #285b42;
+  --jade: #43866a;
+  --fern: #8ca878;
+  --ochre: #d7ad69;
+  --terracotta: #bd694d;
+  --linen: #eee0be;
+  --ink: #26372d;
+  --bark: #7a5a3a;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background-color: var(--river-deep);
+  background-image: url("sea-tile.svg");
+  background-size: 200px 200px;
+}
+
+html:has(.theme-jungle),
+html:has(.theme-jungle) body { background: var(--river-deep); }
+
+.theme-jungle .mute {
+  background: var(--linen);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--jade), 0 0 12px rgba(238, 224, 190, .45);
+}
+.theme-jungle .mute:focus-visible { outline-color: var(--ochre); }
+.theme-jungle .mute__speaker { fill: var(--ink); }
+.theme-jungle .mute__wave { stroke: var(--ink); }
+
+/* River water, a muddy bank, rainforest and sunny clearings. */
+.theme-jungle .map__sea { fill: url(#seaTile) var(--river); }
+.theme-jungle .map__deep { fill: #173d3a; opacity: .35; }
+.theme-jungle .map__coast { fill: #b49a6c; stroke: #b49a6c; stroke-width: 78; }
+.theme-jungle .map__land { fill: #3f7a56; stroke: #3f7a56; stroke-width: 70; }
+.theme-jungle .map__green { fill: #5f9566; stroke: #5f9566; stroke-width: 52; }
+.theme-jungle .map__glade { fill: #a9bf86; stroke: #a9bf86; stroke-width: 30; opacity: .7; }
+.theme-jungle .map__island { opacity: .95; }
+.theme-jungle .map__island-detail { opacity: .95; }
+.theme-jungle .map__compass { opacity: .98; }
+
+/* Linen footpaths with an ink shadow; teal river lanes; terracotta air
+   routes. Reachable steps glow ochre. */
+.theme-jungle .route-halo { transform: translate(1px, 1.5px); }
+.theme-jungle .route-halo .route { stroke: var(--ink); stroke-opacity: .85; opacity: 1; }
+.theme-jungle .route { fill: none; }
+.theme-jungle .route--land { stroke: var(--linen); stroke-width: 6; stroke-dasharray: 20 6; stroke-linecap: round; }
+.theme-jungle .route--sea { stroke: #9fd3c6; stroke-width: 5; stroke-dasharray: 17 13; }
+.theme-jungle .route--air { stroke: var(--terracotta); stroke-width: 6; stroke-dasharray: .1 13; stroke-linecap: round; }
+.theme-jungle .route--lit,
+.theme-jungle .map__lit .route { stroke: var(--ochre); stroke-width: 10; opacity: 1; }
+.theme-jungle .map__lit .route-halo { transform: none; }
+.theme-jungle .map__lit .route-halo .route { stroke: var(--ochre); stroke-opacity: .38; stroke-width: 14; }
+.theme-jungle .map__lit .route-halo--outer { display: inline; }
+.theme-jungle .map__lit .route-halo--outer .route { stroke-opacity: .12; stroke-width: 18; stroke-dasharray: none; }
+.theme-jungle .map__veil { fill: rgba(12, 26, 20, .55); }
+.theme-jungle .map__board--dim .map__deep { fill: #13201c; opacity: .6; }
+.theme-jungle .map__board--dim .map__land { fill: #6f7f72; stroke: #6f7f72; }
+.theme-jungle .map__board--dim .map__green { fill: #849283; stroke: #849283; }
+.theme-jungle .map__board--dim .map__glade { fill: #a3ab98; stroke: #a3ab98; }
+.theme-jungle .map__board--dim .routes .route--sea { stroke: #8aa9a2; }
+
+.theme-jungle .node { fill: var(--fern); stroke: var(--ink); stroke-width: 3; }
+.theme-jungle .node--empty { fill: var(--linen); }
+.theme-jungle .node--target { stroke: var(--ochre); stroke-width: 5; }
+.theme-jungle .node__ring { fill: rgba(215, 173, 105, .2); stroke: var(--ochre); stroke-width: 4; stroke-dasharray: 6 4; }
+.theme-jungle .node__step { fill: rgba(215, 173, 105, .3); stroke: var(--ochre); }
+.theme-jungle .node__fly { fill: rgba(189, 105, 77, .18); stroke: var(--terracotta); }
+.theme-jungle .node__turned { stroke: var(--linen); }
+.theme-jungle .node__early { stroke: var(--terracotta); }
+.theme-jungle .ship__ring { stroke: var(--ochre); stroke-width: 5; }
+/* An ink rim under the ring, in place of a drop-shadow filter on the boat. */
+.theme-jungle .ship__halo { stroke: var(--ink); stroke-width: 9; stroke-opacity: .45; }
+
+/* Close-up reveal and border slots in the same bronze-and-canopy palette. */
+.theme-jungle .coin { stroke: var(--ink); stroke-width: 3; }
+.theme-jungle .coin--back { fill: var(--canopy); stroke: var(--ochre); }
+.theme-jungle .coin--topaz { fill: #e0a43a; }
+.theme-jungle .coin--emerald { fill: var(--jade); }
+.theme-jungle .coin--ruby { fill: #c2413a; }
+.theme-jungle .coin--pirates { fill: var(--canopy); stroke: var(--terracotta); }
+.theme-jungle .coin--horseshoe { fill: var(--river-teal); stroke: var(--ochre); }
+.theme-jungle .coin--blank { fill: var(--linen); }
+.theme-jungle .flip__shadow { fill: rgba(29, 74, 70, .42); }
+.theme-jungle .minimap__land { fill: var(--jade); stroke: var(--jade); }
+.theme-jungle .minimap__x { stroke: var(--terracotta); }
+.theme-jungle .money__coin { fill: var(--ochre); stroke: var(--ink); }
+.theme-jungle .money__bill { fill: var(--jade); stroke: var(--ink); }
+
+/* Clean silhouettes and no filters on the board: WebKit before Safari 17
+   redraws them in software on every repaint (old iPads). */
+.theme-jungle .art-piece { pointer-events: none; }
+/* A bounded float that holds its last pose, so the board goes idle. */
+.theme-jungle .art-balloon {
+  animation: jungle-float 2.6s ease-in-out 6 alternate forwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.theme-jungle .endscreen { background: rgba(16, 34, 26, .68); }
+.theme-jungle .endscreen__coin { filter: drop-shadow(0 0 2rem var(--ochre)); }
+.theme-jungle .endscreen--lost .endscreen__coin { filter: drop-shadow(0 0 2rem var(--terracotta)); }
+.theme-jungle .goal__ring { fill: rgba(215, 173, 105, .28); stroke: var(--ochre); }
+
+/* A linen die with canopy-green pips. No border or outer shadow on the inset
+   face (see src/dice.css); the resting outline uses the theme ink. */
+.theme-jungle .die { --die-ink: var(--ink); }
+.theme-jungle .die__cube { --die-body: #e2d3ad; }
+.theme-jungle .die .die__cube .die__face {
+  background: radial-gradient(circle at 35% 30%, #fffaf0, var(--linen) 62%, #c9b88e);
+}
+.theme-jungle .die__pip {
+  background: var(--canopy);
+  border: 2px solid var(--ink);
+  box-shadow: inset 1px 1px 0 rgba(238, 224, 190, .45);
+}
+
+@keyframes jungle-float {
+  from { transform: translateY(-3px) rotate(-1deg); }
+  to { transform: translateY(3px) rotate(1deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-jungle .art-balloon { animation: none; }
+}
