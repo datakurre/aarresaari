@@ -31,13 +31,13 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
    map, no text. The shade lets taps through, so the die can still be thrown. */
 .chooser__shade { position: absolute; inset: 0; z-index: 2; background: rgba(8, 6, 4, 0.62); pointer-events: none; animation: fade-in 0.4s ease-out; }
 .chooser { position: absolute; z-index: 4; left: 50%; top: 38%; transform: translateX(-50%); display: flex; gap: min(1.5rem, 4vw); }
-.chooser__opt { width: min(6.5rem, 26vw); height: min(6.5rem, 26vw); padding: 0; border: none; border-radius: 50%; background: transparent; cursor: pointer; opacity: 0.75; transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s; touch-action: manipulation; }
+.chooser__opt { width: min(6.5rem, 26vw, 28vh); height: min(6.5rem, 26vw, 28vh); padding: 0; border: none; border-radius: 50%; background: transparent; cursor: pointer; opacity: 0.75; transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s; touch-action: manipulation; }
 .chooser__opt--active { opacity: 1; transform: scale(1.12); box-shadow: 0 0 0 5px #ffcc33, 0 0 22px 6px rgba(255, 204, 51, 0.7); }
 .chooser__opt:focus-visible { outline: 4px solid #ffcc33; outline-offset: 4px; }
 .chooser__coin { display: block; width: 100%; height: 100%; }
 
 /* Mute toggle: a small speaker icon in the top-left corner. */
-.mute { position: absolute; z-index: 3; top: 8px; left: 8px; width: 44px; height: 44px; padding: 8px; border: 3px solid #1a1423; border-radius: 50%; background: #fff4d6; box-shadow: 2px 3px 0 #1a1423; cursor: pointer; touch-action: manipulation; }
+.mute { position: absolute; z-index: 3; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); width: 44px; height: 44px; padding: 8px; border: 3px solid #1a1423; border-radius: 50%; background: #fff4d6; box-shadow: 2px 3px 0 #1a1423; cursor: pointer; touch-action: manipulation; }
 .mute:focus-visible { outline: 3px solid #ffcc33; outline-offset: 2px; }
 .mute__icon { display: block; width: 100%; height: 100%; }
 .mute__speaker { fill: #1a1423; }

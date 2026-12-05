@@ -148,11 +148,20 @@ main =
         }
 
 
-{-| Half the die's size in CSS pixels (6.75rem at 16px/rem).
+{-| The die's size in CSS pixels for a `width` x `height` viewport: 108px
+(6.75rem) on phones and larger screens, and smaller on short or narrow ones
+(30% of the shorter side, never under 56px), so it always fits the screen.
 -}
-dieHalf : Float
-dieHalf =
-    54
+dieSize : Float -> Float -> Float
+dieSize width height =
+    clamp 56 108 (0.3 * min width height)
+
+
+{-| Half the die's size for the model's current viewport, in CSS pixels.
+-}
+dieHalfOf : Model -> Float
+dieHalfOf model =
+    dieSize model.width model.height / 2
 
 
 {-| One step of the walk animation.
@@ -209,7 +218,7 @@ placeSpots model =
             ( lay.viewBox.x + 30 / lay.scale, lay.viewBox.y + 30 / lay.scale )
 
         rest =
-            View.Map.freeSpot lay model.game.map [ compass, muteButton ] (dieHalf + 22) ( 0, model.height )
+            View.Map.freeSpot lay model.game.map [ compass, muteButton ] (dieHalfOf model + 22) ( 0, model.height )
 
         monster =
             spot [ compass, muteButton, rest ] 58 ( model.width * 0.75, model.height * 0.7 )
@@ -238,7 +247,7 @@ landingFor model ( x, y ) =
         prefer =
             ( (x + model.width / 2) / 2, (y + model.height / 2) / 2 )
     in
-    View.Map.landingSpot lay model.game.map model.keepClear (dieHalf + 22) prefer (model.throws * 7 + model.game.turn)
+    View.Map.landingSpot lay model.game.map model.keepClear (dieHalfOf model + 22) prefer (model.throws * 7 + model.game.turn)
         |> View.Map.toPixels lay
 
 
@@ -587,8 +596,12 @@ updateModel msg model =
 
 clampToScreen : Model -> ( Float, Float ) -> ( Float, Float )
 clampToScreen model ( x, y ) =
-    ( clamp dieHalf (max dieHalf (model.width - dieHalf)) x
-    , clamp dieHalf (max dieHalf (model.height - dieHalf)) y
+    let
+        half =
+            dieHalfOf model
+    in
+    ( clamp half (max half (model.width - half)) x
+    , clamp half (max half (model.height - half)) y
     )
 
 
@@ -930,8 +943,10 @@ viewDie model =
     in
     div
         ([ class ("die-drag" ++ state)
-         , style "left" (String.fromFloat (cx - dieHalf) ++ "px")
-         , style "top" (String.fromFloat (cy - dieHalf) ++ "px")
+         , style "left" (String.fromFloat (cx - dieHalfOf model) ++ "px")
+         , style "top" (String.fromFloat (cy - dieHalfOf model) ++ "px")
+         , style "--die-size" (String.fromFloat (2 * dieHalfOf model) ++ "px")
+         , style "--die-half" (String.fromFloat (dieHalfOf model) ++ "px")
          , pointer "pointerdown" DragStart
          , pointer "pointermove" DragMove
          , pointer "pointerup" DragEnd
