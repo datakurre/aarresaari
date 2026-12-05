@@ -26,16 +26,33 @@
   pointer-events: none;
 }
 
-/* The view: perspective for the cube, and a crisp ink outline around its
-   silhouette (four offset drop shadows, no blur). */
+/* The view: perspective for the cube. */
 .die__view {
   position: absolute;
   inset: 0;
   perspective: 28rem;
-  --die-ink: #3b2a1a;
-  filter: drop-shadow(1.4px 0 0 var(--die-ink)) drop-shadow(-1.4px 0 0 var(--die-ink)) drop-shadow(0 1.4px 0 var(--die-ink)) drop-shadow(0 -1.4px 0 var(--die-ink));
 }
-.theme-moon .die__view { --die-ink: #101320; }
+
+/* A crisp ink outline around the resting die: a flat, static ink shape behind
+   the cube, cut to the cube's resting silhouette (the fixed tilt in Dice.elm;
+   every throw lands on whole quarter turns, so it is always the same shape)
+   and grown by 1.4px. It replaces a stack of four drop-shadow filters, which
+   were recomputed on every frame of the tumble (slow on old iPads). The points
+   come from projecting the rounded cube (perspective 28rem, a 108px die); the
+   box is 160% of the die, centred on it. Hidden while the die tumbles. */
+.die { --die-ink: #3b2a1a; }
+.theme-moon .die { --die-ink: #101320; }
+.die::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background: var(--die-ink);
+  pointer-events: none;
+  -webkit-clip-path: var(--die-outline);
+  clip-path: var(--die-outline);
+  --die-outline: polygon(calc(8.9% - 1.38px) calc(22.0% - 0.26px), calc(9.3% - 1.28px) calc(20.6% - 0.57px), calc(10.1% - 1.11px) calc(19.4% - 0.85px), calc(11.1% - 0.89px) calc(18.3% - 1.08px), calc(12.3% - 0.61px) calc(17.6% - 1.26px), calc(13.9% - 0.37px) calc(17.0% - 1.35px), calc(58.1% - 0.15px) calc(7.8% - 1.39px), calc(59.1% + 0.16px) calc(7.7% - 1.39px), calc(60.7% + 0.48px) calc(8.1% - 1.31px), calc(61.7% + 0.67px) calc(8.6% - 1.23px), calc(90.8% + 0.78px) calc(25.7% - 1.16px), calc(91.8% + 0.95px) calc(26.5% - 1.03px), calc(92.6% + 1.12px) calc(27.4% - 0.84px), calc(93.3% + 1.26px) calc(28.4% - 0.62px), calc(93.7% + 1.35px) calc(29.5% - 0.36px), calc(94.0% + 1.40px) calc(31.2% - 0.04px), calc(89.6% + 1.36px) calc(77.2% + 0.32px), calc(89.0% + 1.23px) calc(78.8% + 0.67px), calc(88.1% + 1.01px) calc(80.0% + 0.97px), calc(86.8% + 0.75px) calc(81.1% + 1.18px), calc(85.9% + 0.56px) calc(81.5% + 1.28px), calc(41.6% + 0.31px) calc(98.1% + 1.36px), calc(39.9% - 0.05px) calc(98.2% + 1.40px), calc(38.2% - 0.39px) calc(98.0% + 1.35px), calc(37.1% - 0.66px) calc(97.5% + 1.24px), calc(36.0% - 0.87px) calc(96.8% + 1.09px), calc(35.1% - 1.03px) calc(96.0% + 0.94px), calc(13.3% - 1.21px) calc(68.8% + 0.71px), calc(12.7% - 1.35px) calc(67.3% + 0.37px), calc(12.5% - 1.39px) calc(66.2% + 0.16px), calc(8.8% - 1.40px) calc(23.6% + 0.01px));
+}
+.die--rolling::before { visibility: hidden; }
 
 .die__cube {
   position: absolute;

@@ -1096,11 +1096,17 @@ viewDie model =
     div
         ([ class ("die-drag" ++ state)
 
-         -- one style attribute: Elm's `style` cannot set the custom properties
+         -- one style attribute: Elm's `style` cannot set the custom properties.
+         -- The die sits at left/top 0 (style.css) and is moved by a transform,
+         -- so moving it (and its landing flight) runs on its own compositing
+         -- layer instead of laying out and repainting the board underneath.
          , attribute "style"
             (String.join "; "
-                [ "left: " ++ String.fromFloat (cx - dieHalfOf model) ++ "px"
-                , "top: " ++ String.fromFloat (cy - dieHalfOf model) ++ "px"
+                [ "transform: translate3d("
+                    ++ String.fromFloat (cx - dieHalfOf model)
+                    ++ "px, "
+                    ++ String.fromFloat (cy - dieHalfOf model)
+                    ++ "px, 0)"
                 , "--die-size: " ++ String.fromFloat (2 * dieHalfOf model) ++ "px"
                 , "--die-half: " ++ String.fromFloat (dieHalfOf model) ++ "px"
                 ]
