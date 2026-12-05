@@ -808,13 +808,17 @@ view config =
                     ( [], game.position )
 
         -- grey board while a walk is pending or being walked
+        -- the board dims while the piece walks, and while the player is
+        -- choosing a balloon flight (fly mode), so only the destinations light up
         dimmed =
-            case game.phase of
-                Walking _ ->
-                    True
+            config.flyMode
+                || (case game.phase of
+                        Walking _ ->
+                            True
 
-                _ ->
-                    False
+                        _ ->
+                            False
+                   )
 
         -- the walk's destinations (each tap walks its whole path) and the
         -- flights the player can afford now (only offered in fly mode)
@@ -833,14 +837,15 @@ view config =
         tappable =
             steps ++ flyTargets
 
+        -- in fly mode every balloon route lights up, so the flight network reads
         reachEdge e =
-            List.member ( e.from, e.to ) routes || List.member ( e.to, e.from ) routes
+            List.member ( e.from, e.to ) routes || List.member ( e.to, e.from ) routes || (config.flyMode && e.transport == Air)
 
         ctx =
             { lay = lay, game = game, steps = steps, flyTargets = flyTargets, flipping = config.flipping }
 
         bright =
-            List.filter (\n -> List.member n.id steps || List.member n.id walkedPath || n.id == game.position) nodes
+            List.filter (\n -> List.member n.id steps || List.member n.id flyTargets || List.member n.id walkedPath || n.id == game.position) nodes
 
         ( compassX, compassY ) =
             config.compass

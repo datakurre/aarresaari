@@ -10,7 +10,7 @@ The postcard presentation exists (`src/Postcard.elm`: the event mapping and
 the card queue; `src/Main.elm` `viewPostcard`: the card overlay). The card is
 **landscape** (3:2, `Postcard.aspect`), and only landscape pictures ship:
 
-    raw/<theme>/<slug>-landscape.png  ->  static/postcards/<theme>/<slug>-landscape.webp
+    raw/<theme>/<slug>-landscape.{png,jpg}  ->  static/postcards/<theme>/<slug>-landscape.webp
 
 `ship.sh` makes the shipped copies (612 px wide WebP, quality 80). The build
 picks up every landscape file in `static/postcards/` (see `vite.config.js`);
@@ -18,8 +18,9 @@ an event without one in the active theme shows no card, never a portrait
 picture. The cards are cached on first show, not precached, so adding one needs
 no `static/sw.js` change. See `static/postcards/README.md`.
 
-The portrait raws below (816x1224) and their `web/` WebP copies (`convert.sh`)
-are kept for review and are not shipped. No landscape raws exist yet.
+Portrait raws (816x1224) and landscape source images are kept for review; only
+the processed WebP copies ship. `ship.sh` accepts PNG and JPEG landscape raws,
+and sidecars record any format conversion.
 
 ## Art credit and generation record
 
@@ -70,12 +71,19 @@ for game use with `ship.sh` (landscape raws only). Keep the credit line below
 with any shipped copy (it is repeated in `static/postcards/README.md`).
 
 Each event has a portrait original (`<slug>.png`) and a separately composed
-landscape companion (`<slug>-landscape.jpg`). Landscape prompts specify a wide
+landscape companion (`<slug>-landscape.png` or `.jpg`). Landscape prompts specify a wide
 3:2 scene and retain the same event, palette, border, linework, and cast; they
 are new compositions, not crops or rotations of the portraits. A tool test
 confirmed FLUX responds to the explicit wide prompt with 1224×816 JPEG output.
 Check each sidecar for the actual output details, since the image tool does not
 expose an aspect-ratio parameter.
+
+Optional landscape alternatives use `<slug>-landscape-alt-1.png` and
+`<slug>-landscape-alt-2.png`, each with its own sidecar. Keep the primary
+`<slug>-landscape` source unchanged; alternatives must show the same event in a
+meaningfully different composition while preserving the theme's style block.
+They remain raw-only until the game has a selection policy for choosing among
+multiple cards for one event.
 
 ## Event slugs
 
@@ -90,5 +98,5 @@ expose an aspect-ratio parameter.
 Generated with OpenCode's `generate_image` tool using the model configured in
 `experimental.image_generate` (`openrouter/black-forest-labs/flux-3-1-image`).
 The theme subfolders under `raw/` hold the original image files and metadata
-sidecars. A landscape raw is named `<slug>-landscape.png` beside the portrait
-`<slug>.png`, with its own sidecar.
+sidecars. A landscape raw is named `<slug>-landscape.png` or
+`<slug>-landscape.jpg` beside the portrait `<slug>.png`, with its own sidecar.

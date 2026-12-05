@@ -97,6 +97,11 @@ Three themes ship today: pirate (default), moon, and Christmas. Each theme has i
   For alternate orientations, keep the original files, use a `-landscape` suffix, set a
   separate 3:2 landscape style/composition block, and recompose the scene for a wide frame
   instead of cropping the portrait artwork.
+  For multiple scene variants, keep the primary card unchanged and name alternatives
+  `<slug>-landscape-alt-<n>` with their own sidecars. Preserve the event and theme style,
+  but vary the framing, pose, time of day, or background details so alternatives are
+  meaningfully different rather than near-duplicates; review them together in a contact
+  sheet. Do not ship/register alternatives until the app has a deliberate selection policy.
   The current FLUX model is registered for text input and image output, so do not rely on
   image references; reference-image attempts may cause OpenCode to select a different
   provider/model. Prompt-level style consistency is not a guarantee: review a contact sheet
@@ -107,9 +112,13 @@ Three themes ship today: pirate (default), moon, and Christmas. Each theme has i
   actual parameters and output format, references actually used, seed note, and usage
   metadata if returned. Preserve the generated PNG or JPEG as the raw source; convert a copy
   to WebP or another delivery format only when appropriate. Keep unintegrated raw art under
-  `tools/art/postcards/raw/`, not `static/`; once an image is integrated under `static/`,
-  update the service-worker precache and cache version as usual. See
-  `tools/art/postcards/README.md` for the current postcard set and its art credit.
+  `tools/art/postcards/raw/`, not `static/`. Shipped postcards are the landscape WebP
+  copies under `static/postcards/<theme>/<slug>-landscape.webp`, made by
+  `tools/art/postcards/ship.sh`. They are NOT in the service-worker precache: each card is
+  cached on first show (network-first), so a missing postcard is skipped and never breaks
+  offline play. Do not add postcards to `static/sw.js`'s precache list. Bump the cache name
+  when the shell changes. See `tools/art/postcards/README.md` for the postcard set and its
+  art credit.
 - **Music (pirate):** `tools/music/build.sh` regenerates `static/audio/` from scratch.
   `tools/music/shanty/build.sh` renders the shanty tracks.
 - **Music (moon):** `tools/music/moon/`.
@@ -122,7 +131,9 @@ they never touch `src/`.
 
 `static/sw.js` precaches the shell, art, menu, coin faces and audio. Whenever a file is
 added or renamed under `static/`, update the precache list and bump the cache name. A
-missing entry means the game breaks offline, so check it every time.
+missing entry means the game breaks offline, so check it every time. The exception is
+`static/postcards/`: those cards are cached on first show and are never precached (see
+the postcard rule above).
 
 ## Rules for agents
 

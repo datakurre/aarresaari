@@ -1,0 +1,17 @@
+{
+  "event": "treasure-found",
+  "model": "openrouter/black-forest-labs/flux-3-1-image",
+  "prompt": "A cohesive vertical 2:3 jungle-expedition collector-postcard series for an original family-friendly adventure game. Hand-painted botanical travel-plate illustration with crisp dark-green/sepia ink contours, delicate cross-hatching and stipple, layered watercolor foliage, restrained vintage print grain. Palette: canopy green #285b42, jade #43866a, fern #8ca878, river teal #398b87, warm ochre #d7ad69, terracotta #bd694d, parchment linen #eee0be, deep leaf-shadow ink #26372d. Same pale linen/parchment border on every card, fine double ink rule and small engraved leaf/fern corner ornaments; balanced margins and one clear central action. Keep the same original three-person expedition wherever people appear: lead explorer in a deep-blue shirt and terracotta scarf, one companion in ochre, one in fern green; practical generic field clothes, no logos. Lush, welcoming, adventurous, illustrative not photorealistic. No text, letters, numerals, labels, logos or watermarks. No third-party characters, costumes, emblems, or recognizable IP; no caricatures or stereotyped depictions of Indigenous people. One single portrait scene, no panels or collage.\n\nScene 12, treasure-found: the three-person crew has just opened an old wooden chest overflowing with gold coins and a few jewels in an overgrown stone clearing deep in the jungle; an unmistakable discovery moment, warm golden light from the open chest, the crew kneeling around it in awe, vines, ferns and broad leaves behind, no recognizable archaeological symbols.",
+  "aspect_ratio": "2:3 portrait, specified in the prompt; the generate_image tool exposes no aspect-ratio parameter",
+  "resolution": "816x1224",
+  "quality": "not exposed by the generate_image tool",
+  "output_format": "png",
+  "format_note": "The OpenRouter FLUX 3.1 Image endpoint returned a baseline JPEG (8-bit, 816x1224) despite the .png save target; converted losslessly to PNG with ImageMagick (nixpkgs#imagemagick), verified, and removed the JPEG intermediate.",
+  "seed": null,
+  "seed_note": "FLUX 3.1 Image on this OpenRouter endpoint does not support a reproducible seed through the generate_image tool; exact reproduction is not guaranteed.",
+  "references": [],
+  "references_note": "No reference images were used; the recurring series style block carries palette, border and rendering. The configured FLUX model is registered text-only in the OpenCode config, so references could not be sent anyway.",
+  "usage": null,
+  "usage_note": "The generate_image tool did not return usage metadata for this job.",
+  "generated_via": "OpenCode generate_image tool; model openrouter/black-forest-labs/flux-3-1-image from experimental.image_generate"
+}
