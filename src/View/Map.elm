@@ -838,12 +838,17 @@ view config =
               else
                 text ""
             , Svg.Lazy.lazy viewPorts config.board
-            , Svg.Lazy.lazy5 viewNodes config.board game options config.flyMode config.flipping
+            , Svg.Lazy.lazy6 viewNodes config.board game options config.flyMode config.flipping dimmed
             ]
         , if dimmed then
-            g [ A.class "map__lit" ]
-                [ g [ A.class "routes" ] (List.filterMap (viewEdge lay game (always False)) (List.filter reachEdge game.map.edges))
-                , g [] (List.map (viewNode ctx) bright)
+            -- the dim veil (a plain translucent rect, no filter) and the lit
+            -- layer on top: the step rings pulse only there
+            g []
+                [ Svg.rect [ A.x (num vb.x), A.y (num vb.y), A.width (num vb.w), A.height (num vb.h), A.class "map__veil" ] []
+                , g [ A.class "map__lit" ]
+                    [ routeLayers [ "route-halo route-halo--outer", "route-halo" ] (List.filterMap (viewEdge lay game (always False)) (List.filter reachEdge game.map.edges))
+                    , g [] (List.map (viewNode ctx) bright)
+                    ]
                 ]
 
           else
@@ -970,7 +975,7 @@ viewRoutes board game options flyMode flight =
                 Nothing ->
                     False
     in
-    g [ A.class "routes" ] (List.filterMap (viewEdge board.layout game (\e -> highlightEdge e || flightEdge e)) game.map.edges)
+    routeLayers [ "route-halo" ] (List.filterMap (viewEdge board.layout game (\e -> highlightEdge e || flightEdge e)) game.map.edges)
 
 
 {-| A fort or a town at each named place (not the swamp dots).
@@ -982,13 +987,21 @@ viewPorts board =
 
 {-| Every node: its coin (or empty spot) and the rings of the reachable ones.
 -}
-viewNodes : Board -> Model -> List Move -> Bool -> Maybe Int -> Svg msg
-viewNodes board game options flyMode flipping =
+viewNodes : Board -> Model -> List Move -> Bool -> Maybe Int -> Bool -> Svg msg
+viewNodes board game options flyMode flipping dimmed =
     let
         moves =
             movesOf options flyMode
+
+        -- the dimmed board leaves the step rings to the lit layer
+        steps =
+            if dimmed then
+                []
+
+            else
+                moves.steps
     in
-    g [] (List.map (viewNode { lay = board.layout, game = game, steps = moves.steps, flyTargets = moves.flyTargets, flipping = flipping }) (Map.nodeList game.map))
+    g [] (List.map (viewNode { lay = board.layout, game = game, steps = steps, flyTargets = moves.flyTargets, flipping = flipping }) (Map.nodeList game.map))
 
 
 {-| The ground of the board: the sea tile, then each island (ink coast,
@@ -1100,8 +1113,11 @@ generated shoreline (a little inside the sand edge).
 -}
 islandMask : Layout -> Model -> Landmass -> Svg msg
 islandMask lay model lm =
-    Svg.mask [ A.id ("land-" ++ String.fromInt lm.id), A.maskUnits "userSpaceOnUse", A.x "-2000", A.y "-2000", A.width "6000", A.height "6000" ]
-        [ polygon [ A.points (hullPoints lay model lm), A.class "map__mask" ] [] ]
+    -- A clip path, not a mask: WebKit renders a mask into an offscreen
+    -- buffer on every repaint. The hull is grown by 24 units with round
+    -- corners, the same shape as the old mask's 48-unit round-joined stroke.
+    Svg.clipPath [ A.id ("land-" ++ String.fromInt lm.id) ]
+        [ polygon [ A.points (hullPoints lay model lm) ] [] ]
 
 
 hullPoints : Layout -> Model -> Landmass -> String
@@ -1109,8 +1125,28 @@ hullPoints lay model lm =
     landNodes model lm
         |> List.map (nodeXY lay)
         |> convexHull
+        |> padHull 24
         |> List.map (\( x, y ) -> num x ++ "," ++ num y)
         |> String.join " "
+
+
+{-| A convex hull grown outwards by `r` with round corners: the hull of a
+16-gon around each corner (drawn just outside the circle, so the edges sit at
+`r` from the hull).
+-}
+padHull : Float -> List ( Float, Float ) -> List ( Float, Float )
+padHull r pts =
+    let
+        sides =
+            16
+
+        rr =
+            r / cos (pi / sides)
+
+        ring ( x, y ) =
+            List.map (\i -> ( x + rr * cos (2 * pi * toFloat i / sides), y + rr * sin (2 * pi * toFloat i / sides) )) (List.range 0 (sides - 1))
+    in
+    convexHull (List.concatMap ring pts)
 
 
 {-| A lighter green glade in the middle of each island: the hull shrunk
@@ -1127,16 +1163,20 @@ viewGlade lay model lm =
 
         ( cx, cy ) =
             ( List.sum (List.map Tuple.first pts) / count, List.sum (List.map Tuple.second pts) / count )
+
+        points =
+            A.points
+                (convexHull pts
+                    |> List.map (\( x, y ) -> num (cx + (x - cx) * 0.55) ++ "," ++ num (cy + (y - cy) * 0.55))
+                    |> String.join " "
+                )
     in
-    polygon
-        [ A.points
-            (convexHull pts
-                |> List.map (\( x, y ) -> num (cx + (x - cx) * 0.55) ++ "," ++ num (cy + (y - cy) * 0.55))
-                |> String.join " "
-            )
-        , A.class "map__glade"
-        ]
-        []
+    -- The soft edge is three wider copies at low opacity (themes that want
+    -- it show them), instead of a blur filter.
+    g []
+        (List.map (\cls -> polygon [ points, A.class cls ] [])
+            [ "map__glade-soft map__glade-soft--3", "map__glade-soft map__glade-soft--2", "map__glade-soft map__glade-soft--1", "map__glade" ]
+        )
 
 
 {-| Comic island art merged into a generated landmass: scaled UNIFORMLY to
@@ -1205,7 +1245,7 @@ viewIsland board model lm =
                 _ ->
                     []
     in
-    g [ A.mask ("url(#land-" ++ String.fromInt lm.id ++ ")") ]
+    g [ A.clipPath ("url(#land-" ++ String.fromInt lm.id ++ ")") ]
         (g
             [ A.transform ("translate(" ++ num cx ++ " " ++ num cy ++ ") rotate(" ++ num tilt ++ ") scale(" ++ flip ++ " 1)") ]
             [ let
@@ -1227,6 +1267,15 @@ viewIsland board model lm =
 viewLandmass : Board -> String -> Landmass -> Svg msg
 viewLandmass board cls lm =
     polygon [ A.points (Dict.get lm.id board.hullPoints |> Maybe.withDefault ""), A.class cls ] []
+
+
+{-| The routes, with each halo class drawn under them as a copy of the same
+lines (the theme styles it wider and faint). A filter halo would be redrawn on
+every repaint in older WebKit.
+-}
+routeLayers : List String -> List (Svg msg) -> Svg msg
+routeLayers halos edges =
+    g [] (List.map (\cls -> g [ A.class cls ] edges) halos ++ [ g [ A.class "routes" ] edges ])
 
 
 viewEdge : Layout -> Model -> (Edge -> Bool) -> Edge -> Maybe (Svg msg)

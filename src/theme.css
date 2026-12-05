@@ -109,34 +109,60 @@ html:has(.theme-map, .theme-comic) body {
 :is(.theme-map, .theme-comic) .map__land { fill: var(--sepia); stroke: var(--sepia); stroke-width: 75; }
 :is(.theme-map, .theme-comic) .map__green { fill: var(--sand-wash); stroke: var(--sand-wash); stroke-width: 70; }
 :is(.theme-map, .theme-comic) .map__glade {
-  fill: var(--green-wash); stroke: var(--green-wash); stroke-width: 44; opacity: 0.6;
-  filter: blur(5px);
+  fill: var(--green-wash); stroke: var(--green-wash); stroke-width: 26; opacity: 0.2;
 }
-:is(.theme-map, .theme-comic) .map__island { mix-blend-mode: multiply; opacity: 0.9; }
-:is(.theme-map, .theme-comic) .map__island-detail { mix-blend-mode: multiply; opacity: 0.8; }
+/* The glade's soft edge: three wider faint copies stacked under it (they sum
+   to the old 0.6 opacity in the middle), standing in for a blur filter. */
+:is(.theme-map, .theme-comic) .map__glade-soft {
+  display: inline; fill: var(--green-wash); stroke: var(--green-wash); stroke-linejoin: round; opacity: 0.2;
+}
+:is(.theme-map, .theme-comic) .map__glade-soft--1 { stroke-width: 38; }
+:is(.theme-map, .theme-comic) .map__glade-soft--2 { stroke-width: 50; }
+:is(.theme-map, .theme-comic) .map__glade-soft--3 { stroke-width: 62; }
+:is(.theme-map, .theme-comic) .map__island { opacity: 0.9; }
+:is(.theme-map, .theme-comic) .map__island-detail { opacity: 0.8; }
 :is(.theme-map, .theme-comic) .map__compass { opacity: 0.95; }
 
 /* Optional decorations (art/sea-monster.svg, ship-sketch.svg). */
-.map__deco { pointer-events: none; mix-blend-mode: multiply; opacity: 0.8; }
+.map__deco { pointer-events: none; opacity: 0.8; }
 
-/* Routes: hand-drawn ink. Land brown long-dash, sea blue dash, air red dots. */
-:is(.theme-map, .theme-comic) .routes { filter: drop-shadow(0 0 1.5px rgba(248, 238, 214, 0.95)); }
+/* Routes: hand-drawn ink. Land brown long-dash, sea blue dash, air red dots.
+   The light halo under them is in the route-halo rules below. */
 :is(.theme-map, .theme-comic) .route--land { stroke: var(--route-land); stroke-width: 5; stroke-dasharray: 24 5; stroke-linecap: round; }
 :is(.theme-map, .theme-comic) .route--sea { stroke: var(--route-sea); stroke-width: 4.5; stroke-dasharray: 12 9; stroke-linecap: round; }
 :is(.theme-map, .theme-comic) .route--air { stroke: var(--route-air); stroke-width: 6; stroke-dasharray: 0.1 12; stroke-linecap: round; }
 /* Highlighted flight routes on the board: keep the dots, add gold leaf. */
-:is(.theme-map, .theme-comic) .route--lit { stroke-width: 9; filter: drop-shadow(0 0 3px var(--gold-hi)); }
+:is(.theme-map, .theme-comic) .route--lit { stroke-width: 9; }
 
-/* While a throw is pending the board fades to a dim old sepia; the reachable
-   routes are redrawn on top in their own style, thicker and gilded. */
-:is(.theme-map, .theme-comic) .map__board--dim { filter: grayscale(0.55) sepia(0.4) brightness(0.62) contrast(0.92); }
-:is(.theme-map, .theme-comic) .map__lit .routes {
-  filter: drop-shadow(0 0 2px var(--parchment-light)) drop-shadow(0 0 5px var(--gold-hi));
-}
+/* While a throw is pending the board fades under a dim sepia veil; the
+   reachable routes are redrawn on top in their own style, thicker and gilded. */
+:is(.theme-map, .theme-comic) .map__veil { fill: rgba(62, 47, 44, 0.45); }
+/* A veil cannot desaturate, so the board's strongest colours switch to
+   muted ones while it is dim (a one-off restyle, nothing redrawn per frame). */
+:is(.theme-map, .theme-comic) .map__board--dim .coin--back { fill: #4e3a2e; }
+:is(.theme-map, .theme-comic) .map__board--dim .map__green { fill: #d3cba8; stroke: #d3cba8; }
+:is(.theme-map, .theme-comic) .map__board--dim :is(.map__glade, .map__glade-soft) { fill: #a6a88e; stroke: #a6a88e; }
+:is(.theme-map, .theme-comic) .map__board--dim .routes .route--air { stroke: #4e3a2e; }
+:is(.theme-map, .theme-comic) .map__board--dim .routes .route--sea { stroke: #3c5058; }
 :is(.theme-map, .theme-comic) .map__lit .route { stroke-width: 8; }
 :is(.theme-map, .theme-comic) .map__lit .route--land { stroke: var(--route-land); stroke-dasharray: 26 6; }
 :is(.theme-map, .theme-comic) .map__lit .route--sea { stroke: var(--route-sea); stroke-dasharray: 16 10; }
 :is(.theme-map, .theme-comic) .map__lit .route--air { stroke: var(--faded-red); stroke-width: 10; stroke-dasharray: 0.1 14; }
+
+/* Route halos (View.Map.routeLayers): wider faint copies under the routes,
+   in place of drop-shadow filters. Board: a thin parchment rim. */
+:is(.theme-map, .theme-comic) .route-halo .route { stroke: var(--parchment-light); stroke-opacity: 0.4; }
+:is(.theme-map, .theme-comic) .route-halo .route--land { stroke-width: 7.5; }
+:is(.theme-map, .theme-comic) .route-halo .route--sea { stroke-width: 7; }
+:is(.theme-map, .theme-comic) .route-halo .route--air { stroke-width: 8.5; }
+/* A flight route lit on the board: a gold-leaf glow. */
+:is(.theme-map, .theme-comic) .route-halo .route--lit { stroke: var(--gold-hi); stroke-opacity: 0.55; stroke-width: 17; }
+/* Reachable routes: a parchment rim inside a wide gold-leaf glow. */
+:is(.theme-map, .theme-comic) .map__lit .route-halo .route { stroke: var(--parchment-light); stroke-opacity: 0.85; stroke-width: 13; stroke-linecap: round; }
+:is(.theme-map, .theme-comic) .map__lit .route-halo .route--air { stroke-width: 15; }
+:is(.theme-map, .theme-comic) .map__lit .route-halo--outer { display: inline; }
+/* (the wide glow runs unbroken along the line, as the blurred glow did) */
+:is(.theme-map, .theme-comic) .map__lit .route-halo--outer .route { stroke: var(--gold-hi); stroke-opacity: 0.45; stroke-width: 18; stroke-dasharray: none; }
 
 /* Nodes and rings */
 :is(.theme-map, .theme-comic) .node { stroke: var(--sepia); stroke-width: 3; }

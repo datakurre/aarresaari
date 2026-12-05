@@ -103,9 +103,11 @@
 .theme-moon .map__compass { opacity: 0.95; }
 
 /* Routes keep their meaning: land = silver ridge line, sea = dashed teal
-   across the maria, air = dotted pale glider trail. One group filter gives
-   every route a dark ridge shadow plus a soft aurora glow. */
-.theme-moon .routes { filter: drop-shadow(1.2px 1.6px 0 rgba(16, 19, 32, 0.9)) drop-shadow(0 0 2.5px rgba(126, 242, 192, 0.45)); }
+   across the maria, air = dotted pale glider trail. A copy of the lines under
+   them (View.Map.routeLayers) gives every route a dark ridge shadow, in place
+   of a drop-shadow filter. */
+.theme-moon .route-halo { transform: translate(1.2px, 1.6px); }
+.theme-moon .route-halo .route { stroke: var(--ink); stroke-opacity: 0.9; opacity: 1; }
 .theme-moon .route { fill: none; }
 .theme-moon .route--land { stroke: var(--silver); stroke-width: 6; stroke-linecap: round; stroke-dasharray: none; }
 .theme-moon .route--sea { stroke: var(--teal-bright); stroke-width: 5; stroke-dasharray: 20 14; stroke-linecap: butt; }
@@ -113,9 +115,20 @@
 /* Reachable routes: aurora green, wide. */
 .theme-moon .route--lit,
 .theme-moon .map__lit .route { stroke: var(--aurora); stroke-width: 10; opacity: 1; }
-.theme-moon .map__lit .routes { filter: drop-shadow(0 0 4px rgba(126, 242, 192, 0.9)); }
+/* Their aurora glow: two wider faint copies under them (no filter). */
+.theme-moon .map__lit .route-halo { transform: none; }
+.theme-moon .map__lit .route-halo .route { stroke: var(--aurora); stroke-opacity: 0.4; stroke-width: 14; stroke-linecap: round; }
+.theme-moon .map__lit .route-halo--outer { display: inline; }
+.theme-moon .map__lit .route-halo--outer .route { stroke-opacity: 0.12; stroke-width: 18; stroke-dasharray: none; }
 /* The moon is already grey, so dim harder to let the lit routes glow. */
-.theme-moon .map__board--dim { filter: saturate(0.35) brightness(0.45); }
+.theme-moon .map__veil { fill: rgba(6, 4, 10, 0.55); }
+/* A veil cannot desaturate, so while the board is dim its blue tones switch
+   to the greyer ones the old saturate(0.35) filter gave (a one-off restyle). */
+.theme-moon .map__board--dim .map__deep { fill: #111105; opacity: 0.62; }
+.theme-moon .map__board--dim .map__land { fill: #83868d; stroke: #83868d; }
+.theme-moon .map__board--dim .map__green { fill: #aaadb3; stroke: #aaadb3; }
+.theme-moon .map__board--dim .map__glade { fill: #cdd0d4; stroke: #cdd0d4; }
+.theme-moon .map__board--dim .routes .route--sea { stroke: #92b6c0; }
 
 .theme-moon .node { fill: var(--lunar); stroke: var(--ink); stroke-width: 3; }
 .theme-moon .node--empty { fill: var(--lunar); }
@@ -163,7 +176,7 @@
 /* SVG <image> art pieces: a soft moonlit glow and a gentle float. */
 .theme-moon .art-piece { pointer-events: none; }
 .theme-moon .art-ship { transition: transform 0.35s ease-in-out; filter: drop-shadow(0 0 3px rgba(126, 242, 192, 0.55)); }
-.theme-moon .art-balloon { animation: moon-float 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 5px rgba(245, 215, 110, 0.7)); }
+.theme-moon .art-balloon { animation: moon-float 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 .theme-moon .map__port { filter: drop-shadow(0 0 3px rgba(126, 242, 192, 0.45)); }
 .theme-moon .art-frame { pointer-events: none; }
 .theme-moon .art-coin--reveal { animation: moon-coin-flip 0.45s ease-out; transform-box: fill-box; transform-origin: center; }

@@ -11,25 +11,31 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 .map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; touch-action: none; }
 .map__coast { fill: #1a1423; stroke: #1a1423; stroke-width: 78; stroke-linejoin: round; }
 .map__land { fill: #d9c48a; stroke: #d9c48a; stroke-width: 70; stroke-linejoin: round; }
-.map__mask { fill: #fff; stroke: #fff; stroke-width: 48; stroke-linejoin: round; }
 /* Deep water over the sea tile, so the pale sea routes read clearly. */
 .map__deep { fill: #0e5f8a; opacity: 0.5; pointer-events: none; }
 /* Islands: jungle green inside a thin sand shoreline, a lighter glade in the
    middle, and the comic island art tinted green on top. */
 .map__green { fill: #3f9b4a; stroke: #3f9b4a; stroke-width: 52; stroke-linejoin: round; }
 .map__glade { fill: #7cc46a; stroke: #7cc46a; stroke-width: 30; stroke-linejoin: round; opacity: 0.8; }
-.map__island { mix-blend-mode: luminosity; opacity: 0.55; }
-/* One soft light halo for all routes (a single group filter, cheap). */
-.routes { filter: drop-shadow(0 0 1.5px rgba(255, 244, 214, 0.75)); }
+/* The soft glade edge (View.Map.viewGlade): only themes that want it show it. */
+.map__glade-soft { display: none; }
+/* No blend modes, filters or masks on the board: WebKit before Safari 17
+   redraws them in software on every repaint (slow on old iPads). */
+.map__island { opacity: 0.55; }
+/* A soft light halo under all routes: a wider, faint copy of the lines
+   (View.Map.routeLayers), not a filter. */
+.route-halo { pointer-events: none; }
+.route-halo .route { stroke: #fff4d6; stroke-opacity: 0.45; stroke-width: 9; }
+.route-halo--outer { display: none; }
 .map__island-detail { opacity: 0.95; }
 
 /* While a throw is pending the board greys out; `.map__lit` redraws only the
    reachable routes and end nodes in colour on top. */
-.map__board { transition: filter 0.3s; }
 /* The board frame (see View.Map.viewFrame): the theme's frame.svg stretched
    over the whole box, with no pointer events. */
 .art-frame__box { width: 100%; height: 100%; background-repeat: no-repeat; background-size: 100% 100%; pointer-events: none; }
-.map__board--dim { filter: grayscale(0.9) brightness(0.62); }
+/* The dim veil: a translucent rect over the board (no filter). */
+.map__veil { fill: rgba(30, 24, 20, 0.4); pointer-events: none; animation: fade-in 0.3s ease-out; }
 .map__lit .route { stroke: #ffcc33; stroke-width: 9; }
 
 /* Theme chooser before the first throw: two big coin backs over a darkened
@@ -131,7 +137,9 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 .craft-wait { cursor: pointer; }
 .craft-wait .art-piece { pointer-events: none; }
 .craft__hit { fill: transparent; cursor: pointer; }
-.craft-wait--active .craft-bob { filter: drop-shadow(0 0 6px #ffcc33); }
+/* Selected for a flight: it stops bobbing and glows (a filter on a moving
+   element would be redrawn every frame). */
+.craft-wait--active .craft-bob { animation: none; filter: drop-shadow(0 0 6px #ffcc33); }
 /* Fly mode: targets with their fare as a coin pile. */
 .flymode { pointer-events: none; }
 .flymode__backdrop { fill: transparent; }
@@ -204,5 +212,5 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
   .admired { animation-name: admire-still; }
   @keyframes admire-still { 0%, 100% { transform: translate(var(--tx), var(--ty)) scale(var(--k)); } }
   .coinshow { animation-duration: 1ms, 1ms; }
-  .map__board { transition: none; }
+  .map__veil { animation: none; }
 }
