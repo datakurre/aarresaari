@@ -6,6 +6,7 @@ module View.Map exposing
     , artCover
     , boardToPixel
     , coinRevealMs
+    , coinLayer
     , coinShowMs
     , convexHull
     , freeSpot
@@ -608,7 +609,7 @@ type alias Config msg =
     , decorations : { monster : ( Float, Float ), sketch : ( Float, Float ) }
     , craft : Craft
     , flyMode : Bool
-    , themeArt : { seaDecorations : Bool, xMark : Bool, coinBack : String, coinFace : Stone -> Maybe String }
+    , themeArt : { seaDecorations : Bool, coinBack : String, coinFace : Stone -> Maybe String }
     , onTap : Int -> msg
     , admired : Maybe Int
     , onSlot : Int -> msg
@@ -809,11 +810,6 @@ view config =
               else
                 text ""
             , g [] (List.map (viewPort lay) (List.filter (\n -> Map.isStop n.kind && n.kind /= Special Swamp) nodes))
-            , if config.themeArt.xMark then
-                viewXMark lay game
-
-              else
-                text ""
             , g [] (List.map (viewNode ctx) nodes)
             ]
         , if dimmed then
@@ -841,9 +837,29 @@ view config =
         , viewFrame lay
         , viewSlots lay config.themeArt.coinFace config.onSlot game config.flipping
         , viewAdmired lay config.themeArt.coinFace game config.admired
-        , viewCoinShow lay config.themeArt game config.flipping
         , viewMoney lay game.money config.moneyDrop
         ]
+
+
+{-| The coin show, in its own layer over the whole board. `view` draws the
+board; Main draws the die between the two, so the flying coin passes over
+the die it came from. Same viewBox as the board, so the drawing positions match.
+-}
+coinLayer : Config msg -> Html msg
+coinLayer config =
+    let
+        lay =
+            config.layout
+
+        vb =
+            lay.viewBox
+    in
+    svg
+        [ A.viewBox (String.join " " (List.map num [ vb.x, vb.y, vb.w, vb.h ]))
+        , A.preserveAspectRatio "xMidYMid meet"
+        , A.class "coin-layer"
+        ]
+        [ viewCoinShow lay config.themeArt config.game config.flipping ]
 
 
 
@@ -892,29 +908,6 @@ viewDecorations lay { monster, sketch } =
         [ art lay.artDir "sea-monster.svg" (mx - 55) (my - 31) 110 62 [ A.class "art-piece map__deco" ]
         , art lay.artDir "ship-sketch.svg" (sx - 40) (sy - 37) 80 74 [ A.class "art-piece map__deco" ]
         ]
-
-
-{-| "X marks the spot", only once a horseshoe clue has told where the
-treasure lies (so it gives nothing away).
--}
-viewXMark : Layout -> Model -> Svg msg
-viewXMark lay model =
-    case Dict.toList model.known |> List.filter (\( _, stone ) -> stone == Treasure) |> List.head of
-        Just ( id, _ ) ->
-            case Map.getNode id model.map of
-                Just n ->
-                    let
-                        ( x, y ) =
-                            nodeXY lay n
-                    in
-                    art lay.artDir "x-mark.svg" (x - 25) (y - 25) 50 50 [ A.class "art-piece map__xmark" ]
-
-                Nothing ->
-                    text ""
-
-        Nothing ->
-            text ""
-
 
 
 -- ISLANDS
@@ -1372,24 +1365,14 @@ viewNode ctx n =
 
                 Nothing ->
                     if Dict.member n.id ctx.game.stones then
-                        case Dict.get n.id ctx.game.known of
-                            Just stone ->
-                                g [] [ coinBack x y r "", coinDisc ctx.lay.artDir x y (r * 0.55) stone "node__peek" ]
-
-                            Nothing ->
-                                coinBack x y r ""
+                        coinBack x y r ""
 
                     else
                         at r "node node--empty"
 
         rings =
             List.filterMap identity
-                [ if Dict.member n.id ctx.game.known then
-                    Just (at (r + 7) "node__known")
-
-                  else
-                    Nothing
-                , if List.member n.id ctx.steps then
+                [ if List.member n.id ctx.steps then
                     Just (at (r + 14) "node__step")
 
                   else

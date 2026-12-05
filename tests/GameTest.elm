@@ -660,7 +660,7 @@ suite =
                             Game.revealStone (withStone plainPortId Blank (Game.init 2))
                     in
                     ( after.money, after.skipTurns ) |> Expect.equal ( 300, 0 )
-            , test "a treasure map shows where the treasure lies" <|
+            , test "a treasure map leaves the treasure face-down on the board" <|
                 \_ ->
                     let
                         g =
@@ -669,8 +669,9 @@ suite =
                         setup =
                             { g | position = plainPortId, stones = Dict.fromList [ ( plainPortId, TreasureMap ), ( 9, Ruby ), ( 12, Treasure ) ] }
                     in
-                    ( (Game.revealStone setup).known, (Game.revealStone { setup | stones = Dict.fromList [ ( plainPortId, TreasureMap ), ( 9, Ruby ) ] }).known )
-                        |> Expect.equal ( Dict.singleton 12 Treasure, Dict.empty )
+                    (Game.revealStone setup).stones
+                        |> Dict.get 12
+                        |> Expect.equal (Just Treasure)
             ]
         , describe "winning"
             [ test "arriving at the cove with the treasure wins" <|

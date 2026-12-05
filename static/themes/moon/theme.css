@@ -119,9 +119,7 @@
 
 .theme-moon .node { fill: var(--lunar); stroke: var(--ink); stroke-width: 3; }
 .theme-moon .node--empty { fill: var(--lunar); }
-.theme-moon .node--known,
 .theme-moon .node--target { stroke: var(--star-gold); stroke-width: 5; }
-.theme-moon .node__known { stroke: var(--star-gold); }
 .theme-moon .node__ring { fill: rgba(126, 242, 192, 0.25); stroke: var(--aurora); stroke-width: 4; stroke-dasharray: 6 4; }
 .theme-moon .node__step { fill: rgba(126, 242, 192, 0.3); stroke: var(--aurora); }
 .theme-moon .node__fly { fill: rgba(245, 215, 110, 0.22); stroke: var(--star-gold); }

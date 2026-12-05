@@ -36,4 +36,4 @@ On the map the coins themselves are plain `<circle class="coin coin--*">`, style
 Theme root class `.theme-map` (`.theme-comic` still works as an alias). Frame:
 `<image href="art/frame.svg" x=vb.x y=vb.y width=vb.w height=vb.h preserveAspectRatio="none" class="art-frame">`
 as the last map layer before the slots. Decorations: `<image class="art-piece map__deco">`
-in free sea spots; `x-mark.svg` with class `map__xmark`.
+in free sea spots. `x-mark.svg` is no longer drawn on the board (the treasure map's X is on the coin face).

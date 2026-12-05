@@ -53,7 +53,6 @@ type alias Theme =
     , artDir : String
     , coinBack : String
     , seaDecorations : Bool
-    , xMark : Bool
     , music : Music
     , sfx : Sfx
     , craftArt : String
@@ -73,7 +72,6 @@ pirate =
     , artDir = ""
     , coinBack = "../coins/pirate-back.svg"
     , seaDecorations = True
-    , xMark = True
     , music =
         { menu = "music-shanty-chorus"
         , mainLoop = "music-shanty-march"
@@ -106,7 +104,6 @@ moon =
     , artDir = "../themes/moon/"
     , coinBack = "../coins/moon-back.svg"
     , seaDecorations = False
-    , xMark = False
     , music =
         { menu = "../themes/moon/audio/music-menu"
         , mainLoop = "../themes/moon/audio/music-main"

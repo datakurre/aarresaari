@@ -71,10 +71,10 @@ early. `log` holds Finnish event messages, newest first.
     500, no die. Air routes are sparse and only between ports. The coin at the
     landing port is turned too.
   - TreasureMap → TREASURE MAP (Aarrekartta): no race in single player, so the
-    horseshoe coin is a treasure map: turning it reveals where the treasure
-    lies (its node is stored in `known`; the map shows an X there and the
-    coin face shows a mini map with the X). If the treasure has already been
-    found, the map is a keepsake with no effect.
+    horseshoe coin is a treasure map: turning it shows the player a mini map
+    with an X where the treasure lies, on the coin itself. The board shows
+    nothing; reading the map is up to the player. If the treasure has already
+    been found, the map is a keepsake with no effect.
   - Merirosvot (pirates, the old robber): take all your money.
   - Port Royal: +500 on the first arrival only.
   - Cartagena: gems found there pay double.
@@ -224,7 +224,6 @@ type Move
 needs; change it only through `applyMove`.
 
   - `stones`: face-down coins still on the map, by node id.
-  - `known`: face-down coins the player has learned about (horseshoe clues).
   - `turned`: coins turned so far, by the node they lay on.
   - `collected`: the nodes of the turned coins, newest first (turn order).
   - `lastTurned`: the node whose coin was turned most recently.
@@ -236,7 +235,6 @@ type alias Model =
     , position : Int
     , money : Int
     , stones : Dict Int Stone
-    , known : Dict Int Stone
     , turned : Dict Int Stone
     , collected : List Int
     , lastTurned : Maybe Int
@@ -290,7 +288,6 @@ initWithMap map seed0 =
     , position = Map.homeId
     , money = startMoney
     , stones = Dict.fromList (List.map2 Tuple.pair slots shuffled)
-    , known = Dict.empty
     , turned = Dict.empty
     , collected = []
     , lastTurned = Nothing
@@ -778,7 +775,6 @@ revealStone model =
                 base =
                     { model
                         | stones = Dict.remove model.position model.stones
-                        , known = Dict.remove model.position model.known
                         , turned = Dict.insert model.position stone model.turned
                         , collected = model.position :: model.collected
                         , lastTurned = Just model.position
@@ -824,16 +820,15 @@ revealStone model =
                         addLog "Kolikko oli tyhjä." base
 
 
-{-| A treasure map: it shows where the treasure lies (that node goes into
-`known`, so the board marks it). Once the treasure is found it is only a
-keepsake.
+{-| A treasure map: its coin face shows where the treasure lies (see
+`View.Map.mapOnCoin`), and the board stays as it is. Once the treasure is found
+it is only a keepsake.
 -}
 giveClue : Model -> Model
 giveClue model =
     case Dict.toList model.stones |> List.filter (\( _, stone ) -> stone == Stone.Treasure) |> List.head of
-        Just ( id, stone ) ->
-            { model | known = Dict.insert id stone model.known }
-                |> addLog ("Löysit aarrekartan! Rasti näyttää: aarre on paikassa " ++ placeName id model ++ ".")
+        Just _ ->
+            addLog "Löysit aarrekartan! Tutki kolikon karttaa, sieltä löytyy aarre." model
 
         Nothing ->
             addLog "Löysit aarrekartan, mutta aarre on jo löytynyt." model

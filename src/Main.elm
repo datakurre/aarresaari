@@ -815,9 +815,7 @@ view model =
 
                 Nothing ->
                     NoOp
-    in
-    div [ class ("app " ++ model.theme.className), attribute "data-state" (debugState g) ]
-        [ View.Map.view
+        mapConfig =
             { layout = mapLayout model
             , game = g
             , busy = busy model
@@ -830,7 +828,7 @@ view model =
             , flipping = model.flipping
             , decorations = model.decorations
             , craft = { art = model.theme.craftArt, flight = model.theme.craftFlight, bob = model.theme.craftBob }
-            , themeArt = { seaDecorations = model.theme.seaDecorations, xMark = model.theme.xMark, coinBack = model.theme.coinBack, coinFace = Theme.coinFace model.theme }
+            , themeArt = { seaDecorations = model.theme.seaDecorations, coinBack = model.theme.coinBack, coinFace = Theme.coinFace model.theme }
             , flyMode = model.flyMode
             , admired = Maybe.map Tuple.first model.admired
             , onSlot = Admire
@@ -839,7 +837,11 @@ view model =
             , walking = Maybe.map (\a -> ( a.path, a.index )) model.walkAnim
             , onTap = onTap
             }
+    in
+    div [ class ("app " ++ model.theme.className), attribute "data-state" (debugState g) ]
+        [ View.Map.view mapConfig
         , viewDie model
+        , View.Map.coinLayer mapConfig
         , viewMute model.muted
         , viewChooser model
         , viewPortraitMenu model
@@ -960,6 +962,7 @@ viewPortraitMenu model =
                     , Svg.path [ SA.d "M50 46 L 56 48 L 58 42", SA.class "pm-line pm-arrow" ] []
                     ]
                 ]
+            , muteToggle "portrait-menu__icon-btn" model.muted
             , div [ class "portrait-menu__themes" ]
                 (List.map
                     (\( t, label ) ->
@@ -989,12 +992,19 @@ viewPortraitMenu model =
         ]
 
 
-{-| The mute toggle: a speaker icon, crossed out when muted.
+{-| The mute toggle in the top-left corner (portrait only, see `.mute`).
 -}
 viewMute : Bool -> Html Msg
 viewMute muted =
+    muteToggle "mute" muted
+
+
+{-| A mute toggle with the given class: a speaker icon, crossed out when muted.
+-}
+muteToggle : String -> Bool -> Html Msg
+muteToggle cls muted =
     Html.button
-        [ class "mute"
+        [ class cls
         , onClick ToggleMute
         , attribute "aria-label"
             (if muted then
@@ -1011,7 +1021,7 @@ viewMute muted =
                 "false"
             )
         ]
-        [ Svg.svg [ SA.viewBox "0 0 24 24", SA.class "mute__icon" ]
+        [ Svg.svg [ SA.viewBox "0 0 24 24", SA.class "mute__icon", attribute "aria-hidden" "true" ]
             (Svg.path [ SA.d "M3 9h4l5-4v14l-5-4H3z", SA.class "mute__speaker" ] []
                 :: (if muted then
                         [ Svg.path [ SA.d "M16 9l5 6M21 9l-5 6", SA.class "mute__wave" ] [] ]
