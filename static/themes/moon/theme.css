@@ -176,7 +176,10 @@
 /* SVG <image> art pieces: a soft moonlit glow and a gentle float. */
 .theme-moon .art-piece { pointer-events: none; }
 .theme-moon .art-ship { transition: transform 0.35s ease-in-out; filter: drop-shadow(0 0 3px rgba(126, 242, 192, 0.55)); }
-.theme-moon .art-balloon { animation: moon-float 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+/* The glow filter is dropped while the piece moves (it would be re-rastered
+   on every frame of the move) and comes back when it stops. */
+.theme-moon .ship--moving .art-ship { filter: none; }
+.theme-moon .art-balloon { animation: moon-float 2.4s ease-in-out 6 alternate forwards; transform-box: fill-box; transform-origin: center; }
 .theme-moon .map__port { filter: drop-shadow(0 0 3px rgba(126, 242, 192, 0.45)); }
 .theme-moon .art-frame { pointer-events: none; }
 .theme-moon .art-coin--reveal { animation: moon-coin-flip 0.45s ease-out; transform-box: fill-box; transform-origin: center; }

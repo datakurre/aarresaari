@@ -819,7 +819,9 @@ view config =
         ]
         [ -- the static layers are lazy: redrawn only when their arguments
           -- change (never while the die is dragged)
-          Svg.Lazy.lazy2 viewDefs config.board game
+          -- (the defs and the ground read only the map, so they take
+          -- `game.map`: a throw or a coin keeps them cached)
+          Svg.Lazy.lazy2 viewDefs config.board game.map
         , g
             [ A.class
                 (if dimmed then
@@ -829,7 +831,7 @@ view config =
                     "map__board"
                 )
             ]
-            [ Svg.Lazy.lazy2 viewGroundLayer config.board game
+            [ Svg.Lazy.lazy2 viewGroundLayer config.board game.map
             , art lay.artDir "compass-rose.svg" (compassX - 70) (compassY - 70) 140 140 [ A.class "art-piece map__compass" ]
             , Svg.Lazy.lazy5 viewRoutes config.board game options config.flyMode config.flight
             , if config.themeArt.seaDecorations then
@@ -940,18 +942,18 @@ movesOf options flyMode =
 
 {-| The SVG defs: the sea tile pattern and each island's mask.
 -}
-viewDefs : Board -> Model -> Svg msg
-viewDefs board game =
+viewDefs : Board -> Map -> Svg msg
+viewDefs board gameMap =
     Svg.defs []
         (Svg.pattern [ A.id "seaTile", A.width "240", A.height "240", A.patternUnits "userSpaceOnUse" ]
             [ art board.layout.artDir "sea-tile.svg" 0 0 240 240 [] ]
-            :: List.map (islandMask board.layout game) game.map.landmasses
+            :: List.map (islandMask board.layout gameMap) gameMap.landmasses
         )
 
 
-viewGroundLayer : Board -> Model -> Svg msg
-viewGroundLayer board game =
-    g [] (viewGround board game)
+viewGroundLayer : Board -> Map -> Svg msg
+viewGroundLayer board gameMap =
+    g [] (viewGround board gameMap)
 
 
 {-| The routes; in fly mode the affordable flights from the piece are lit,
@@ -1007,8 +1009,8 @@ viewNodes board game options flyMode flipping dimmed =
 {-| The ground of the board: the sea tile, then each island (ink coast,
 sand, green, a lighter glade and its art).
 -}
-viewGround : Board -> Model -> List (Svg msg)
-viewGround board game =
+viewGround : Board -> Map -> List (Svg msg)
+viewGround board gameMap =
     let
         lay =
             board.layout
@@ -1021,11 +1023,11 @@ viewGround board game =
     in
     [ whole "map__sea" [ A.fill "url(#seaTile)" ]
     , whole "map__deep" []
-    , g [] (List.map (viewLandmass board "map__coast") game.map.landmasses)
-    , g [] (List.map (viewLandmass board "map__land") game.map.landmasses)
-    , g [] (List.map (viewLandmass board "map__green") game.map.landmasses)
-    , g [] (List.map (viewGlade lay game) game.map.landmasses)
-    , g [] (List.map (viewIsland board game) game.map.landmasses)
+    , g [] (List.map (viewLandmass board "map__coast") gameMap.landmasses)
+    , g [] (List.map (viewLandmass board "map__land") gameMap.landmasses)
+    , g [] (List.map (viewLandmass board "map__green") gameMap.landmasses)
+    , g [] (List.map (viewGlade lay gameMap) gameMap.landmasses)
+    , g [] (List.map (viewIsland board gameMap) gameMap.landmasses)
     ]
 
 
@@ -1094,35 +1096,35 @@ artCover ( artW, artH ) ( w, h ) =
     max (w / max 1 artW) (h / max 1 artH)
 
 
-landNodes : Model -> Landmass -> List Node
-landNodes model lm =
-    List.filterMap (\id -> Map.getNode id model.map) lm.nodeIds
+landNodes : Map -> Landmass -> List Node
+landNodes gameMap lm =
+    List.filterMap (\id -> Map.getNode id gameMap) lm.nodeIds
 
 
 {-| A hash of the landmass's generated layout (raw coordinates, so it does not
 depend on the screen orientation).
 -}
-landHash : Model -> Landmass -> Int
-landHash model lm =
-    landNodes model lm
+landHash : Map -> Landmass -> Int
+landHash gameMap lm =
+    landNodes gameMap lm
         |> List.foldl (\n acc -> modBy 1000003 (acc * 31 + round (n.x * 7 + n.y * 13))) (lm.id * 7919 + 17)
 
 
 {-| The landmass's padded shape as a mask, so the island art follows the
 generated shoreline (a little inside the sand edge).
 -}
-islandMask : Layout -> Model -> Landmass -> Svg msg
-islandMask lay model lm =
+islandMask : Layout -> Map -> Landmass -> Svg msg
+islandMask lay gameMap lm =
     -- A clip path, not a mask: WebKit renders a mask into an offscreen
     -- buffer on every repaint. The hull is grown by 24 units with round
     -- corners, the same shape as the old mask's 48-unit round-joined stroke.
     Svg.clipPath [ A.id ("land-" ++ String.fromInt lm.id) ]
-        [ polygon [ A.points (hullPoints lay model lm) ] [] ]
+        [ polygon [ A.points (hullPoints lay gameMap lm) ] [] ]
 
 
-hullPoints : Layout -> Model -> Landmass -> String
-hullPoints lay model lm =
-    landNodes model lm
+hullPoints : Layout -> Map -> Landmass -> String
+hullPoints lay gameMap lm =
+    landNodes gameMap lm
         |> List.map (nodeXY lay)
         |> convexHull
         |> padHull 24
@@ -1152,11 +1154,11 @@ padHull r pts =
 {-| A lighter green glade in the middle of each island: the hull shrunk
 towards its centroid.
 -}
-viewGlade : Layout -> Model -> Landmass -> Svg msg
-viewGlade lay model lm =
+viewGlade : Layout -> Map -> Landmass -> Svg msg
+viewGlade lay gameMap lm =
     let
         pts =
-            List.map (nodeXY lay) (landNodes model lm)
+            List.map (nodeXY lay) (landNodes gameMap lm)
 
         count =
             toFloat (max 1 (List.length pts))
@@ -1184,14 +1186,14 @@ cover its bounding box around the centroid (never stretched), with a small
 seeded tilt and flip, masked to the hull. Landmasses with 2+ ports also get a small sandbar detail in their
 emptiest spot.
 -}
-viewIsland : Board -> Model -> Landmass -> Svg msg
-viewIsland board model lm =
+viewIsland : Board -> Map -> Landmass -> Svg msg
+viewIsland board gameMap lm =
     let
         lay =
             board.layout
 
         nodes =
-            landNodes model lm
+            landNodes gameMap lm
 
         pts =
             List.map (nodeXY lay) nodes
@@ -1212,7 +1214,7 @@ viewIsland board model lm =
             span Tuple.second + 90
 
         hash =
-            landHash model lm
+            landHash gameMap lm
 
         tilt =
             toFloat (modBy 13 (hash // 10) - 6)
@@ -2281,15 +2283,23 @@ viewShip lay model piece =
     in
     g
         [ A.class
-            (if piece.hidden then
-                "ship ship--hidden"
+            ("ship"
+                ++ (if piece.hidden then
+                        " ship--hidden"
 
-             else
-                "ship"
+                    else
+                        ""
+                   )
+                ++ (if piece.moving then
+                        " ship--moving"
+
+                    else
+                        ""
+                   )
             )
         , translate pos
         ]
-        ([ circle [ A.r "30", A.class "ship__ring" ] [], figure ]
+        ([ circle [ A.r "30", A.class "ship__halo" ] [], circle [ A.r "30", A.class "ship__ring" ] [], figure ]
             ++ (if model.hasTreasure then
                     [ coinDisc lay.artDir 34 -48 16 Treasure "" ]
 

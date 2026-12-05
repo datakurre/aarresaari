@@ -18,5 +18,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    // Old iPads run Safari 15: keep CSS fallbacks it needs (the 100vh line
+    // before 100dvh, which Safari only has from 15.4).
+    cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari15'],
   },
 });
