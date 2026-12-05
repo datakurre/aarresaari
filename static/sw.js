@@ -2,7 +2,7 @@
 // Network first: index.html and the hashed JS/CSS are always fetched fresh when
 // online; the cache is only an offline fallback. (The map seed comes from
 // Math.random() at page load, so even an offline reload draws a new map.)
-var CACHE = 'aarrekartta-v12';
+var CACHE = 'aarrekartta-v13';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
@@ -37,18 +37,31 @@ var SHELL = [
   'art/ship.svg',
   'art/x-mark.svg',
   'audio/music-shanty-chorus.ogg',
+  'audio/music-shanty-chorus.m4a',
   'audio/music-shanty-fanfare.ogg',
+  'audio/music-shanty-fanfare.m4a',
   'audio/music-shanty-march.ogg',
+  'audio/music-shanty-march.m4a',
   'audio/music-storm.ogg',
+  'audio/music-storm.m4a',
   'audio/music-tavern.ogg',
+  'audio/music-tavern.m4a',
   'audio/music-treasure.ogg',
+  'audio/music-treasure.m4a',
   'audio/music-voyage.ogg',
+  'audio/music-voyage.m4a',
   'audio/sfx-balloon.ogg',
+  'audio/sfx-balloon.m4a',
   'audio/sfx-coin-flip.ogg',
+  'audio/sfx-coin-flip.m4a',
   'audio/sfx-coin-gain.ogg',
+  'audio/sfx-coin-gain.m4a',
   'audio/sfx-dice-roll.ogg',
+  'audio/sfx-dice-roll.m4a',
   'audio/sfx-pirates.ogg',
+  'audio/sfx-pirates.m4a',
   'audio/sfx-win-fanfare.ogg',
+  'audio/sfx-win-fanfare.m4a',
   'coins/moon-back.svg',
   'coins/pirate-back.svg',
   'coins/faces/moon-blank.webp',
@@ -102,15 +115,25 @@ var SHELL = [
   'themes/moon/ship.svg',
   'themes/moon/theme.css',
   'themes/moon/audio/music-main.ogg',
+  'themes/moon/audio/music-main.m4a',
   'themes/moon/audio/music-menu.ogg',
+  'themes/moon/audio/music-menu.m4a',
   'themes/moon/audio/music-tension.ogg',
+  'themes/moon/audio/music-tension.m4a',
   'themes/moon/audio/music-treasure.ogg',
+  'themes/moon/audio/music-treasure.m4a',
   'themes/moon/audio/sfx-coin-flip.ogg',
+  'themes/moon/audio/sfx-coin-flip.m4a',
   'themes/moon/audio/sfx-coin-gain.ogg',
+  'themes/moon/audio/sfx-coin-gain.m4a',
   'themes/moon/audio/sfx-comet-take.ogg',
+  'themes/moon/audio/sfx-comet-take.m4a',
   'themes/moon/audio/sfx-dice-roll.ogg',
+  'themes/moon/audio/sfx-dice-roll.m4a',
   'themes/moon/audio/sfx-lander.ogg',
-  'themes/moon/audio/sfx-win-fanfare.ogg'
+  'themes/moon/audio/sfx-lander.m4a',
+  'themes/moon/audio/sfx-win-fanfare.ogg',
+  'themes/moon/audio/sfx-win-fanfare.m4a'
 ];
 
 self.addEventListener('install', function (event) {

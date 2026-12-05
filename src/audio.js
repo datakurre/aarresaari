@@ -1,10 +1,19 @@
-// Aarrekartta audio: Web Audio playback of static/audio/<id>.ogg. The ids come
+// Aarrekartta audio: Web Audio playback of static/audio/<id>.ogg, or <id>.m4a
+// where Ogg cannot play (Safari before 17, so iOS before 17). The ids come
 // from the active theme (src/Theme.elm) through the Elm `audio` port.
 // Browsers block autoplay, so the AudioContext starts on the first tap or key;
 // music requested before that starts then. Music loops gaplessly
 // (AudioBufferSourceNode.loop) and crossfades; it plays quieter than effects.
 
 const BASE = `${import.meta.env.BASE_URL}audio/`;
+// Ogg where the browser plays it, AAC (.m4a) otherwise. Both copies ship.
+const EXT = (() => {
+  try {
+    return document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'm4a';
+  } catch (_) {
+    return 'm4a';
+  }
+})();
 const MUSIC_VOLUME = 0.35;
 const SFX_VOLUME = 0.8;
 const FADE = 0.8;
@@ -20,7 +29,7 @@ const buffers = new Map();
 
 function load(id) {
   if (!buffers.has(id)) {
-    const p = fetch(`${BASE}${id}.ogg`)
+    const p = fetch(`${BASE}${id}.${EXT}`)
       .then((r) => {
         if (!r.ok) throw new Error(`${id}: HTTP ${r.status}`);
         return r.arrayBuffer();

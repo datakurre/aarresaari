@@ -110,7 +110,7 @@ buffer, so it loops seamlessly. To rebuild: `tools/music/moon/build.sh`.
 Palette class: `theme-moon`. Art folder: `themes/moon/` (pirate: `art/`).
 Audio folder: `themes/moon/audio/` (pirate: `audio/`).
 
-`src/audio.js` fetches `audio/<id>.ogg`, and the Map art helper uses
+`src/audio.js` fetches `audio/<id>.ogg` (or `.m4a` where Ogg cannot play; both copies ship, see `static/audio/README.md`), and the Map art helper uses
 `art/<file>`. The ids below start with `../themes/moon/`, so they resolve to
 this folder with no JS or helper change:
 

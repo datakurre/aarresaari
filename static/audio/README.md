@@ -71,5 +71,4 @@ Tips:
 * For a perfectly gapless loop, decode with Web Audio (`decodeAudioData` + `AudioBufferSourceNode.loop = true`). A plain `<audio loop>` can leave a tiny gap in some browsers.
 * Suggested volumes: music about 0.5, sound effects about 0.8. Add a mute toggle.
 * The server must answer HTTP Range requests (Vite does). Without them, Chromium misreports the `<audio>` duration of Ogg files.
-* Older Safari (before 17.x) cannot play Ogg Vorbis. Add an `.m4a` fallback if that matters.
-* `static/sw.js` does not precache these files yet. Add them if offline audio is wanted.
+* Older Safari (before 17.x) cannot play Ogg Vorbis. Every `.ogg` has an `.m4a` (AAC) copy next to it, made by `tools/audio/m4a.sh` from the same file (music 96 kbps, effects 128 kbps; music under 1 MB). `src/audio.js` plays `.ogg` where the browser supports it and `.m4a` otherwise. Both are precached in `static/sw.js`. The copies carry the same licence as their source.
