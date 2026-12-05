@@ -41,7 +41,7 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 /* Theme chooser before the first throw: theme coins over a darkened
    map, no text. The shade lets taps through, so the die can still be thrown. */
 .chooser__shade { position: absolute; inset: 0; z-index: 2; background: rgba(8, 6, 4, 0.35) url("../static/menu/backdrop.webp") center / cover; pointer-events: none; animation: fade-in 0.4s ease-out; }
-.chooser { position: absolute; z-index: 4; left: 50%; top: 38%; transform: translateX(-50%); display: flex; gap: min(1.5rem, 4vw); }
+.chooser { position: absolute; z-index: 4; left: 50%; top: 38%; transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, auto); gap: min(1.5rem, 4vw); justify-items: center; }
 .chooser__opt { width: min(6.5rem, 19vw, 28vh); height: min(6.5rem, 19vw, 28vh); padding: 0; border: none; border-radius: 50%; background: transparent; cursor: pointer; opacity: 0.75; transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s; touch-action: manipulation; }
 .chooser__opt--active { opacity: 1; transform: scale(1.12); box-shadow: 0 0 0 5px #ffcc33, 0 0 22px 6px rgba(255, 204, 51, 0.7); }
 .chooser__opt:focus-visible { outline: 4px solid #ffcc33; outline-offset: 4px; }
@@ -212,7 +212,7 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
   .portrait-menu__icon { width: 100%; height: 100%; }
   .portrait-menu__icon-btn .mute__speaker { fill: #fff4d6; }
   .portrait-menu__icon-btn .mute__wave { stroke: #fff4d6; }
-  .portrait-menu__themes { display: flex; gap: min(1.2rem, 4vw); }
+  .portrait-menu__themes { display: grid; grid-template-columns: repeat(3, auto); gap: min(1.2rem, 4vw); justify-items: center; }
   .portrait-menu__coin { width: min(7rem, 18vw); height: min(7rem, 18vw); padding: 0; border: none; border-radius: 50%; background: transparent; opacity: 0.7; cursor: pointer; transition: transform 0.2s, opacity 0.2s; }
   .portrait-menu__coin img { display: block; width: 100%; height: 100%; }
   .portrait-menu__coin--active { opacity: 1; transform: scale(1.1); box-shadow: 0 0 0 4px #ffcc33, 0 0 18px 4px rgba(255, 204, 51, 0.6); }
