@@ -28,5 +28,17 @@ for file in "$wav"/*.wav; do
     ffmpeg -loglevel error -y -i "$file" -c:a aac -b:a 128k -ac 2 -ar 44100 \
       -map_metadata -1 -movflags +faststart "$dest/$name.m4a"
   fi
+  # AAC can overshoot a sharp transient by 2-3 dB (sfx-coin-flip: -3.0 dBFS
+  # in, -0.3 dBFS out). If the decoded AAC peaks above -1 dBFS, encode it
+  # again 1.5 dB quieter. (verify.py below checks only the Ogg files.)
+  peak="$(ffmpeg -hide_banner -i "$dest/$name.m4a" -af volumedetect -f null - 2>&1 |
+    sed -n 's/.*max_volume: \(-\{0,1\}[0-9.]*\) dB.*/\1/p')"
+  if awk -v p="$peak" 'BEGIN { exit !(p > -1.0) }'; then
+    rate=128k
+    [[ "$name" == music-* ]] && rate=96k
+    ffmpeg -loglevel error -y -i "$file" -af volume=-1.5dB -c:a aac -b:a "$rate" -ac 2 \
+      -ar 44100 -map_metadata -1 -movflags +faststart "$dest/$name.m4a"
+    echo "$name.m4a: AAC peak $peak dBFS, encoded 1.5 dB quieter"
+  fi
 done
 python3 "$here/../verify.py" "$dest"

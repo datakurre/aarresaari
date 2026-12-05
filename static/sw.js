@@ -6,7 +6,7 @@
 // Install precaches the shell, all map/menu art, and the Christmas soundtrack.
 // Pirate and moon audio still cache on first use. Bump CACHE whenever a file
 // under static/ is added, renamed or changed, including audio.
-var CACHE = 'aarrekartta-v16';
+var CACHE = 'aarrekartta-v17';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',

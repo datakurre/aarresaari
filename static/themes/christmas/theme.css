@@ -73,6 +73,8 @@ html:has(.theme-christmas) body { background: var(--winter-night); }
 .theme-christmas .node__turned { stroke: var(--snow); }
 .theme-christmas .node__early { stroke: var(--cranberry); }
 .theme-christmas .ship__ring { stroke: var(--candle); stroke-width: 5; }
+/* An ink rim under the ring, in place of a drop-shadow filter on the boat. */
+.theme-christmas .ship__halo { stroke: var(--ink); stroke-width: 9; stroke-opacity: .45; }
 
 /* The close-up reveal and border slots use the same winter coin palette. */
 .theme-christmas .coin { stroke: var(--ink); stroke-width: 3; }
@@ -89,12 +91,13 @@ html:has(.theme-christmas) body { background: var(--winter-night); }
 .theme-christmas .money__coin { fill: var(--candle); stroke: var(--ink); }
 .theme-christmas .money__bill { fill: var(--spruce); stroke: var(--ink); }
 
-/* The seasonal art uses clean silhouettes and a small warm glow. */
+/* The seasonal art uses clean silhouettes. No filters on the board: WebKit
+   before Safari 17 redraws them in software on every repaint (old iPads).
+   The cabins' warm windows are drawn in their art, so they need no glow. */
 .theme-christmas .art-piece { pointer-events: none; }
-.theme-christmas .art-ship { filter: drop-shadow(0 1px 2px rgba(8, 24, 32, .5)); }
-.theme-christmas .map__port { filter: drop-shadow(0 0 3px rgba(242, 200, 110, .42)); }
+/* A bounded float that holds its last pose, so the board goes idle. */
 .theme-christmas .art-balloon {
-  animation: christmas-float 2.6s ease-in-out infinite alternate;
+  animation: christmas-float 2.6s ease-in-out 6 alternate forwards;
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -103,12 +106,13 @@ html:has(.theme-christmas) body { background: var(--winter-night); }
 .theme-christmas .endscreen--lost .endscreen__coin { filter: drop-shadow(0 0 2rem var(--ice-bright)); }
 .theme-christmas .goal__ring { fill: rgba(242, 200, 110, .28); stroke: var(--candle); }
 
-/* Snow-white die with deep spruce pips. */
+/* Snow-white die with deep spruce pips. The face gets no border or outer
+   shadow (see src/dice.css): on the inset face they draw a dark rectangle
+   inside the rounded die. The resting outline uses the theme ink. */
+.theme-christmas .die { --die-ink: var(--ink); }
 .theme-christmas .die__cube { --die-body: #dceceb; }
 .theme-christmas .die .die__cube .die__face {
   background: radial-gradient(circle at 35% 30%, #fff, var(--snow) 62%, #b8d2d3);
-  border: 3px solid var(--ink);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .72), 0 0 9px rgba(237, 246, 245, .35);
 }
 .theme-christmas .die__pip {
   background: var(--spruce);

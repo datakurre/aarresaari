@@ -18,4 +18,6 @@ snow gust, a warm balloon lift, and a short bell fanfare. Music loops are
 rendered circularly so reverb and note tails join cleanly. The renderer checks
 that each music loop is under 1 MB, each effect is under 100 KB, and decoded
 peaks stay below -1 dBFS. AAC copies support older Safari; both formats carry
-the same source and licence basis as their Ogg versions.
+the same source and licence basis as their Ogg versions. AAC overshoots sharp
+transients, so an AAC copy that would peak above -1 dBFS is encoded 1.5 dB
+quieter (today only `sfx-coin-flip.m4a`).

@@ -2,8 +2,8 @@ module ThemeTest exposing (suite)
 
 import Expect
 import Stone exposing (Stone(..))
-import Theme exposing (Theme)
 import Test exposing (Test, describe, test)
+import Theme exposing (Theme)
 
 
 suite : Test
@@ -38,6 +38,19 @@ suite =
                             stones
                 in
                 List.all validFaces Theme.all |> Expect.equal True
+        , test "every Christmas coin face is a shipped file (see static/sw.js)" <|
+            \_ ->
+                [ Treasure, Ruby, Emerald, Topaz, Pirates, TreasureMap, Blank ]
+                    |> List.map (Theme.coinFace Theme.christmas)
+                    |> Expect.equal
+                        [ Just "../coins/faces/christmas-treasure.webp"
+                        , Just "../coins/faces/christmas-ruby.webp"
+                        , Just "../coins/faces/christmas-emerald.webp"
+                        , Just "../coins/faces/christmas-topaz.webp"
+                        , Just "../coins/faces/christmas-pirates.webp"
+                        , Just "../themes/christmas/coin-treasuremap.svg"
+                        , Just "../coins/faces/christmas-blank.webp"
+                        ]
         ]
 
 
