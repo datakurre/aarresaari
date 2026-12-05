@@ -13,6 +13,7 @@ module Game exposing
     , formatMoney
     , hurricaneSkipTurns
     , init
+    , initAt
     , initWithMap
     , isGameOver
     , isLost
@@ -260,12 +261,20 @@ type alias Model =
 {-| Start a new game: generate the map from the seed and place the coins.
 -}
 init : Int -> Model
-init seedValue =
+init =
+    initAt 2
+
+
+{-| Start a new game at a map scale in half-steps (see `Map.generateAt`; 2 is
+scale 1, the same game as `init`). The coin mix follows the map's slot count.
+-}
+initAt : Int -> Int -> Model
+initAt scaleHalfSteps seedValue =
     let
         ( gameSeed, _ ) =
             Random.step Random.independentSeed (Random.initialSeed (seedValue + 1))
     in
-    initWithMap (Map.generate seedValue) gameSeed
+    initWithMap (Map.generateAt scaleHalfSteps seedValue) gameSeed
 
 
 {-| Start a new game on a given map with a given seed.

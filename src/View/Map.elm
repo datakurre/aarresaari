@@ -14,6 +14,7 @@ module View.Map exposing
     , freeSpot
     , fromPixels
     , hitRadii
+    , hitRadiiAt
     , hullDistance
     , islandArt
     , islandArtSize
@@ -640,15 +641,23 @@ other tappable point, clamped to 30..60 drawing units, so neighbouring
 targets do not steal each other's taps.
 -}
 hitRadii : List ( Float, Float ) -> List Float
-hitRadii points =
+hitRadii =
+    hitRadiiAt 1
+
+
+{-| `hitRadii` at a map scale `k`: the clamp grows to 30k..60k, as the
+pieces do.
+-}
+hitRadiiAt : Float -> List ( Float, Float ) -> List Float
+hitRadiiAt k points =
     List.map
         (\( x, y ) ->
             points
                 |> List.filter (\p -> p /= ( x, y ))
                 |> List.map (\( px, py ) -> sqrt ((px - x) ^ 2 + (py - y) ^ 2) / 2)
                 |> List.minimum
-                |> Maybe.withDefault 60
-                |> clamp 30 60
+                |> Maybe.withDefault (60 * k)
+                |> clamp (30 * k) (60 * k)
         )
         points
 
@@ -710,13 +719,38 @@ num =
     String.fromFloat
 
 
-nodeRadius : Node -> Float
-nodeRadius n =
-    if Map.isStop n.kind then
-        20
+{-| The drawn radius of a node (its coin), grown with the map's scale.
+-}
+nodeRadius : Map -> Node -> Float
+nodeRadius gameMap n =
+    gameMap.scale
+        * (if Map.isStop n.kind then
+            20
+
+           else
+            12
+          )
+
+
+{-| How much the pieces standing on the map (the party, the ship, the forts
+and towns, the craft) grow at the map's scale: less than the coins, so they
+do not crowd the board.
+-}
+pieceScale : Map -> Float
+pieceScale gameMap =
+    1 + 0.4 * (gameMap.scale - 1)
+
+
+{-| Children drawn `s` times larger around the local origin (left as they
+are at 1).
+-}
+scaledBy : Float -> List (Svg msg) -> List (Svg msg)
+scaledBy s children =
+    if s == 1 then
+        children
 
     else
-        12
+        [ g [ A.transform ("scale(" ++ num s ++ ")") ] children ]
 
 
 {-| An art image; `dir` is the theme's art folder relative to `art/`.
@@ -984,7 +1018,7 @@ viewRoutes board game options flyMode flight =
 -}
 viewPorts : Board -> Svg msg
 viewPorts board =
-    g [] (List.map (viewPort board.layout) (List.filter (\n -> Map.isStop n.kind && n.kind /= Special Swamp) (Map.nodeList board.map)))
+    g [] (List.map (viewPort board.layout board.map) (List.filter (\n -> Map.isStop n.kind && n.kind /= Special Swamp) (Map.nodeList board.map)))
 
 
 {-| Every node: its coin (or empty spot) and the rings of the reachable ones.
@@ -1127,7 +1161,7 @@ hullPoints lay gameMap lm =
     landNodes gameMap lm
         |> List.map (nodeXY lay)
         |> convexHull
-        |> padHull 24
+        |> padHull (24 * gameMap.scale)
         |> List.map (\( x, y ) -> num x ++ "," ++ num y)
         |> String.join " "
 
@@ -1326,8 +1360,8 @@ viewEdge lay model highlighted e =
 {-| A fort or a town standing just above each named place (not the swamp
 dots).
 -}
-viewPort : Layout -> Node -> Svg msg
-viewPort lay n =
+viewPort : Layout -> Map -> Node -> Svg msg
+viewPort lay gameMap n =
     let
         ( x, y ) =
             nodeXY lay n
@@ -1338,9 +1372,13 @@ viewPort lay n =
 
             else
                 "port-town.svg"
+
+        s =
+            pieceScale gameMap
     in
-    -- 70x60 image, ground point (35, 52) a little above the coin.
-    art lay.artDir file (x - 35) (y - 52 - 14) 70 60 [ A.class "art-piece map__port" ]
+    -- 70x60 image (grown by `pieceScale`), ground point (35, 52) a little
+    -- above the coin's centre (14 of its 20 units, grown with the coin).
+    art lay.artDir file (x - 35 * s) (y - 52 * s - 14 * gameMap.scale) (70 * s) (60 * s) [ A.class "art-piece map__port" ]
 
 
 type alias Ctx =
@@ -1456,7 +1494,7 @@ viewCoinShow lay themeArt model flipping =
                     lay.viewBox
 
                 r =
-                    Map.getNode id model.map |> Maybe.map nodeRadius |> Maybe.withDefault 12
+                    Map.getNode id model.map |> Maybe.map (nodeRadius model.map) |> Maybe.withDefault 12
 
                 ( nx, ny ) =
                     Map.getNode id model.map |> Maybe.map (nodeXY lay) |> Maybe.withDefault ( 0, 0 )
@@ -1522,7 +1560,10 @@ viewNode ctx n =
             nodeXY ctx.lay n
 
         r =
-            nodeRadius n
+            nodeRadius ctx.game.map n
+
+        k =
+            ctx.game.map.scale
 
         at radius cls =
             circle [ A.cx (num x), A.cy (num y), A.r (num radius), A.class cls ] []
@@ -1546,12 +1587,12 @@ viewNode ctx n =
         rings =
             List.filterMap identity
                 [ if List.member n.id ctx.steps then
-                    Just (at (r + 14) "node__step")
+                    Just (at (r + 14 * k) "node__step")
 
                   else
                     Nothing
                 , if List.member n.id ctx.flyTargets then
-                    Just (at (r + 14) "node__fly")
+                    Just (at (r + 14 * k) "node__fly")
 
                   else
                     Nothing
@@ -2172,7 +2213,7 @@ viewEarlyEnd lay model early =
                 ( x, y ) =
                     nodeXY lay n
             in
-            circle [ A.cx (num x), A.cy (num y), A.r (num (nodeRadius n + 16)), A.class "node__early" ] []
+            circle [ A.cx (num x), A.cy (num y), A.r (num (nodeRadius model.map n + 16 * model.map.scale)), A.class "node__early" ] []
 
         Nothing ->
             text ""
@@ -2185,7 +2226,7 @@ viewHits lay model onTap ids =
             List.filterMap (\id -> Map.getNode id model.map |> Maybe.map (\n -> ( id, nodeXY lay n ))) ids
 
         radii =
-            hitRadii (List.map Tuple.second points)
+            hitRadiiAt model.map.scale (List.map Tuple.second points)
     in
     g []
         (List.map2
@@ -2299,13 +2340,15 @@ viewShip lay model piece =
             )
         , translate pos
         ]
-        ([ circle [ A.r "30", A.class "ship__halo" ] [], circle [ A.r "30", A.class "ship__ring" ] [], figure ]
-            ++ (if model.hasTreasure then
-                    [ coinDisc lay.artDir 34 -48 16 Treasure "" ]
+        (scaledBy (pieceScale model.map)
+            ([ circle [ A.r "30", A.class "ship__halo" ] [], circle [ A.r "30", A.class "ship__ring" ] [], figure ]
+                ++ (if model.hasTreasure then
+                        [ coinDisc lay.artDir 34 -48 16 Treasure "" ]
 
-                else
-                    []
-               )
+                    else
+                        []
+                   )
+            )
         )
 
 
@@ -2320,9 +2363,12 @@ viewFlyable lay model config links =
             let
                 ( x, y ) =
                     nodeXY lay n
+
+                s =
+                    pieceScale model.map
             in
             g
-                [ translate ( x + 34, y - 18 )
+                [ translate ( x + 34 * s, y - 18 * s )
                 , A.class
                     (if config.flyMode then
                         "craft-wait craft-wait--active"
@@ -2331,18 +2377,20 @@ viewFlyable lay model config links =
                         "craft-wait"
                     )
                 ]
-                [ g [ A.class "craft-bob", cssVars [ ( "--bob", num config.craft.bob ++ "px" ) ] ]
-                    [ art "" config.craft.art -24 -60 48 67 [ A.class "art-piece" ] ]
-                , circle
-                    [ A.cx "0"
-                    , A.cy "-28"
-                    , A.r "42"
-                    , A.class "craft__hit"
-                    , Html.Attributes.attribute "aria-label" "Ilmapallo"
-                    , onClick config.onCraft
+                (scaledBy s
+                    [ g [ A.class "craft-bob", cssVars [ ( "--bob", num config.craft.bob ++ "px" ) ] ]
+                        [ art "" config.craft.art -24 -60 48 67 [ A.class "art-piece" ] ]
+                    , circle
+                        [ A.cx "0"
+                        , A.cy "-28"
+                        , A.r "42"
+                        , A.class "craft__hit"
+                        , Html.Attributes.attribute "aria-label" "Ilmapallo"
+                        , onClick config.onCraft
+                        ]
+                        []
                     ]
-                    []
-                ]
+                )
 
         _ ->
             text ""
@@ -2367,12 +2415,15 @@ viewFlyMode lay model config targets =
                                     ( x, y ) =
                                         nodeXY lay n
 
+                                    k =
+                                        model.map.scale
+
                                     pile =
                                         List.range 0 (Game.airCost // 100 - 1)
                                             |> List.map
                                                 (\i ->
                                                     Svg.ellipse
-                                                        [ A.cx (num (x + 38))
+                                                        [ A.cx (num (x + (18 + 20 * k)))
                                                         , A.cy (num (y + 14 - toFloat i * 7))
                                                         , A.rx "16"
                                                         , A.ry "6"
@@ -2382,7 +2433,7 @@ viewFlyMode lay model config targets =
                                                 )
                                 in
                                 g [ A.class "flymode__target" ]
-                                    (circle [ A.cx (num x), A.cy (num y), A.r (num (nodeRadius n + 14)), A.class "node__fly" ] [] :: pile)
+                                    (circle [ A.cx (num x), A.cy (num y), A.r (num (nodeRadius model.map n + 14 * k)), A.class "node__fly" ] [] :: pile)
                             )
                 )
                 targets
@@ -2398,6 +2449,10 @@ viewGoal lay model =
         text ""
 
     else
+        let
+            s =
+                pieceScale model.map
+        in
         g [ A.class "goal" ]
             (Map.nodeList model.map
                 |> List.filter (\n -> n.kind == Start)
@@ -2408,8 +2463,8 @@ viewGoal lay model =
                                 nodeXY lay n
                         in
                         g []
-                            [ circle [ A.cx (num x), A.cy (num y), A.r "40", A.class "goal__ring" ] []
-                            , art lay.artDir "coin-treasure.svg" (x - 24) (y - 70) 48 44 [ A.class "art-piece goal__chest" ]
+                            [ circle [ A.cx (num x), A.cy (num y), A.r (num (40 * model.map.scale)), A.class "goal__ring" ] []
+                            , art lay.artDir "coin-treasure.svg" (x - 24 * s) (y - 70 * s) (48 * s) (44 * s) [ A.class "art-piece goal__chest" ]
                             ]
                     )
             )
@@ -2445,7 +2500,7 @@ viewBalloon lay model craft flight =
                         )
                     )
                 ]
-                [ art "" craft.flight -48 -119 96 134 [ A.class "art-piece art-balloon" ] ]
+                (scaledBy (pieceScale model.map) [ art "" craft.flight -48 -119 96 134 [ A.class "art-piece art-balloon" ] ])
 
         Nothing ->
             text ""

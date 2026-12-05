@@ -74,7 +74,8 @@ placed =
 {-| A coin mix for `slots` nodes: exactly one treasure, every other kind of
 `placed` scaled by `slots / 30` (rounded), and blanks filling the rest. With
 fewer than 30 slots the blanks may run out; the list is then cut to `slots`
-(the treasure always stays).
+(the treasure always stays). With 6 slots or more (the small maps of the
+larger map scales) there is at least one of every kind but the blank.
 -}
 forSlots : Int -> List Stone
 forSlots slots =
@@ -82,8 +83,15 @@ forSlots slots =
         base =
             List.length placed
 
+        atLeast =
+            if slots >= 6 then
+                1
+
+            else
+                0
+
         scaled stone =
-            List.repeat (round (toFloat (count stone placed * slots) / toFloat base)) stone
+            List.repeat (max atLeast (round (toFloat (count stone placed * slots) / toFloat base))) stone
 
         valued =
             Treasure :: List.concatMap scaled [ Ruby, Emerald, Topaz, Pirates, TreasureMap ]

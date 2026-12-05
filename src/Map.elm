@@ -7,6 +7,7 @@ module Map exposing
     , SpecialPlace(..)
     , Transport(..)
     , generate
+    , generateAt
     , getNode
     , height
     , homeId
@@ -20,6 +21,7 @@ module Map exposing
     , startIds
     , stoneSlots
     , stopCount
+    , stopCountAt
     , width
     )
 
@@ -77,6 +79,15 @@ directly.
     cuts), so about 42-47 coins.
 
 Coordinates are in a 0..1000 x 0..700 space.
+
+
+## Map scale
+
+`generateAt` takes a map scale in half-steps (2 = 1x, 3 = 1.5x, 4 = 2x,
+5 = 2.5x, 6 = 3x). A larger scale draws bigger pieces on the same 1000x700
+board, so the map has fewer stops, fewer routes and fewer dots per route
+(the die counts every dot), see `densityFor`. Scale 1 (`generate`) is the map
+described above, unchanged.
 
 -}
 
@@ -164,6 +175,7 @@ type alias Map =
     { nodes : Dict Int Node
     , edges : List Edge
     , landmasses : List Landmass
+    , scale : Float
     }
 
 
@@ -185,26 +197,71 @@ height =
     700
 
 
-{-| Number of stop nodes (ports, starts, specials).
+{-| Number of stop nodes (ports, starts, specials) at map scale 1.
 -}
 stopCount : Int
 stopCount =
-    23
+    stopCountAt 2
 
 
-gridCols : Int
-gridCols =
-    8
+{-| Number of stop nodes at a map scale in half-steps (see `generateAt`).
+-}
+stopCountAt : Int -> Int
+stopCountAt half =
+    (densityFor half).stops
 
 
-gridRows : Int
-gridRows =
-    5
+{-| How dense a map is at one map scale. `k` is the scale (1 to 3): lengths
+tied to the drawn size of the pieces (dot spacing, clearances, island
+padding, wiggle) grow with it.
+-}
+type alias Density =
+    { half : Int
+    , k : Float
+    , cols : Int
+    , rows : Int
+    , stops : Int
+    , islands : Int
+    , extraLand : Int
+    , extraSea : Int
+    , air : Int
+    , swamps : Int
+    , maxDots : Int
+    , jitter : Float
+    }
 
 
-islandCount : Int
-islandCount =
-    4
+{-| The density for a map scale in half-steps 2..6, 2 being scale 1 (any other
+value is scale 1).
+-}
+densityFor : Int -> Density
+densityFor halfSteps =
+    let
+        half =
+            if halfSteps >= 2 && halfSteps <= 6 then
+                halfSteps
+
+            else
+                2
+
+        d k cols rows stops islands extraLand extraSea air swamps maxDots jitter =
+            { half = half, k = k, cols = cols, rows = rows, stops = stops, islands = islands, extraLand = extraLand, extraSea = extraSea, air = air, swamps = swamps, maxDots = maxDots, jitter = jitter }
+    in
+    case half of
+        3 ->
+            d 1.5 6 4 15 3 2 3 3 2 2 0.22
+
+        4 ->
+            d 2 5 3 11 3 1 2 2 1 2 0.16
+
+        5 ->
+            d 2.5 4 3 9 2 1 1 1 1 1 0.12
+
+        6 ->
+            d 3 4 2 8 2 0 1 1 0 1 0.1
+
+        _ ->
+            d 1 8 5 23 4 3 4 5 2 3 0.28
 
 
 {-| How far stops stay from their island centroid (1 = not pulled in). With
@@ -231,26 +288,6 @@ together).
 islandPadding : Float
 islandPadding =
     78
-
-
-extraLandRoutes : Int
-extraLandRoutes =
-    3
-
-
-extraSeaRoutes : Int
-extraSeaRoutes =
-    4
-
-
-airRouteCount : Int
-airRouteCount =
-    5
-
-
-swampCount : Int
-swampCount =
-    2
 
 
 
@@ -423,30 +460,132 @@ type alias Route =
     }
 
 
-{-| Generate a map deterministically from a seed.
+{-| Generate a map deterministically from a seed, at map scale 1.
 -}
 generate : Int -> Map
-generate seedValue =
+generate =
+    generateAt 2
+
+
+{-| Generate a map deterministically from a map scale in half-steps (2 = 1x,
+3 = 1.5x, 4 = 2x, 5 = 2.5x, 6 = 3x; any other value is 1x) and a seed. Above scale 1, a map
+whose stops crowd each other (closer than `minStopSpacing`) is drawn again
+from a seed derived from the first, up to `spacingRetries` times; if none
+fits, the roomiest try is kept. Scale 1 never retries.
+-}
+generateAt : Int -> Int -> Map
+generateAt halfSteps seedValue =
     let
+        density =
+            densityFor halfSteps
+
+        first =
+            generateWith density seedValue
+    in
+    if density.half == 2 then
+        first
+
+    else
+        retrySpacing density seedValue 1 first
+
+
+{-| How many times a crowded map (above scale 1) is drawn again.
+-}
+spacingRetries : Int
+spacingRetries =
+    20
+
+
+{-| The closest two stops may stand at a map scale, in drawing units: their
+discs (radius 20k) and the forts above them (70 wide, grown 1 + 0.4(k-1))
+keep clear of each other. The grid cells at the larger scales are not much
+bigger than this, so it is a little under the cell size.
+-}
+minStopSpacing : Density -> Float
+minStopSpacing density =
+    min (100 * density.k) (0.8 * min (width / toFloat density.cols) (height / toFloat density.rows))
+
+
+retrySpacing : Density -> Int -> Int -> Map -> Map
+retrySpacing density seedValue attempt best =
+    if closestStops best >= minStopSpacing density || attempt > spacingRetries then
+        best
+
+    else
+        let
+            next =
+                generateWith density (modBy 2147483647 (seedValue + attempt * 1000003))
+        in
+        retrySpacing density
+            seedValue
+            (attempt + 1)
+            (if closestStops next > closestStops best then
+                next
+
+             else
+                best
+            )
+
+
+{-| The distance between the two closest stops of a map.
+-}
+closestStops : Map -> Float
+closestStops map =
+    let
+        stops =
+            nodeList map |> List.filter (\n -> isStop n.kind) |> List.map (\n -> ( n.id, { x = n.x, y = n.y } ))
+
+        apart ( ia, a ) ( ib, b ) =
+            if ia < ib then
+                Just (distance a b)
+
+            else
+                Nothing
+    in
+    stops
+        |> List.concatMap (\a -> List.filterMap (apart a) stops)
+        |> List.minimum
+        |> Maybe.withDefault width
+
+
+generateWith : Density -> Int -> Map
+generateWith density seedValue =
+    let
+        k =
+            density.k
+
+        stopCount_ =
+            density.stops
+
+        islandCount =
+            density.islands
+
+        islandPadding_ =
+            islandPadding * k
+
+        -- candidate lengths grow with the grid cell (1 at scale 1)
+        cellGrowth =
+            sqrt ((width / toFloat density.cols) * (height / toFloat density.rows) / (width / 8 * (height / 5)))
+
         seed0 =
             Random.initialSeed seedValue
 
         cells =
-            List.range 0 (gridRows - 1)
-                |> List.concatMap (\r -> List.map (\c -> ( c, r )) (List.range 0 (gridCols - 1)))
+            List.range 0 (density.rows - 1)
+                |> List.concatMap (\r -> List.map (\c -> ( c, r )) (List.range 0 (density.cols - 1)))
 
         ( shuffledCells, seed1 ) =
             shuffle cells seed0
 
         ( rawPoints, seed2 ) =
-            jitterCells (List.take stopCount shuffledCells) seed1
+            jitterCells density (List.take stopCount_ shuffledCells) seed1
 
         rawArray =
             Array.fromList rawPoints
 
         -- Island clustering: nearest of a few random seed points.
         ( clusterSeeds, seed3 ) =
-            shuffle (List.range 0 (stopCount - 1)) seed2
+            shuffle (List.range 0 (stopCount_ - 1)) seed2
                 |> Tuple.mapFirst (List.take islandCount)
 
         nearestSeed p =
@@ -481,7 +620,7 @@ generate seedValue =
                 (List.filter (\( i, _ ) -> i /= tortuga && i /= cove) indexed)
 
         others =
-            List.filter (\i -> i /= tortuga && i /= cove && i /= portRoyal) (List.range 0 (stopCount - 1))
+            List.filter (\i -> i /= tortuga && i /= cove && i /= portRoyal) (List.range 0 (stopCount_ - 1))
 
         ( shuffledOthers, seed4 ) =
             shuffle others seed3
@@ -517,7 +656,7 @@ generate seedValue =
             Array.toList clusterOf |> Set.fromList |> Set.toList
 
         membersOf c =
-            List.filter (\i -> Array.get i clusterOf == Just c) (List.range 0 (stopCount - 1))
+            List.filter (\i -> Array.get i clusterOf == Just c) (List.range 0 (stopCount_ - 1))
 
         -- Pull points towards their island centroid to open up the sea.
         centroid c =
@@ -547,8 +686,8 @@ generate seedValue =
                     ( spanOf .x, spanOf .y )
 
                 fit long short =
-                    if long + islandPadding > islandAspectCap * (short + islandPadding) && long > 0 then
-                        max 0 (islandAspectCap * (short + islandPadding) - islandPadding) / long
+                    if long + islandPadding_ > islandAspectCap * (short + islandPadding_) && long > 0 then
+                        max 0 (islandAspectCap * (short + islandPadding_) - islandPadding_) / long
 
                     else
                         1
@@ -619,29 +758,29 @@ generate seedValue =
             List.any (\r -> (r.a == i && r.b == j) || (r.a == j && r.b == i)) routes
 
         landCandidates =
-            allPairs
-                |> List.filter (\( i, j ) -> sameCluster i j && dist i j < 230)
+            allPairs stopCount_
+                |> List.filter (\( i, j ) -> sameCluster i j && dist i j < 230 * cellGrowth)
 
         ( shuffledLand, seed5 ) =
             shuffle landCandidates seed4
 
         withLand =
-            addNonCrossing points Land extraLandRoutes shuffledLand baseRoutes
+            addNonCrossing k points Land density.extraLand shuffledLand baseRoutes
 
         seaCandidates =
             islandLinks
                 |> List.map Tuple.second
-                |> List.filter (\( i, j ) -> dist i j < 320)
+                |> List.filter (\( i, j ) -> dist i j < 320 * cellGrowth)
 
         ( shuffledSea, seed6 ) =
             shuffle seaCandidates seed5
 
         withSea =
-            addNonCrossing points Sea extraSeaRoutes shuffledSea withLand
+            addNonCrossing k points Sea density.extraSea shuffledSea withLand
 
         -- Air routes: long direct links between ports.
         airCandidates =
-            allPairs
+            allPairs stopCount_
                 |> List.filter (\( i, j ) -> dist i j > 300 && dist i j < 650 && not (connected withSea i j))
 
         ( shuffledAir, seed7 ) =
@@ -650,7 +789,7 @@ generate seedValue =
         airRoutes =
             List.foldl
                 (\( i, j ) ( acc, used ) ->
-                    if List.length acc >= airRouteCount || Set.member i used || Set.member j used then
+                    if List.length acc >= density.air || Set.member i used || Set.member j used then
                         ( acc, used )
 
                     else
@@ -664,13 +803,17 @@ generate seedValue =
         surfaceRoutes =
             withSea
 
-        -- Swamps: on land routes not touching a start.
+        -- Swamps: on land routes not touching a start (above scale 1, only
+        -- on routes long enough for a swamp route's three dots).
         swampCandidates =
             surfaceRoutes
                 |> List.indexedMap Tuple.pair
                 |> List.filter
                     (\( _, r ) ->
-                        r.transport == Land && not (List.member r.a [ tortuga, cove ]) && not (List.member r.b [ tortuga, cove ])
+                        r.transport == Land
+                            && not (List.member r.a [ tortuga, cove ])
+                            && not (List.member r.b [ tortuga, cove ])
+                            && (density.half == 2 || dist r.a r.b >= swampRouteLength k)
                     )
                 |> List.map Tuple.first
 
@@ -678,7 +821,7 @@ generate seedValue =
             shuffle swampCandidates seed7
 
         swampRoutes =
-            Set.fromList (List.take swampCount shuffledSwamps)
+            Set.fromList (List.take density.swamps shuffledSwamps)
 
         -- Renumber stops: 0 Tortuga, 1 cove, 2 Port Royal, 3 islet, 4 Cartagena, 5 hurricane coast, then ports.
         order =
@@ -763,7 +906,7 @@ generate seedValue =
                     in
                     { id = idOf i, name = stopName i, kind = stopKind i, x = p.x, y = p.y, landmass = landmassOf i }
                 )
-                (List.range 0 (stopCount - 1))
+                (List.range 0 (stopCount_ - 1))
 
         ( wiggles, _ ) =
             Random.step (Random.list (List.length surfaceRoutes) (Random.list 3 (Random.float -1 1))) seed10
@@ -775,7 +918,7 @@ generate seedValue =
 
         ( waypointNodes, surfaceEdges, _ ) =
             List.foldl
-                (\( k, ( route, wiggle ) ) ( nodesAcc, edgesAcc, nextId ) ->
+                (\( routeIndex, ( route, wiggle ) ) ( nodesAcc, edgesAcc, nextId ) ->
                     let
                         ( ns, es ) =
                             expandRoute
@@ -786,13 +929,14 @@ generate seedValue =
                                 , toId = idOf route.b
                                 , firstId = nextId
                                 , wiggle = wiggle
-                                , swamp = Set.member k swampRoutes
+                                , swamp = Set.member routeIndex swampRoutes
                                 , landmass = landmassOf route.a
+                                , density = density
                                 }
                     in
                     ( nodesAcc ++ ns, edgesAcc ++ es, nextId + List.length ns )
                 )
-                ( [], [], stopCount )
+                ( [], [], stopCount_ )
                 (List.indexedMap Tuple.pair allRouteSpecs)
 
         allNodes =
@@ -821,13 +965,23 @@ generate seedValue =
     { nodes = Dict.fromList (List.map (\n -> ( n.id, n )) allNodes)
     , edges = surfaceEdges
     , landmasses = landmasses
+    , scale = k
     }
 
 
-allPairs : List ( Int, Int )
-allPairs =
-    List.range 0 (stopCount - 1)
-        |> List.concatMap (\i -> List.map (\j -> ( i, j )) (List.range (i + 1) (stopCount - 1)))
+allPairs : Int -> List ( Int, Int )
+allPairs stops =
+    List.range 0 (stops - 1)
+        |> List.concatMap (\i -> List.map (\j -> ( i, j )) (List.range (i + 1) (stops - 1)))
+
+
+{-| The shortest land route that may hold a swamp above scale 1: its three
+dots and two stops need four gaps of at least 40k (a stop disc, a dot disc
+and some clear ground).
+-}
+swampRouteLength : Float -> Float
+swampRouteLength k =
+    4 * 40 * k
 
 
 assignPortNames : List Int -> Array Int -> Dict Int ( String, List String ) -> List String -> Dict Int String
@@ -870,11 +1024,14 @@ type alias RouteSpec =
     , wiggle : List Float
     , swamp : Bool
     , landmass : Maybe Int
+    , density : Density
     }
 
 
 {-| Turn a route between two stops into a chain of waypoint nodes and edges.
-Sea legs get fewer dots per distance than land legs (ships are faster).
+Sea legs get fewer dots per distance than land legs (ships are faster). The
+dot spacing and the wiggle grow with the map scale, and a route has at most
+`density.maxDots` dots (a swamp route always has three).
 -}
 expandRoute : RouteSpec -> ( List Node, List Edge )
 expandRoute spec =
@@ -882,27 +1039,30 @@ expandRoute spec =
         d =
             distance spec.from spec.to
 
+        k =
+            spec.density.k
+
         -- Every route keeps at least one dot between its two stops, so two
         -- large stops are never next to each other. A swamp route gets
         -- three dots, with the swamp in the middle, so it is never next to a stop.
-        minimum =
+        dots perDot =
             if spec.swamp then
                 3
 
             else
-                1
+                clamp 1 spec.density.maxDots (round (d / (perDot * k)))
 
         count =
             case spec.route.transport of
                 Sea ->
-                    clamp minimum 3 (round (d / 260))
+                    dots 260
 
                 Air ->
                     -- one dot in the middle: the balloon hops over it
                     1
 
                 _ ->
-                    clamp minimum 3 (round (d / 165))
+                    dots 165
 
         dx =
             spec.to.x - spec.from.x
@@ -915,10 +1075,10 @@ expandRoute spec =
 
         amplitude =
             if spec.route.transport == Sea then
-                22
+                22 * k
 
             else
-                10
+                10 * k
 
         swampIndex =
             (count + 1) // 2
@@ -975,8 +1135,8 @@ expandRoute spec =
 {-| Add up to `limit` extra routes that do not cross existing surface routes
 or pass too close to a third stop.
 -}
-addNonCrossing : Array Point -> Transport -> Int -> List ( Int, Int ) -> List Route -> List Route
-addNonCrossing points transport limit candidates routes =
+addNonCrossing : Float -> Array Point -> Transport -> Int -> List ( Int, Int ) -> List Route -> List Route
+addNonCrossing scaleK points transport limit candidates routes =
     List.foldl
         (\( i, j ) ( acc, added ) ->
             let
@@ -999,7 +1159,7 @@ addNonCrossing points transport limit candidates routes =
 
                 tooClose =
                     List.range 0 (Array.length points - 1)
-                        |> List.any (\k -> k /= i && k /= j && pointSegmentDistance (pointAt points k) pi pj < 35)
+                        |> List.any (\k -> k /= i && k /= j && pointSegmentDistance (pointAt points k) pi pj < 35 * scaleK)
             in
             if added >= limit || exists || crosses || tooClose then
                 ( acc, added )
@@ -1142,21 +1302,21 @@ pointSegmentDistance p a b =
     distance p { x = a.x + t * dx, y = a.y + t * dy }
 
 
-jitterCells : List ( Int, Int ) -> Random.Seed -> ( List Point, Random.Seed )
-jitterCells cells seed =
+jitterCells : Density -> List ( Int, Int ) -> Random.Seed -> ( List Point, Random.Seed )
+jitterCells density cells seed =
     let
         ( offsets, seed1 ) =
             Random.step (Random.list (List.length cells) (Random.pair (Random.float -1 1) (Random.float -1 1))) seed
 
         cellW =
-            width / toFloat gridCols
+            width / toFloat density.cols
 
         cellH =
-            height / toFloat gridRows
+            height / toFloat density.rows
 
         toPoint ( c, r ) ( dx, dy ) =
-            { x = (toFloat c + 0.5) * cellW + dx * cellW * 0.28
-            , y = (toFloat r + 0.5) * cellH + dy * cellH * 0.28
+            { x = (toFloat c + 0.5) * cellW + dx * cellW * density.jitter
+            , y = (toFloat r + 0.5) * cellH + dy * cellH * density.jitter
             }
     in
     ( List.map2 toPoint cells offsets, seed1 )

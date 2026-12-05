@@ -8,13 +8,43 @@ import '../static/themes/christmas/theme.css';
 import { Elm } from './Main.elm';
 import { connectAudio, initialTheme, initiallyMuted } from './audio.js';
 
+// The map scale chosen on an earlier visit, in half-steps 2..6 (2 = scale 1).
+// Anything else (missing, unreadable, out of range) is scale 1.
+const SCALE_KEY = 'aarrekartta-scale';
+function initialScale() {
+  try {
+    const raw = localStorage.getItem(SCALE_KEY);
+    const n = Number(raw);
+    return raw !== null && Number.isInteger(n) && n >= 2 && n <= 6 ? n : 2;
+  } catch (_) {
+    return 2;
+  }
+}
+
 // A fresh seed on every page load: a reload is a new, procedurally generated map.
 const seed = Math.floor(Math.random() * 2147483647);
 const app = Elm.Main.init({
   node: document.getElementById('app'),
-  flags: { seed, width: window.innerWidth, height: window.innerHeight, muted: initiallyMuted(), theme: initialTheme() },
+  flags: {
+    seed,
+    width: window.innerWidth,
+    height: window.innerHeight,
+    muted: initiallyMuted(),
+    theme: initialTheme(),
+    scale: initialScale(),
+  },
 });
 connectAudio(app.ports.audio);
+
+// Remember a preference (only the map scale today).
+app.ports.storePref.subscribe(({ key, value }) => {
+  if (key !== 'scale') return;
+  try {
+    localStorage.setItem(SCALE_KEY, value);
+  } catch (_) {
+    // storage unavailable: the choice just isn't remembered
+  }
+});
 
 // Keep the dragged die receiving pointer events even when the pointer outruns
 // it (mouse); touch pointers are captured implicitly.

@@ -1,4 +1,4 @@
-port module Main exposing (Model, Msg(..), dieKey, dieMove, dieMoveWith, initModel, main, musicFor, soundsFor, tapMove, tapMoveWith, update, view)
+port module Main exposing (Model, Msg(..), dieKey, dieMove, dieMoveWith, initModel, main, musicFor, nextScale, scaleChoices, soundsFor, tapMove, tapMoveWith, update, validScale, view)
 
 {-| Aarrekartta: the Browser.element wiring around `Game`.
 
@@ -11,6 +11,8 @@ page reload is a new game (the seed comes from `Math.random()` in `main.js`).
 
 Sounds and music go out through the `audio` port to `src/audio.js` (Web
 Audio, started on the first tap); the only extra control is a mute icon.
+The portrait menu also picks the map scale (`mapScale`), which `main.js`
+remembers through the `storePref` port.
 
 -}
 
@@ -67,6 +69,7 @@ type alias Model =
     , flyMode : Bool
     , theme : Theme
     , themeChosen : Bool
+    , mapScale : Int
     , admired : Maybe ( Int, Int )
     , board : View.Map.Board
     , options : Game.Options
@@ -101,6 +104,7 @@ type Msg
     | Admire Int
     | AdmireDone Int
     | ChooseTheme String
+    | ChooseScale Int
     | NewMap Int
     | NewGame
     | ExitFly
@@ -109,8 +113,10 @@ type Msg
     | NoOp
 
 
+{-| `scale` is the remembered map scale in half-steps (see `validScale`).
+-}
 type alias Flags =
-    { seed : Int, width : Float, height : Float, muted : Bool, theme : String }
+    { seed : Int, width : Float, height : Float, muted : Bool, theme : String, scale : Int }
 
 
 {-| Audio cues for `src/audio.js`: `kind` is "sfx", "music" or "mute"; `id`
@@ -120,13 +126,19 @@ for "mute".
 port audio : { kind : String, id : String } -> Cmd msg
 
 
+{-| Preferences for `src/main.js` to remember in localStorage; `key` "scale"
+saves the map scale (half-steps as a string).
+-}
+port storePref : { key : String, value : String } -> Cmd msg
+
+
 main : Program Flags Model Msg
 main =
     Browser.element
         { init =
             \flags ->
                 ( initModel flags
-                , audio { kind = "music", id = musicFor (Theme.byName flags.theme) (Game.init flags.seed) }
+                , audio { kind = "music", id = musicFor (Theme.byName flags.theme) (Game.initAt (validScale flags.scale) flags.seed) }
                 )
         , update = updateWithSound
         , view = view
@@ -138,13 +150,14 @@ initModel : Flags -> Model
 initModel flags =
     let
         game =
-            Game.init flags.seed
+            Game.initAt (validScale flags.scale) flags.seed
     in
     withCaches
         (placeSpots
             { game = game
             , theme = Theme.byName flags.theme
             , themeChosen = False
+            , mapScale = validScale flags.scale
             , admired = Nothing
             , rolling = False
             , throws = 0
@@ -480,8 +493,23 @@ updateModel msg model =
                 ]
             )
 
+        ChooseScale half ->
+            -- a new scale starts a fresh map at once; picking the scale that
+            -- is already on changes nothing
+            if validScale half == model.mapScale then
+                ( model, focusScale model.mapScale )
+
+            else
+                ( { model | mapScale = validScale half }
+                , Cmd.batch
+                    [ storePref { key = "scale", value = String.fromInt (validScale half) }
+                    , Random.generate NewMap (Random.int 1 2147483646)
+                    , focusScale (validScale half)
+                    ]
+                )
+
         NewMap seed ->
-            ( placeSpots { model | game = Game.init seed, dieAt = Nothing }, Cmd.none )
+            ( placeSpots { model | game = Game.initAt model.mapScale seed, dieAt = Nothing }, Cmd.none )
 
         NewGame ->
             ( model, Random.generate NewMap (Random.int 1 2147483646) )
@@ -872,7 +900,7 @@ view model =
           -- every pointer move)
           Html.Lazy.lazy viewMute model.muted
         , Html.Lazy.lazy2 viewChooser (not (model.themeChosen || model.throws > 0 || Game.isGameOver g)) model.theme.name
-        , Html.Lazy.lazy2 viewPortraitMenu model.theme.name model.muted
+        , Html.Lazy.lazy3 viewPortraitMenu model.theme.name model.muted model.mapScale
         , Html.Lazy.lazy2 viewBanner model.theme g
         ]
 
@@ -965,11 +993,12 @@ themeChoices =
 
 {-| A phone held upright: the game pauses behind this menu (a full-screen
 layer, shown by CSS only for a portrait touch screen; see `.portrait-menu`).
-All symbols, no text (aria-labels only): a turn-the-phone picture, a new-map
-button and the theme coins. Turning it back resumes the game exactly where it was.
+All symbols, no text (aria-labels only): a turn-the-phone picture, the
+new-map and mute buttons, the map scale (growing dots) and the theme coins.
+Turning it back resumes the game exactly where it was.
 -}
-viewPortraitMenu : String -> Bool -> Html Msg
-viewPortraitMenu themeName muted =
+viewPortraitMenu : String -> Bool -> Int -> Html Msg
+viewPortraitMenu themeName muted mapScale =
     div [ class "portrait-menu", attribute "role" "dialog", attribute "aria-label" "Käännä laite vaakatilaan" ]
         [ -- turn the phone: an upright phone, a curved arrow, the phone on its side
           Svg.svg [ SA.viewBox "0 0 120 80", SA.class "portrait-menu__rotate", attribute "aria-hidden" "true" ]
@@ -981,16 +1010,19 @@ viewPortraitMenu themeName muted =
             , Svg.circle [ SA.cx "105", SA.cy "55", SA.r "2.5", SA.class "pm-dot" ] []
             ]
         , div [ class "portrait-menu__actions" ]
-            [ Html.button [ class "portrait-menu__icon-btn", onClick NewGame, attribute "aria-label" "Uusi kartta" ]
-                [ -- a rolled-up map with a circular "new" arrow
-                  Svg.svg [ SA.viewBox "0 0 64 64", SA.class "portrait-menu__icon", attribute "aria-hidden" "true" ]
-                    [ Svg.path [ SA.d "M10 18 L 26 12 L 40 18 L 54 12 L 54 44 L 40 50 L 26 44 L 10 50 Z", SA.class "pm-map" ] []
-                    , Svg.path [ SA.d "M26 12 L 26 44 M40 18 L 40 50", SA.class "pm-line" ] []
-                    , Svg.path [ SA.d "M44 58 A 10 10 0 1 1 56 48", SA.class "pm-line pm-arrow" ] []
-                    , Svg.path [ SA.d "M50 46 L 56 48 L 58 42", SA.class "pm-line pm-arrow" ] []
+            [ div [ class "portrait-menu__row" ]
+                [ Html.button [ class "portrait-menu__icon-btn", onClick NewGame, attribute "aria-label" "Uusi kartta" ]
+                    [ -- a rolled-up map with a circular "new" arrow
+                      Svg.svg [ SA.viewBox "0 0 64 64", SA.class "portrait-menu__icon", attribute "aria-hidden" "true" ]
+                        [ Svg.path [ SA.d "M10 18 L 26 12 L 40 18 L 54 12 L 54 44 L 40 50 L 26 44 L 10 50 Z", SA.class "pm-map" ] []
+                        , Svg.path [ SA.d "M26 12 L 26 44 M40 18 L 40 50", SA.class "pm-line" ] []
+                        , Svg.path [ SA.d "M44 58 A 10 10 0 1 1 56 48", SA.class "pm-line pm-arrow" ] []
+                        , Svg.path [ SA.d "M50 46 L 56 48 L 58 42", SA.class "pm-line pm-arrow" ] []
+                        ]
                     ]
+                , muteToggle "portrait-menu__icon-btn" muted
                 ]
-            , muteToggle "portrait-menu__icon-btn" muted
+            , viewScaleChooser mapScale
             , div [ class "portrait-menu__themes" ]
                 (List.map
                     (\( t, label ) ->
@@ -1018,6 +1050,147 @@ viewPortraitMenu themeName muted =
                 )
             ]
         ]
+
+
+{-| The map scales in half-steps (2 = 1x ... 6 = 3x), with their Finnish
+labels.
+-}
+scaleChoices : List ( Int, String )
+scaleChoices =
+    [ ( 2, "Koko 1x" ), ( 3, "Koko 1,5x" ), ( 4, "Koko 2x" ), ( 5, "Koko 2,5x" ), ( 6, "Koko 3x" ) ]
+
+
+{-| A map scale from the flags or a message: half-steps 2..6; anything else
+is scale 1 (2).
+-}
+validScale : Int -> Int
+validScale half =
+    if half >= 2 && half <= 6 then
+        half
+
+    else
+        2
+
+
+{-| The scale a key pressed in the scale radio group picks, from the checked
+one: the arrows step (wrapping round), Home and End jump to the ends. Other
+keys pick nothing.
+-}
+nextScale : Int -> String -> Maybe Int
+nextScale current key =
+    let
+        wrap n =
+            if n > 6 then
+                2
+
+            else if n < 2 then
+                6
+
+            else
+                n
+    in
+    case key of
+        "ArrowRight" ->
+            Just (wrap (validScale current + 1))
+
+        "ArrowDown" ->
+            Just (wrap (validScale current + 1))
+
+        "ArrowLeft" ->
+            Just (wrap (validScale current - 1))
+
+        "ArrowUp" ->
+            Just (wrap (validScale current - 1))
+
+        "Home" ->
+            Just 2
+
+        "End" ->
+            Just 6
+
+        _ ->
+            Nothing
+
+
+scaleOptionId : Int -> String
+scaleOptionId half =
+    "scale-opt-" ++ String.fromInt half
+
+
+{-| Move the keyboard focus to a scale option (a no-op if it is not shown).
+-}
+focusScale : Int -> Cmd Msg
+focusScale half =
+    Browser.Dom.focus (scaleOptionId half) |> Task.attempt (always NoOp)
+
+
+{-| The map scale as a radio group: five round buttons, each with a dot that
+grows with the scale (no text; aria-labels only). Only the checked one is in
+the tab order; the arrows, Home and End pick and focus another.
+-}
+viewScaleChooser : Int -> Html Msg
+viewScaleChooser mapScale =
+    div
+        [ class "portrait-menu__scales"
+        , attribute "role" "radiogroup"
+        , attribute "aria-label" "Kartan koko"
+        , preventDefaultOn "keydown"
+            (D.field "key" D.string
+                |> D.andThen
+                    (\k ->
+                        case nextScale mapScale k of
+                            Just half ->
+                                D.succeed ( ChooseScale half, True )
+
+                            Nothing ->
+                                D.fail "other key"
+                    )
+            )
+        ]
+        (List.map
+            (\( half, label ) ->
+                let
+                    checked =
+                        half == mapScale
+                in
+                Html.button
+                    [ class
+                        (if checked then
+                            "portrait-menu__scale portrait-menu__scale--active"
+
+                         else
+                            "portrait-menu__scale"
+                        )
+                    , Html.Attributes.id (scaleOptionId half)
+                    , attribute "role" "radio"
+                    , attribute "aria-checked"
+                        (if checked then
+                            "true"
+
+                         else
+                            "false"
+                        )
+                    , attribute "aria-label" label
+                    , tabindex
+                        (if checked then
+                            0
+
+                         else
+                            -1
+                        )
+                    , onClick (ChooseScale half)
+                    ]
+                    [ Html.span
+                        [ class "portrait-menu__scale-dot"
+                        , style "width" (String.fromInt (8 * half) ++ "%")
+                        , style "height" (String.fromInt (8 * half) ++ "%")
+                        , attribute "aria-hidden" "true"
+                        ]
+                        []
+                    ]
+            )
+            scaleChoices
+        )
 
 
 {-| The mute toggle in the top-left corner (portrait only, see `.mute`).

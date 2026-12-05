@@ -229,13 +229,20 @@ isStopId g id =
 violations.
 -}
 playthrough : Int -> List String
-playthrough seed =
+playthrough =
+    playthroughFrom Game.init
+
+
+{-| `playthrough` from a game made by `start` (for example at a map scale).
+-}
+playthroughFrom : (Int -> Game.Model) -> Int -> List String
+playthroughFrom start seed =
     let
         coinCount g =
             Dict.size g.stones + Dict.size g.turned
 
         total =
-            coinCount (Game.init seed)
+            coinCount (start seed)
 
         go steps model errors =
             if steps <= 0 || Game.isGameOver model then
@@ -294,7 +301,7 @@ playthrough seed =
                     Nothing ->
                         newErrors ++ errors
     in
-    go 600 (Game.init seed) []
+    go 600 (start seed) []
 
 
 suite : Test
@@ -319,6 +326,33 @@ suite =
             , test "init is deterministic" <|
                 \_ ->
                     (Game.init 11).stones |> Expect.equal (Game.init 11).stones
+            , test "initAt 2 is init" <|
+                \_ -> List.map (Game.initAt 2) [ 1, 2, 3 ] |> Expect.equal (List.map Game.init [ 1, 2, 3 ])
+            , test "at every scale: a coin on every slot, one treasure, and every valuable kind" <|
+                \_ ->
+                    List.range 2 6
+                        |> List.concatMap (\half -> List.map (\s -> ( half, s )) (List.range 1 10))
+                        |> List.filter
+                            (\( half, s ) ->
+                                let
+                                    g =
+                                        Game.initAt half s
+
+                                    coins =
+                                        Dict.values g.stones
+                                in
+                                Dict.keys g.stones
+                                    /= Map.stoneSlots g.map
+                                    || List.any (\kind -> Stone.count kind coins < 1) [ Ruby, Emerald, Topaz, Pirates, TreasureMap ]
+                                    || Stone.count Treasure coins
+                                    /= 1
+                            )
+                        |> Expect.equal []
+            , test "short random playthroughs at every scale keep the invariants" <|
+                \_ ->
+                    List.range 2 6
+                        |> List.concatMap (\half -> List.concatMap (playthroughFrom (Game.initAt half)) (List.range 1 4))
+                        |> Expect.equal []
             , test "money is shown in euros" <|
                 \_ -> Game.formatMoney 300 |> Expect.equal "300 €"
             ]

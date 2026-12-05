@@ -356,7 +356,7 @@ suite =
                             == (layout m.width m.height |> (\l -> { l | artDir = m.theme.artDir }))
 
                     start =
-                        Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate" }
+                        Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate", scale = 2 }
 
                     states =
                         List.foldl (\msg acc -> step msg (List.head acc |> Maybe.withDefault start) :: acc)
