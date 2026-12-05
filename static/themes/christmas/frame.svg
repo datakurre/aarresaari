@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <pattern id="snowband" width="84" height="84" patternUnits="userSpaceOnUse">
+      <circle cx="18" cy="22" r="1.1" fill="#edf6f5" opacity=".68"/>
+      <path d="M59 20v12m-6-6h12m-10-4 8 8m0-8-8 8" stroke="#aacbd0" stroke-width="1.4" stroke-linecap="round" opacity=".84"/>
+      <circle cx="34" cy="63" r=".9" fill="#f2c86e" opacity=".7"/>
+    </pattern>
+    <g id="corner" stroke="#17252c" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M4 4H62L67 12 62 28H28V62L20 67 4 62Z" fill="#aacbd0" stroke-width="2.5"/>
+      <path d="M10 10H57M10 10V56" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/>
+      <path d="M35 17 38 25 46 28 38 31 35 39 32 31 24 28 32 25Z" fill="#f2c86e" stroke-width="1.5"/>
+      <circle cx="53" cy="17" r="2.3" fill="#b63c50" stroke-width="1"/>
+      <circle cx="17" cy="52" r="2.3" fill="#b63c50" stroke-width="1"/>
+    </g>
+  </defs>
+  <rect width="100%" height="100%" fill="none" stroke="#17252c" stroke-width="82"/>
+  <rect width="100%" height="100%" fill="none" stroke="#397b91" stroke-width="75"/>
+  <rect width="100%" height="100%" fill="none" stroke="#aacbd0" stroke-width="68"/>
+  <rect width="100%" height="100%" fill="none" stroke="#10283b" stroke-width="64"/>
+  <rect width="100%" height="100%" fill="none" stroke="url(#snowband)" stroke-width="56"/>
+  <rect width="100%" height="100%" fill="none" stroke="#f2c86e" stroke-width="3" stroke-dasharray="1 18" opacity=".9"/>
+  <rect width="100%" height="100%" fill="none" stroke="#edf6f5" stroke-width="3" opacity=".76"/>
+  <use href="#corner"/>
+  <svg x="100%" overflow="visible"><use href="#corner" transform="scale(-1 1)"/></svg>
+  <svg y="100%" overflow="visible"><use href="#corner" transform="scale(1 -1)"/></svg>
+  <svg x="100%" y="100%" overflow="visible"><use href="#corner" transform="scale(-1 -1)"/></svg>
+</svg>

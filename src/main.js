@@ -3,6 +3,8 @@ import './dice.css';
 import './theme.css';
 // The moon theme's rules are scoped under .theme-moon.
 import '../static/themes/moon/theme.css';
+// Joulusaari's winter palette is scoped under .theme-christmas.
+import '../static/themes/christmas/theme.css';
 import { Elm } from './Main.elm';
 import { connectAudio, initialTheme, initiallyMuted } from './audio.js';
 

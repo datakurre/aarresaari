@@ -8,7 +8,8 @@ No text or numbers. Vite copies `static/` as is, so at runtime the files are at
 ## Method
 
 Blender 5.2.3 (nixpkgs) with Cycles, built by `tools/coins/render_faces.py`;
-`tools/coins/build.sh [samples]` renders all of them and converts to WebP.
+`tools/coins/build.sh [samples] [--only NAME ...]` renders selected faces and
+converts both the full-size and slot-size WebP files.
 
 - Each coin is a height field (numpy signed-distance shapes: rim, milled/reeded edge,
   bead or star ring, relief, engraving) turned into a 900×900-quad mesh, plus layer masks
@@ -46,9 +47,17 @@ Blender 5.2.3 (nixpkgs) with Cycles, built by `tools/coins/render_faces.py`;
 | `moon-horseshoe.webp` | 43 602 | Silver rim, teal enamel, gold crescent moon, gold stars |
 | `moon-blank.webp` | 44 998 | Silver rim, grey moon-rock field with craters |
 | `moon-treasure.webp` | 80 660 | Gold medallion, star-shaped gem with a mint cabochon, rays, silver ring |
+| `christmas-topaz.webp` | 75 810 | Gold coin with a candle-gold round gem, snow stars and rays |
+| `christmas-emerald.webp` | 81 552 | Gold coin with a spruce-green step-cut gem and star ring |
+| `christmas-ruby.webp` | 61 000 | Gold coin with a cranberry oval gem and chased petals |
+| `christmas-pirates.webp` | 50 800 | Frosted silver snowflake over midnight-blue enamel and cranberry ring |
+| `christmas-horseshoe.webp` | 52 730 | Gold rim, icy-blue enamel and raised silver snowflake |
+| `christmas-blank.webp` | 31 908 | Worn silver disc with pale winter enamel and star ring |
+| `christmas-treasure.webp` | 77 128 | Candle-gold medallion with a spruce star gem and gold centre |
 
 The moon theme's `topaz` role uses `moon-gold.webp`, as `coin-topaz.svg` = `coin-gold.svg`
-there.
+there. The Christmas theme adds a `christmas-*` set with winter-coloured metals,
+gems, and snowflake reliefs; those files are rendered by the same Blender script.
 
 ## Slot copies (`*-256.webp`)
 
@@ -59,8 +68,9 @@ decodes to about 2.5 MB of memory each (about 18 MB per theme), which hurt older
 iPads. The 800 px originals are still used for the big coin show after a flip and
 for the admired (8× zoomed) slot coin.
 
-Made from the originals with libwebp 1.6.0 (nixpkgs `libwebp`), same encoder
-settings as above:
+The build script creates these from the just-rendered originals with libwebp
+1.6.0 (nixpkgs `libwebp`), using the same encoder settings as above. For a
+manual conversion:
 
 ```sh
 dwebp <name>.webp -o /tmp/<name>.png
@@ -84,8 +94,15 @@ cwebp -q 85 -alpha_q 90 -m 6 -resize 256 256 /tmp/<name>.png -o <name>-256.webp
 | `moon-horseshoe-256.webp` | 9 866 |
 | `moon-blank-256.webp` | 9 520 |
 | `moon-treasure-256.webp` | 13 996 |
+| `christmas-topaz-256.webp` | 16 170 |
+| `christmas-emerald-256.webp` | 11 818 |
+| `christmas-ruby-256.webp` | 12 724 |
+| `christmas-pirates-256.webp` | 11 364 |
+| `christmas-horseshoe-256.webp` | 10 886 |
+| `christmas-blank-256.webp` | 7 700 |
+| `christmas-treasure-256.webp` | 15 952 |
 
-Re-make them whenever `tools/coins/build.sh` re-renders the originals.
+Re-make both sizes whenever `tools/coins/build.sh` re-renders the originals.
 
 ## Use
 

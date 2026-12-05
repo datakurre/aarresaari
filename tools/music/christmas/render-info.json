@@ -1,0 +1,152 @@
+{
+  "music-menu": {
+    "title": "Hiljainen ilta",
+    "key": "G major",
+    "bpm": 74,
+    "bars": 16,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "glass bells": "original melody",
+      "FM bell": "sparse replies",
+      "soft pad": "slow chords",
+      "synth pluck": "three-note bar pattern",
+      "deep bass and pulse": "quiet roots",
+      "filtered wind": "low ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -20.7,
+      "pad": -22.9,
+      "bass": -19.7,
+      "plucks": -39.2,
+      "pulse": -41.8,
+      "sea-wind": -43.8
+    },
+    "stem_peak_dbfs": {
+      "lead": -6.8,
+      "pad": -8.8,
+      "bass": -13.3,
+      "plucks": -18.8,
+      "pulse": -21.3,
+      "sea-wind": -27.5
+    },
+    "seconds": 51.8918820861678
+  },
+  "music-main": {
+    "title": "Lumipolku",
+    "key": "D major",
+    "bpm": 88,
+    "bars": 24,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "glass / FM bells": "original walking melody",
+      "synth pluck": "light eighth notes",
+      "soft pad": "held chords",
+      "deep bass": "roots and fifths",
+      "pulse and filtered taps": "gentle walking beat",
+      "filtered wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -20.9,
+      "pad": -24.0,
+      "bass": -21.9,
+      "plucks": -32.8,
+      "pulse": -31.9,
+      "taps": -54.5,
+      "sea-wind": -48.0
+    },
+    "stem_peak_dbfs": {
+      "lead": -7.0,
+      "pad": -9.7,
+      "bass": -12.1,
+      "plucks": -17.2,
+      "pulse": -15.1,
+      "taps": -21.1,
+      "sea-wind": -30.6
+    },
+    "seconds": 65.45453514739229
+  },
+  "music-treasure": {
+    "title": "Kynttil\u00e4t\u00e4hti",
+    "key": "C major",
+    "bpm": 68,
+    "bars": 16,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "glass bells": "original treasure melody",
+      "FM bell": "high accents",
+      "synth pluck": "six-note sparkle",
+      "soft pad": "warm chords",
+      "deep bass": "quiet roots",
+      "filtered wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -20.1,
+      "sparkle": -32.1,
+      "pad": -23.1,
+      "bass": -21.1,
+      "plucks": -41.2,
+      "pulse": -38.9,
+      "sea-wind": -47.0
+    },
+    "stem_peak_dbfs": {
+      "lead": -6.5,
+      "sparkle": -15.2,
+      "pad": -9.3,
+      "bass": -13.8,
+      "plucks": -23.9,
+      "pulse": -21.0,
+      "sea-wind": -30.0
+    },
+    "seconds": 56.470589569161
+  },
+  "music-tension": {
+    "title": "Talvituuli",
+    "key": "E minor",
+    "bpm": 90,
+    "bars": 24,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "low FM bell": "original restrained melody",
+      "dark pad": "slow minor chords",
+      "soft synth pluck": "low repeating pulse",
+      "sub pulse": "sparse beat",
+      "filtered taps": "distant ticks",
+      "low wind": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -22.7,
+      "pad": -24.1,
+      "bass": -29.9,
+      "pulse": -25.9,
+      "taps": -54.8,
+      "sea-wind": -40.4
+    },
+    "stem_peak_dbfs": {
+      "lead": -8.9,
+      "pad": -10.4,
+      "bass": -15.1,
+      "pulse": -9.2,
+      "taps": -20.5,
+      "sea-wind": -23.9
+    },
+    "seconds": 64.0
+  },
+  "sfx-dice-roll": {
+    "seconds": 1.0
+  },
+  "sfx-coin-flip": {
+    "seconds": 0.42
+  },
+  "sfx-coin-gain": {
+    "seconds": 0.85
+  },
+  "sfx-snowstorm": {
+    "seconds": 2.1
+  },
+  "sfx-balloon": {
+    "seconds": 1.9
+  },
+  "sfx-win-fanfare": {
+    "seconds": 3.2
+  }
+}

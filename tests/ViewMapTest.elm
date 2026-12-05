@@ -224,21 +224,24 @@ suite =
                 let
                     -- every field of the Theme record (the shared type makes the key sets identical)
                     ids t =
-                        [ t.name, t.className, t.coinBack, t.music.menu, t.music.mainLoop, t.music.treasureNear, t.music.tension, t.sfx.diceRoll, t.sfx.coinFlip, t.sfx.coinGain, t.sfx.pirates, t.sfx.balloon, t.sfx.winFanfare, t.craftArt, t.craftFlight ]
+                        [ t.name, t.className, t.coinBack, t.music.menu, t.music.mainLoop, t.music.treasureNear, t.music.tension, t.sfx.diceRoll, t.sfx.coinFlip, t.sfx.coinGain, t.sfx.pirates, t.sfx.balloon, t.sfx.winFanfare, t.craftArt, t.craftFlight, t.menuCoin ]
 
                     filled t =
                         List.all (String.isEmpty >> not) (ids t) && t.craftBob > 0
                 in
                 ( List.map filled Theme.all, List.map (\t -> Theme.byName t.name == t) Theme.all, List.map .name Theme.all )
-                    |> Expect.equal ( [ True, True ], [ True, True ], [ "pirate", "moon" ] )
-        , test "coin faces: pirate and moon use their renders (moon topaz is gold), the treasure map its own face" <|
+                    |> Expect.equal ( [ True, True, True ], [ True, True, True ], [ "pirate", "moon", "christmas" ] )
+        , test "coin faces: each theme uses its renders and treasure-map art" <|
             \_ ->
-                ( ( Theme.coinFace Theme.pirate Stone.Topaz, Theme.coinFace Theme.moon Stone.Topaz )
-                , ( Theme.coinFace Theme.moon Stone.Pirates, Theme.coinFace Theme.moon Stone.TreasureMap )
+                ( ( Theme.coinFace Theme.pirate Stone.Topaz
+                  , Theme.coinFace Theme.moon Stone.Topaz
+                  , Theme.coinFace Theme.christmas Stone.Topaz
+                  )
+                , ( Theme.coinFace Theme.christmas Stone.Pirates, Theme.coinFace Theme.christmas Stone.TreasureMap )
                 )
                     |> Expect.equal
-                        ( ( Just "../coins/faces/pirate-topaz.webp", Just "../coins/faces/moon-gold.webp" )
-                        , ( Just "../coins/faces/moon-pirates.webp", Just "../themes/moon/coin-treasuremap.svg" )
+                        ( ( Just "../coins/faces/pirate-topaz.webp", Just "../coins/faces/moon-gold.webp", Just "../coins/faces/christmas-topaz.webp" )
+                        , ( Just "../coins/faces/christmas-pirates.webp", Just "../themes/christmas/coin-treasuremap.svg" )
                         )
         , test "the die throws at the start of a game" <|
             \_ -> dieMove (Game.init 3) |> Expect.equal (Just Throw)

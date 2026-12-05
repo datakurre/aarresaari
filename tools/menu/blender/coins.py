@@ -1,11 +1,10 @@
 """The two menu coin buttons (theme chooser), rendered with Blender Cycles.
 
     blender -b --factory-startup -P tools/menu/blender/coins.py -- \
-        --out /tmp/menu --samples 96 --res 512 [--only pirate]
+        --out /tmp/menu --samples 96 --res 512 [--only pirate|moon|christmas]
 
-Writes <out>/coin-<name>.png (RGBA, transparent background) for
-pirate (gold doubloon after static/coins/pirate-back.svg), moon (silver lunar
-token after static/coins/moon-back.svg).
+Writes <out>/coin-<name>.png (RGBA, transparent background) for pirate (gold
+doubloon), moon (silver lunar token), and christmas (frosted snowflake coin).
 Top-down camera, coin radius 92% of half the frame, light from the upper left,
 soft contact shadow toward the lower right. tools/menu/blender/build.sh turns
 the PNGs into WebP.
@@ -206,7 +205,47 @@ def moon():
                1: enamel(srgb("#18204a"), 0.18)}
 
 
-DESIGNS = {"pirate": pirate, "moon": moon}
+def christmas():
+    """Frosted silver coin with a raised snowflake on spruce-green enamel."""
+    c = Coin(rim_in=0.90, rim_h=0.06, notches=180)
+    c.beads(0.855, 80, 0.014, 0.028)
+    c.star_ring(0.77, 24, 0.032, 0.03)
+    for rr in (0.70, 0.65):
+        c.raise_(plateau(np.abs(R - rr) - 0.008, 0.022, 0.008))
+    field = R < 0.63
+    c.h = np.where(field, -0.014, c.h)
+
+    flake = np.zeros_like(X)
+    for i in range(6):
+        a = i * math.pi / 3
+        ux, uy = math.cos(a), math.sin(a)
+        nx, ny = -uy, ux
+        arm = sd_capsule(0, 0, 0.50 * ux, 0.50 * uy, 0.035)
+        flake = np.maximum(flake, chisel(arm, 0.085, 0.022))
+        for rr in (0.26, 0.39):
+            bx, by = rr * ux, rr * uy
+            for side in (-1, 1):
+                branch = sd_capsule(bx, by,
+                                    bx - side * 0.10 * ux + 0.10 * nx,
+                                    by - side * 0.10 * uy + 0.10 * ny, 0.018)
+                flake = np.maximum(flake, chisel(branch, 0.055, 0.014))
+    c.raise_(flake - 0.014)
+
+    # Small cranberry enamel beads make the six points read at button size.
+    berries = np.zeros_like(X)
+    for i in range(6):
+        a = math.pi / 6 + i * math.pi / 3
+        px, py = 0.57 * math.cos(a), 0.57 * math.sin(a)
+        berries = np.maximum(berries, plateau(sd_circle(px, py, 0.025), 0.025, 0.02))
+    c.raise_(berries - 0.014)
+    c.layer(0, blur((berries > 0.002).astype(np.float32), 1))
+    c.layer(1, blur((field & (flake < 0.002) & (berries < 0.002)).astype(np.float32), 1))
+    return c, {"base": dict(SILVER, rough=0.2),
+               0: dict(GOLD_BRIGHT, color=srgb("#b63c50"), rough=0.2),
+               1: enamel(srgb("#285b4c"), 0.16)}
+
+
+DESIGNS = {"pirate": pirate, "moon": moon, "christmas": christmas}
 
 
 def render(name, out, res, samples):

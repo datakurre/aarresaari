@@ -1,0 +1,125 @@
+/* Joulusaari winter theme. Every rule is scoped to the app root so the
+   parchment and moon palettes can stay loaded alongside it. */
+.theme-christmas {
+  --winter-night: #10283b;
+  --ice-blue: #397b91;
+  --ice-bright: #83bec7;
+  --snow: #edf6f5;
+  --frost: #aacbd0;
+  --spruce: #31594d;
+  --cranberry: #b63c50;
+  --candle: #f2c86e;
+  --ink: #17252c;
+  --water: #1c4056;
+  --ruby-deep: #7d293b;
+  --frost-deep: #668f99;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background-color: var(--winter-night);
+  background-image: url("sea-tile.svg");
+  background-size: 200px 200px;
+}
+
+html:has(.theme-christmas),
+html:has(.theme-christmas) body { background: var(--winter-night); }
+
+.theme-christmas .mute {
+  background: var(--snow);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--ice-blue), 0 0 12px rgba(237, 246, 245, .45);
+}
+.theme-christmas .mute:focus-visible { outline-color: var(--candle); }
+.theme-christmas .mute__speaker { fill: var(--ink); }
+.theme-christmas .mute__wave { stroke: var(--ink); }
+
+/* Sea, snowfields and evergreen islands. */
+.theme-christmas .map__sea { fill: url(#seaTile) var(--winter-night); }
+.theme-christmas .map__deep { fill: #0c202f; opacity: .35; }
+.theme-christmas .map__coast { fill: #213944; stroke: #213944; stroke-width: 78; }
+.theme-christmas .map__land { fill: #91b5bd; stroke: #91b5bd; stroke-width: 70; }
+.theme-christmas .map__green { fill: #d7e9e6; stroke: #d7e9e6; stroke-width: 52; }
+.theme-christmas .map__glade { fill: #edf6f5; stroke: #edf6f5; stroke-width: 30; opacity: .66; }
+.theme-christmas .map__island { opacity: .92; }
+.theme-christmas .map__island-detail { opacity: .95; }
+.theme-christmas .map__compass { opacity: .98; }
+
+/* Snow paths have an ink shadow, while sea and air routes keep their own
+   colours. Reachable steps glow candle-gold against the blue water. */
+.theme-christmas .route-halo { transform: translate(1px, 1.5px); }
+.theme-christmas .route-halo .route { stroke: var(--ink); stroke-opacity: .88; opacity: 1; }
+.theme-christmas .route { fill: none; }
+.theme-christmas .route--land { stroke: var(--snow); stroke-width: 6; stroke-dasharray: none; }
+.theme-christmas .route--sea { stroke: var(--ice-bright); stroke-width: 5; stroke-dasharray: 17 13; }
+.theme-christmas .route--air { stroke: var(--cranberry); stroke-width: 6; stroke-dasharray: .1 13; }
+.theme-christmas .route--lit,
+.theme-christmas .map__lit .route { stroke: var(--candle); stroke-width: 10; opacity: 1; }
+.theme-christmas .map__lit .route-halo { transform: none; }
+.theme-christmas .map__lit .route-halo .route { stroke: var(--candle); stroke-opacity: .38; stroke-width: 14; }
+.theme-christmas .map__lit .route-halo--outer { display: inline; }
+.theme-christmas .map__lit .route-halo--outer .route { stroke-opacity: .12; stroke-width: 18; stroke-dasharray: none; }
+.theme-christmas .map__veil { fill: rgba(5, 15, 23, .55); }
+.theme-christmas .map__board--dim .map__deep { fill: #10191c; opacity: .6; }
+.theme-christmas .map__board--dim .map__land { fill: #a4afb0; stroke: #a4afb0; }
+.theme-christmas .map__board--dim .map__green { fill: #d0d5d2; stroke: #d0d5d2; }
+.theme-christmas .map__board--dim .map__glade { fill: #e2e8e4; stroke: #e2e8e4; }
+.theme-christmas .map__board--dim .routes .route--sea { stroke: #8dabb0; }
+
+.theme-christmas .node { fill: var(--frost); stroke: var(--ink); stroke-width: 3; }
+.theme-christmas .node--empty { fill: var(--snow); }
+.theme-christmas .node--target { stroke: var(--candle); stroke-width: 5; }
+.theme-christmas .node__ring { fill: rgba(242, 200, 110, .2); stroke: var(--candle); stroke-width: 4; stroke-dasharray: 6 4; }
+.theme-christmas .node__step { fill: rgba(242, 200, 110, .28); stroke: var(--candle); }
+.theme-christmas .node__fly { fill: rgba(182, 60, 80, .16); stroke: var(--cranberry); }
+.theme-christmas .node__turned { stroke: var(--snow); }
+.theme-christmas .node__early { stroke: var(--cranberry); }
+.theme-christmas .ship__ring { stroke: var(--candle); stroke-width: 5; }
+
+/* The close-up reveal and border slots use the same winter coin palette. */
+.theme-christmas .coin { stroke: var(--ink); stroke-width: 3; }
+.theme-christmas .coin--back { fill: var(--cranberry); stroke: var(--snow); }
+.theme-christmas .coin--topaz { fill: var(--candle); }
+.theme-christmas .coin--emerald { fill: #4a9a70; }
+.theme-christmas .coin--ruby { fill: #d54b5b; }
+.theme-christmas .coin--pirates { fill: var(--winter-night); stroke: var(--ice-blue); }
+.theme-christmas .coin--horseshoe { fill: var(--ice-blue); stroke: var(--candle); }
+.theme-christmas .coin--blank { fill: var(--snow); }
+.theme-christmas .flip__shadow { fill: rgba(16, 40, 59, .42); }
+.theme-christmas .minimap__land { fill: var(--frost); stroke: var(--frost); }
+.theme-christmas .minimap__x { stroke: var(--cranberry); }
+.theme-christmas .money__coin { fill: var(--candle); stroke: var(--ink); }
+.theme-christmas .money__bill { fill: var(--spruce); stroke: var(--ink); }
+
+/* The seasonal art uses clean silhouettes and a small warm glow. */
+.theme-christmas .art-piece { pointer-events: none; }
+.theme-christmas .art-ship { filter: drop-shadow(0 1px 2px rgba(8, 24, 32, .5)); }
+.theme-christmas .map__port { filter: drop-shadow(0 0 3px rgba(242, 200, 110, .42)); }
+.theme-christmas .art-balloon {
+  animation: christmas-float 2.6s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.theme-christmas .endscreen { background: rgba(10, 25, 37, .68); }
+.theme-christmas .endscreen__coin { filter: drop-shadow(0 0 2rem var(--candle)); }
+.theme-christmas .endscreen--lost .endscreen__coin { filter: drop-shadow(0 0 2rem var(--ice-bright)); }
+.theme-christmas .goal__ring { fill: rgba(242, 200, 110, .28); stroke: var(--candle); }
+
+/* Snow-white die with deep spruce pips. */
+.theme-christmas .die__cube { --die-body: #dceceb; }
+.theme-christmas .die .die__cube .die__face {
+  background: radial-gradient(circle at 35% 30%, #fff, var(--snow) 62%, #b8d2d3);
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .72), 0 0 9px rgba(237, 246, 245, .35);
+}
+.theme-christmas .die__pip {
+  background: var(--spruce);
+  border: 2px solid var(--ink);
+  box-shadow: inset 1px 1px 0 rgba(237, 246, 245, .45);
+}
+
+@keyframes christmas-float {
+  from { transform: translateY(-3px) rotate(-1deg); }
+  to { transform: translateY(3px) rotate(1deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-christmas .art-balloon { animation: none; }
+}

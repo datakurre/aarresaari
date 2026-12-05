@@ -33,12 +33,13 @@ Pages deploy run the same commands on every push to `main`.
 
 ## Themes
 
-Two themes ship today: pirate (default) and moon. Each theme has its own folder:
+Three themes ship today: pirate (default), moon, and Christmas. Each theme has its own folder:
 
 | Theme | Art | Music and sound | Menu coin | Coin faces |
 |---|---|---|---|---|
 | pirate | `static/art/` (SVG) | `static/audio/` | `static/menu/coin-pirate.webp` | `static/coins/faces/pirate-*.webp` |
 | moon | `static/themes/moon/` (SVG) | `static/themes/moon/audio/` | `static/menu/coin-moon.webp` | `static/coins/faces/moon-*.webp` |
+| christmas | `static/themes/christmas/` (SVG) | `static/themes/christmas/audio/` | `static/menu/coin-christmas.webp` | `static/coins/faces/christmas-*.webp` |
 
 ### Checklist for a new theme
 
@@ -81,6 +82,18 @@ Two themes ship today: pirate (default) and moon. Each theme has its own folder:
   backdrop into `static/menu/` (512×512 coins, under 90 KB each).
 - **Art pilot:** `tools/art/blender/build.sh [samples]` (island, port, walking party). Not
   used in the game; see the pilot report in its README.
+- **FLUX illustrations (OpenRouter):** For consistent game style, pass `static/menu/backdrop.webp`
+  as an image reference for palette and texture, and reuse a stable style description:
+  muted sea-glass teal, parchment ochre, dark-brown ink outlines, subtle antique print grain
+  and vignetted edges. Change the scene description, not the style block; for a series, also
+  reference an earlier generated image. Keep art text-free and follow the no-third-party-IP
+  rule. Use the OpenRouter Images API (`POST /api/v1/images`) for image-only models. The
+  dated `black-forest-labs/flux-3-1-image-20261203` alias resolved to canonical model
+  `black-forest-labs/flux-3-1-image`; check the model catalog if it changes. This FLUX
+  endpoint does not advertise seed support, so exact reproduction is not guaranteed. Save a
+  `<name>.generation.json` sidecar with the prompt, model, parameters, reference paths, and
+  `seed: null`. This endpoint accepts PNG or JPEG output, not WebP; convert with `cwebp` if
+  WebP is needed. Never store API credentials in the config, prompt, or sidecar.
 - **Music (pirate):** `tools/music/build.sh` regenerates `static/audio/` from scratch.
   `tools/music/shanty/build.sh` renders the shanty tracks.
 - **Music (moon):** `tools/music/moon/`.

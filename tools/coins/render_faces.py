@@ -255,7 +255,7 @@ def lathe(c, r1, k=220, amp=0.35):
 def gem_coin(theme, cut, color, ior, deco, density=20.0):
     pirate = theme == "pirate"
     c = Coin()
-    base = GOLD if pirate else SILVER
+    base = GOLD if theme in ("pirate", "christmas") else SILVER
     c.beads(0.815, 60 if pirate else 72, 0.017, 0.03)
     if not pirate:
         c.star_ring(0.735, 16, 0.035, 0.03)
@@ -325,6 +325,15 @@ def skull_bones(c, cy=0.02, h=0.05, s=1.0):
 def design(name):
     th, kind = name.split("-", 1)
     pirate = th == "pirate"
+    christmas = th == "christmas"
+
+    if kind in ("topaz", "emerald", "ruby") and christmas:
+        cut, col, ior, deco = {
+            "topaz": ("round", srgb("#f2c86e"), 1.62, "rays"),
+            "emerald": ("octagon", srgb("#4a9a70"), 1.58, "stars"),
+            "ruby": ("oval", srgb("#b63c50"), 1.77, "petals"),
+        }[kind]
+        return gem_coin(th, cut, col, ior, deco, 8.0 if kind == "emerald" else 14.0)
 
     if kind in ("topaz", "emerald", "ruby") and pirate:
         cut, col, ior, deco = {
@@ -352,6 +361,34 @@ def design(name):
         skull_bones(c, cy=0.0, s=1.08)
         c.layer(1, soft(ch + 0.004) * (c.h < -0.02))
         return c, {"base": DARK, 1: enamel(srgb("#c21d34"), 0.25)}
+
+    if kind == "pirates" and christmas:
+        c = Coin(rim_h=0.05)
+        c.star_ring(0.82, 24, 0.025, 0.025)
+        field = R < 0.75
+        c.h = np.where(field, -0.012, c.h)
+        flake = np.zeros_like(X)
+        for i in range(6):
+            a = i * math.pi / 3
+            ux, uy = math.cos(a), math.sin(a)
+            nx, ny = -uy, ux
+            arm = sd_capsule(0, 0, 0.52 * ux, 0.52 * uy, 0.027)
+            flake = np.maximum(flake, plateau(arm, 0.052, 0.018))
+            for rr in (0.27, 0.40):
+                bx, by = rr * ux, rr * uy
+                for side in (-1, 1):
+                    branch = sd_capsule(bx, by, bx - side * 0.105 * ux + 0.105 * nx,
+                                        by - side * 0.105 * uy + 0.105 * ny, 0.016)
+                    flake = np.maximum(flake, plateau(branch, 0.04, 0.012))
+        c.raise_(flake - 0.012)
+        # A low cranberry ring and navy enamel field surround the raised flake.
+        ring = np.maximum(R - 0.76, 0.70 - R)
+        c.carve(ring, 0.024, 0.006)
+        c.layer(0, blur((flake > 0.002).astype(np.float32), 1))
+        c.layer(1, blur((field & (flake < 0.002)).astype(np.float32), 1))
+        c.layer(2, soft(ring + 0.004) * (c.h < -0.015))
+        return c, {"base": DARK_SILVER, 0: dict(SILVER, rough=0.2),
+                   1: enamel(srgb("#17384c"), 0.16), 2: enamel(srgb("#b63c50"), 0.2)}
 
     if kind == "pirates":  # moon comet
         c = Coin(rim_h=0.05)
@@ -401,6 +438,31 @@ def design(name):
 
     if kind == "horseshoe":
         c = Coin()
+        if christmas:
+            c.star_ring(0.815, 20, 0.03, 0.03)
+            field = R < 0.77
+            c.h = np.where(field, -0.012, c.h)
+            snowflake = np.zeros_like(X)
+            for i in range(6):
+                a = i * math.pi / 3
+                ux, uy = math.cos(a), math.sin(a)
+                nx, ny = -uy, ux
+                snowflake = np.maximum(
+                    snowflake,
+                    plateau(sd_capsule(0, 0, 0.52 * ux, 0.52 * uy, 0.032), 0.07, 0.022),
+                )
+                for side in (-1, 1):
+                    snowflake = np.maximum(
+                        snowflake,
+                        plateau(sd_capsule(0.29 * ux, 0.29 * uy,
+                                           0.18 * ux + side * 0.11 * nx,
+                                           0.18 * uy + side * 0.11 * ny, 0.018), 0.045, 0.014),
+                    )
+            c.raise_(snowflake - 0.012)
+            c.layer(0, blur((snowflake > 0.002).astype(np.float32), 1))
+            c.layer(1, blur((field & (snowflake < 0.002)).astype(np.float32), 1))
+            return c, {"base": GOLD_BRIGHT, 0: dict(SILVER, rough=0.16),
+                       1: enamel(srgb("#285b70"), 0.16)}
         if pirate:
             c.beads(0.815, 60, 0.017, 0.03)
         else:
@@ -460,6 +522,14 @@ def design(name):
             lathe(c, 0.86, k=300, amp=0.15)
             c.detail += 0.5 * value_noise(60, 3)
             return c, {"base": PEWTER}
+        if christmas:
+            c = Coin(rim_h=0.05)
+            c.star_ring(0.815, 24, 0.025, 0.025)
+            field = R < 0.77
+            c.h = np.where(field, -0.008 + 0.012 * value_noise(34, 24), c.h)
+            c.detail += 0.45 * value_noise(110, 25) * field
+            c.layer(1, blur(field.astype(np.float32), 1))
+            return c, {"base": SILVER, 1: enamel(srgb("#dceceb"), 0.28)}
         c = Coin(rim_h=0.05)
         c.star_ring(0.815, 24, 0.025, 0.025)
         field = R < 0.775
@@ -492,6 +562,19 @@ def design(name):
         c.raise_(chisel(sd, 0.10, 0.24))
         c.raise_(plateau(sd_circle(0, 0, 0.07), 0.12, 0.07))
         return c, {"base": dict(GOLD_BRIGHT, color=srgb("#f2cf6a"), rough=0.24)}
+
+    if kind == "treasure" and christmas:
+        c = Coin(rim_in=0.88, rim_h=0.06)
+        c.beads(0.84, 72, 0.015, 0.028)
+        c.star_ring(0.76, 16, 0.028, 0.032)
+        sunburst(c, 0.45, 0.70, 28, 0.018)
+        star = star_pts(0, 0.02, 5, 0.48, 0.23, rot=math.pi / 2)
+        c.gem(star, 0, 0.02, srgb("#4a9a70"), 1.58, kind="star", foil=0,
+              density=8.0, z=0.04, crown=0.07, pav=0.07, seat=0.06, lip=0.06, bezel_w=0.04)
+        # A small candle-gold cabochon marks the heart of the winter star.
+        c.gem(round_outline(0.10, 12), 0, 0.02, srgb("#f2c86e"), 1.62,
+              kind="cabochon", setting=False, density=4.0, z=0.125, crown=0.04, pav=0.01)
+        return c, {"base": dict(GOLD_BRIGHT, color=srgb("#f2c86e"), rough=0.22), 0: SILVER}
 
     if kind == "treasure" and pirate:
         c = Coin(rim_in=0.88, rim_h=0.06)
@@ -560,7 +643,8 @@ def design(name):
 
 ALL = ["pirate-topaz", "pirate-emerald", "pirate-ruby", "pirate-pirates", "pirate-horseshoe", "pirate-blank",
        "pirate-treasure", "moon-silver", "moon-gold", "moon-ruby", "moon-emerald", "moon-pirates", "moon-horseshoe",
-       "moon-blank", "moon-treasure"]
+       "moon-blank", "moon-treasure", "christmas-topaz", "christmas-emerald", "christmas-ruby",
+       "christmas-pirates", "christmas-horseshoe", "christmas-blank", "christmas-treasure"]
 
 
 # --------------------------------------------------------------------------

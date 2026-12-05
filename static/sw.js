@@ -3,13 +3,10 @@
 // online; the cache is only an offline fallback. (The map seed comes from
 // Math.random() at page load, so even an offline reload draws a new map.)
 //
-// Install precaches only SHELL (page, manifest, icons, art and menu images)
-// plus the hashed JS/CSS entry that index.html links. Audio (.ogg/.m4a) is
-// never precached: src/audio.js asks for one format only, and each file it
-// asks for is stored on first use and then served cache first, so a theme
-// already played keeps its sounds offline. Bump CACHE whenever a file under
-// static/ is added, renamed or changed, audio included.
-var CACHE = 'aarrekartta-v15';
+// Install precaches the shell, all map/menu art, and the Christmas soundtrack.
+// Pirate and moon audio still cache on first use. Bump CACHE whenever a file
+// under static/ is added, renamed or changed, including audio.
+var CACHE = 'aarrekartta-v16';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
@@ -76,9 +73,61 @@ var SHELL = [
   'coins/faces/pirate-ruby-256.webp',
   'coins/faces/pirate-topaz-256.webp',
   'coins/faces/pirate-treasure-256.webp',
+  'coins/faces/christmas-blank.webp',
+  'coins/faces/christmas-emerald.webp',
+  'coins/faces/christmas-horseshoe.webp',
+  'coins/faces/christmas-pirates.webp',
+  'coins/faces/christmas-ruby.webp',
+  'coins/faces/christmas-topaz.webp',
+  'coins/faces/christmas-treasure.webp',
+  'coins/faces/christmas-blank-256.webp',
+  'coins/faces/christmas-emerald-256.webp',
+  'coins/faces/christmas-horseshoe-256.webp',
+  'coins/faces/christmas-pirates-256.webp',
+  'coins/faces/christmas-ruby-256.webp',
+  'coins/faces/christmas-topaz-256.webp',
+  'coins/faces/christmas-treasure-256.webp',
   'menu/backdrop.webp',
   'menu/coin-moon.webp',
   'menu/coin-pirate.webp',
+  'menu/coin-christmas.webp',
+  'themes/christmas/audio/music-menu.ogg',
+  'themes/christmas/audio/music-menu.m4a',
+  'themes/christmas/audio/music-main.ogg',
+  'themes/christmas/audio/music-main.m4a',
+  'themes/christmas/audio/music-treasure.ogg',
+  'themes/christmas/audio/music-treasure.m4a',
+  'themes/christmas/audio/music-tension.ogg',
+  'themes/christmas/audio/music-tension.m4a',
+  'themes/christmas/audio/sfx-dice-roll.ogg',
+  'themes/christmas/audio/sfx-dice-roll.m4a',
+  'themes/christmas/audio/sfx-coin-flip.ogg',
+  'themes/christmas/audio/sfx-coin-flip.m4a',
+  'themes/christmas/audio/sfx-coin-gain.ogg',
+  'themes/christmas/audio/sfx-coin-gain.m4a',
+  'themes/christmas/audio/sfx-snowstorm.ogg',
+  'themes/christmas/audio/sfx-snowstorm.m4a',
+  'themes/christmas/audio/sfx-balloon.ogg',
+  'themes/christmas/audio/sfx-balloon.m4a',
+  'themes/christmas/audio/sfx-win-fanfare.ogg',
+  'themes/christmas/audio/sfx-win-fanfare.m4a',
+  'themes/christmas/balloon.svg',
+  'themes/christmas/coin-back.svg',
+  'themes/christmas/coin-pirates.svg',
+  'themes/christmas/coin-treasure.svg',
+  'themes/christmas/coin-treasuremap.svg',
+  'themes/christmas/compass-rose.svg',
+  'themes/christmas/frame.svg',
+  'themes/christmas/frame.webp',
+  'themes/christmas/island-palm.svg',
+  'themes/christmas/island-rocky.svg',
+  'themes/christmas/island-small.svg',
+  'themes/christmas/party-walk.svg',
+  'themes/christmas/port-fort.svg',
+  'themes/christmas/port-town.svg',
+  'themes/christmas/sea-tile.svg',
+  'themes/christmas/ship.svg',
+  'themes/christmas/theme.css',
   'themes/moon/balloon-star.svg',
   'themes/moon/balloon.svg',
   'themes/moon/board-sea.svg',

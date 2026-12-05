@@ -38,7 +38,7 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 .map__veil { fill: rgba(30, 24, 20, 0.4); pointer-events: none; animation: fade-in 0.3s ease-out; }
 .map__lit .route { stroke: #ffcc33; stroke-width: 9; }
 
-/* Theme chooser before the first throw: two big coin backs over a darkened
+/* Theme chooser before the first throw: theme coins over a darkened
    map, no text. The shade lets taps through, so the die can still be thrown. */
 .chooser__shade { position: absolute; inset: 0; z-index: 2; background: rgba(8, 6, 4, 0.35) url("../static/menu/backdrop.webp") center / cover; pointer-events: none; animation: fade-in 0.4s ease-out; }
 .chooser { position: absolute; z-index: 4; left: 50%; top: 38%; transform: translateX(-50%); display: flex; gap: min(1.5rem, 4vw); }

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Pre-render each theme's board frame (frame.svg, full of feTurbulence filters)
 # into one WebP for a CSS border-image, so browsers never recompute the noise.
-#   tools/frame/build.sh
+#   tools/frame/build.sh [pirate|moon|christmas ...]
 # Needs nix (chromium, imagemagick, libwebp from nixpkgs).
-# Output: static/art/frame.webp, static/themes/moon/frame.webp
+# Output: static/art/frame.webp and one rendered frame for each theme folder.
 #
 # The SVG is drawn in a square box of CANVAS units at SCALE device pixels per
 # unit. The border-image keeps the corners (128 units square, both themes) at their size
@@ -41,5 +41,16 @@ EOF
   echo "$out: $(stat -c %s "$out") bytes"
 }
 
-render "$root/static/art/frame.svg" 128 "$root/static/art/frame.webp"
-render "$root/static/themes/moon/frame.svg" 128 "$root/static/themes/moon/frame.webp"
+themes=(pirate moon christmas)
+if [[ $# -gt 0 ]]; then themes=("$@"); fi
+for theme in "${themes[@]}"; do
+  case "$theme" in
+    pirate)
+      render "$root/static/art/frame.svg" 128 "$root/static/art/frame.webp"
+      ;;
+    moon|christmas)
+      render "$root/static/themes/$theme/frame.svg" 128 "$root/static/themes/$theme/frame.webp"
+      ;;
+    *) echo "unknown theme frame: $theme" >&2; exit 2 ;;
+  esac
+done

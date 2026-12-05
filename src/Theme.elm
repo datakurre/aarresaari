@@ -1,4 +1,4 @@
-module Theme exposing (Music, Sfx, Theme, all, byName, coinFace, moon, pirate)
+module Theme exposing (Music, Sfx, Theme, all, byName, christmas, coinFace, moon, pirate)
 
 {-| A theme's sounds and flying craft. The game asks the active theme for its
 sound ids and sends them to `src/audio.js`, which plays
@@ -126,6 +126,38 @@ moon =
     }
 
 
+{-| The Joulusaari winter theme: snowy islands, warm cabins, an explorer,
+and original seasonal music and effects in `static/themes/christmas/`.
+-}
+christmas : Theme
+christmas =
+    { name = "christmas"
+    , className = "theme-christmas"
+    , artDir = "../themes/christmas/"
+    , coinBack = "../themes/christmas/coin-back.svg"
+    , seaDecorations = False
+    , music =
+        { menu = "../themes/christmas/audio/music-menu"
+        , mainLoop = "../themes/christmas/audio/music-main"
+        , treasureNear = "../themes/christmas/audio/music-treasure"
+        , tension = "../themes/christmas/audio/music-tension"
+        }
+    , sfx =
+        { diceRoll = "../themes/christmas/audio/sfx-dice-roll"
+        , coinFlip = "../themes/christmas/audio/sfx-coin-flip"
+        , coinGain = "../themes/christmas/audio/sfx-coin-gain"
+        , pirates = "../themes/christmas/audio/sfx-snowstorm"
+        , balloon = "../themes/christmas/audio/sfx-balloon"
+        , winFanfare = "../themes/christmas/audio/sfx-win-fanfare"
+        }
+    , craftArt = "../themes/christmas/balloon.svg"
+    , craftFlight = "../themes/christmas/balloon.svg"
+    , craftBob = 7
+    , coinFaces = Just "christmas"
+    , menuCoin = "../menu/coin-christmas.webp"
+    }
+
+
 {-| The close-up face of a turned coin (relative to `art/`), if the theme has
 one: the treasure map is the theme's `coin-treasuremap.svg`; the others are
 the rendered `coins/faces/<prefix>-<type>.webp`. The moon calls its topaz
@@ -179,7 +211,7 @@ coinRender theme stone =
 -}
 all : List Theme
 all =
-    [ pirate, moon ]
+    [ pirate, moon, christmas ]
 
 
 {-| A theme by its stored name (the pirate theme for anything else).
