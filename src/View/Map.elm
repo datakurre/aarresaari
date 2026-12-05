@@ -1419,19 +1419,30 @@ drawing unit, so every theme's frame.svg shrinks alike.
 -}
 viewFrame : Layout -> Svg msg
 viewFrame lay =
+    -- The frame is a CSS background stretched over a foreignObject, not an
+    -- SVG <image>: frame.svg has no viewBox and relative sizes, and iOS Safari
+    -- sizes an SVG <image> like that from a fallback size, which stretched the
+    -- coin band over half the screen. A CSS box always gives it the right size.
     let
         vb =
             lay.viewBox
 
-        attrs =
-            [ A.class "art-frame", A.preserveAspectRatio "none" ]
-    in
-    if lay.phone then
-        g [ A.transform ("translate(" ++ num vb.x ++ " " ++ num vb.y ++ ") scale(" ++ num phoneFrameScale ++ ")") ]
-            [ art lay.artDir "frame.svg" 0 0 (vb.w / phoneFrameScale) (vb.h / phoneFrameScale) attrs ]
+        ( k, w, h ) =
+            if lay.phone then
+                ( phoneFrameScale, vb.w / phoneFrameScale, vb.h / phoneFrameScale )
 
-    else
-        art lay.artDir "frame.svg" vb.x vb.y vb.w vb.h attrs
+            else
+                ( 1, vb.w, vb.h )
+    in
+    g [ A.transform ("translate(" ++ num vb.x ++ " " ++ num vb.y ++ ") scale(" ++ num k ++ ")") ]
+        [ Svg.foreignObject [ A.x "0", A.y "0", A.width (num w), A.height (num h), A.class "art-frame" ]
+            [ Html.div
+                [ Html.Attributes.class "art-frame__box"
+                , Html.Attributes.style "background-image" ("url(\"art/" ++ lay.artDir ++ "frame.svg\")")
+                ]
+                []
+            ]
+        ]
 
 
 {-| Slots on the board frame for the turned coins: along the top edge, then
