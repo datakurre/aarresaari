@@ -1,4 +1,4 @@
-port module Main exposing (Model, Msg(..), dieMove, dieMoveWith, initModel, main, musicFor, soundsFor, tapMove, tapMoveWith, update, view)
+port module Main exposing (Model, Msg(..), dieKey, dieMove, dieMoveWith, initModel, main, musicFor, soundsFor, tapMove, tapMoveWith, update, view)
 
 {-| Aarrekartta: the Browser.element wiring around `Game`.
 
@@ -23,7 +23,7 @@ import Dict
 import Game exposing (Move(..), Phase(..))
 import Html exposing (Html, div, img, text)
 import Html.Attributes exposing (alt, attribute, class, src, style, tabindex)
-import Html.Events exposing (custom, on, onClick)
+import Html.Events exposing (custom, on, onClick, preventDefaultOn)
 import Html.Lazy
 import Json.Decode as D
 import Process
@@ -596,24 +596,21 @@ updateModel msg model =
             case model.drag of
                 Just d ->
                     let
-                        moved =
-                            abs (x - d.startX) + abs (y - d.startY) >= 24
-
-                        onScreen =
-                            x >= 0 && y >= 0 && x <= model.width && y <= model.height
-
                         released =
                             { model
                                 | drag = Nothing
                                 , dieAt = Just (clampToScreen model ( x - d.grabX, y - d.grabY ))
                             }
                     in
-                    case ( moved && onScreen, dieMove model.game ) of
-                        ( True, Just move ) ->
+                    -- Every release throws: a press that did not move is a click or
+                    -- tap, and a drag released at or past the edge of the screen
+                    -- rolls from the clamped spot instead of being dropped silently.
+                    case dieMove model.game of
+                        Just move ->
                             -- the die rolls in place where it was released
                             play move released
 
-                        _ ->
+                        Nothing ->
                             ( released, Cmd.none )
 
                 Nothing ->
@@ -1102,27 +1099,31 @@ viewDie model =
             else
                 " die-drag--ready"
 
+        -- The die stays focusable while it rolls or the party walks, so the
+        -- keyboard keeps its place between throws; it is only marked disabled.
         keys =
-            case move of
-                Just m ->
-                    [ on "keydown"
-                        (D.field "key" D.string
-                            |> D.andThen
-                                (\k ->
-                                    if k == "Enter" || k == " " then
-                                        D.succeed (Play m)
+            [ preventDefaultOn "keydown"
+                (D.field "key" D.string
+                    |> D.andThen
+                        (\k ->
+                            case dieKey move k of
+                                Just handled ->
+                                    D.succeed handled
 
-                                    else
-                                        D.fail "other key"
-                                )
+                                Nothing ->
+                                    D.fail "other key"
                         )
-                    , tabindex 0
-                    , attribute "role" "button"
-                    , attribute "aria-label" "Raahaa noppa kartalle ja heitä"
-                    ]
+                )
+            , tabindex 0
+            , attribute "role" "button"
+            , attribute "aria-label" "Raahaa noppa kartalle ja heitä"
+            ]
+                ++ (if move == Nothing then
+                        [ attribute "aria-disabled" "true" ]
 
-                Nothing ->
-                    []
+                    else
+                        []
+                   )
     in
     div
         ([ class ("die-drag" ++ state)
@@ -1150,6 +1151,25 @@ viewDie model =
             ++ keys
         )
         [ Html.Lazy.lazy3 viewDice (Maybe.withDefault 1 model.game.lastRoll) model.rolling model.throws ]
+
+
+{-| A key pressed on the focused die, given its legal move (`Nothing` while it
+is busy or has no move). Enter and Space throw, or do nothing when there is
+no move; both keep the browser from acting on them (Space would scroll).
+Any other key (Tab, say) is left to the browser.
+-}
+dieKey : Maybe Move -> String -> Maybe ( Msg, Bool )
+dieKey move key =
+    if key == "Enter" || key == " " then
+        case move of
+            Just m ->
+                Just ( Play m, True )
+
+            Nothing ->
+                Just ( NoOp, True )
+
+    else
+        Nothing
 
 
 {-| The cube (lazy in `viewDie`, so a drag only moves its box).
