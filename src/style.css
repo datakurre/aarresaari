@@ -64,8 +64,9 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 @keyframes coin-squash { to { transform: scaleX(0); } }
 @keyframes coin-unsquash { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-/* Rendered coin faces in the border slots: a small drop shadow on the frame. */
-.slot__face { filter: drop-shadow(1px 1.5px 0 rgba(26, 20, 35, 0.5)); }
+/* Rendered coin faces in the border slots: no filter. View.Map draws a hard
+   shadow disc under each one (the old drop-shadow filter cost a re-raster per
+   slot on older iPads). */
 
 /* An admired border coin: grows out of its slot, holds, shrinks back (timings
    from View.Map.admire). Keyframe percentages cannot use custom properties,

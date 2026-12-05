@@ -1669,8 +1669,14 @@ viewSlots lay coinFace onSlot model flipping =
                             g [ A.class "slot", onClick (onSlot id), Html.Attributes.attribute "data-slot" (String.fromInt id) ]
                                 [ case coinFace stone of
                                     -- the theme's rendered face, framed like the centre reveal
+                                    -- (the small copy, over a hard shadow disc: the face's
+                                    -- coin radius is exactly `slotRadius`; cheaper than a
+                                    -- CSS drop-shadow filter on every slot)
                                     Just face ->
-                                        art "" face (sx - slotRadius * 200 / 184) (sy - slotRadius * 200 / 184) (slotRadius * 400 / 184) (slotRadius * 400 / 184) [ A.class "art-piece slot__face" ]
+                                        g []
+                                            [ circle [ A.cx (num (sx + 1)), A.cy (num (sy + 1.5)), A.r (num slotRadius), A.fill "#1a1423", A.fillOpacity "0.5" ] []
+                                            , art "" (slotFace face) (sx - slotRadius * 200 / 184) (sy - slotRadius * 200 / 184) (slotRadius * 400 / 184) (slotRadius * 400 / 184) [ A.class "art-piece slot__face" ]
+                                            ]
 
                                     Nothing ->
                                         coinDisc lay.artDir sx sy slotRadius stone ""
@@ -1684,6 +1690,21 @@ viewSlots lay coinFace onSlot model flipping =
             order
             (slotPositions lay (List.length order))
         )
+
+
+{-| The small copy of a rendered coin face for the frame slots:
+`coins/faces/<name>.webp` (800 px) becomes `coins/faces/<name>-256.webp`. A
+slot coin is drawn about 35 CSS px wide, so the big render would only cost
+memory (about 2.5 MB decoded each); the coin show and the admired coin keep
+the big one. Other faces (the SVG treasure-map coin) stay as they are.
+-}
+slotFace : String -> String
+slotFace face =
+    if String.contains "coins/faces/" face && String.endsWith ".webp" face then
+        String.dropRight 5 face ++ "-256.webp"
+
+    else
+        face
 
 
 {-| On a treasure-map coin (centre `cx`, `cy`, coin radius `r`): a mini copy

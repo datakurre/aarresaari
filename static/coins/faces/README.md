@@ -50,8 +50,46 @@ Blender 5.2.3 (nixpkgs) with Cycles, built by `tools/coins/render_faces.py`;
 The moon theme's `topaz` role uses `moon-gold.webp`, as `coin-topaz.svg` = `coin-gold.svg`
 there.
 
+## Slot copies (`*-256.webp`)
+
+Each face also has a 256×256 copy, `<theme>-<type>-256.webp`, for the coins in the
+board-frame slots (`View.Map.slotFace`). A slot coin is drawn about 35 CSS px wide,
+about 70 device px on a retina screen, so 256 px is generous; the 800 px render
+decodes to about 2.5 MB of memory each (about 18 MB per theme), which hurt older
+iPads. The 800 px originals are still used for the big coin show after a flip and
+for the admired (8× zoomed) slot coin.
+
+Made from the originals with libwebp 1.6.0 (nixpkgs `libwebp`), same encoder
+settings as above:
+
+```sh
+dwebp <name>.webp -o /tmp/<name>.png
+cwebp -q 85 -alpha_q 90 -m 6 -resize 256 256 /tmp/<name>.png -o <name>-256.webp
+```
+
+| File | Bytes |
+| --- | --- |
+| `pirate-topaz-256.webp` | 15 670 |
+| `pirate-emerald-256.webp` | 12 664 |
+| `pirate-ruby-256.webp` | 12 190 |
+| `pirate-pirates-256.webp` | 10 944 |
+| `pirate-horseshoe-256.webp` | 11 386 |
+| `pirate-blank-256.webp` | 8 078 |
+| `pirate-treasure-256.webp` | 13 800 |
+| `moon-silver-256.webp` | 8 770 |
+| `moon-gold-256.webp` | 13 748 |
+| `moon-ruby-256.webp` | 11 056 |
+| `moon-emerald-256.webp` | 10 938 |
+| `moon-pirates-256.webp` | 10 278 |
+| `moon-horseshoe-256.webp` | 9 866 |
+| `moon-blank-256.webp` | 9 520 |
+| `moon-treasure-256.webp` | 13 996 |
+
+Re-make them whenever `tools/coins/build.sh` re-renders the originals.
+
 ## Use
 
-Show as `<img>` / SVG `<image>` at 800 px or smaller, scaled down. The face and
+Show as `<img>` / SVG `<image>` at 800 px or smaller, scaled down; use the `-256`
+copy when the coin is drawn smaller than about 120 CSS px. The face and
 the back share the same framing, so they can swap at the 90° point of the flip with
 the same box (`x = y = -r·200/184`, `size = r·400/184`).
