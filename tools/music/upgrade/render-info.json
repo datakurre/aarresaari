@@ -1,0 +1,40 @@
+{
+  "song": "Blow the man down (trad.)",
+  "key": "F major",
+  "meter": "6/8",
+  "bpm": "132 (quarter)",
+  "passes": 6,
+  "samples": 2886545,
+  "seconds": 65.45453514739229,
+  "soundfont": "FluidR3_GM2-2.sf2 (Frank Wen, MIT; nixpkgs soundfont-fluid)",
+  "gm_programs": {
+    "ch1": "Recorder (tin-whistle part) = GM 75",
+    "ch2": "Violin (fiddle part) = GM 41",
+    "ch3": "Accordion (melody / third-below harmony) = GM 22",
+    "ch4": "Celesta = GM 9",
+    "ch5": "Accordion (chord stabs) = GM 22",
+    "ch6": "Pad 2 (warm) = GM 90",
+    "ch7": "Acoustic Bass (plucked) = GM 33",
+    "ch10": "GM drum kit (Standard) = GM drums"
+  },
+  "drum_keys": {
+    "bodhran DUM": "41 Low Floor Tom",
+    "bodhran taps": "62 Mute Hi Conga",
+    "shaker": "70 Maracas",
+    "tambourine": "54 Tambourine"
+  },
+  "stem_rms_dbfs": {
+    "lead": -19.9,
+    "chords": -26.9,
+    "bass": -25.9,
+    "drums": -26.1,
+    "sea-wind": -42.1
+  },
+  "stem_peak_dbfs": {
+    "lead": -5.7,
+    "chords": -8.1,
+    "bass": -10.3,
+    "drums": -5.3,
+    "sea-wind": -25.9
+  }
+}

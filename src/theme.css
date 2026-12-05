@@ -75,6 +75,19 @@ html:has(.theme-map, .theme-comic) body {
     var(--paper-grain);
 }
 
+/* Phones (shorter side at most 600px; View.Map.layout uses the same test): the
+   frame is a thin edge, so the vignette only darkens the outermost rim. */
+@media (max-width: 600px), (max-height: 600px) {
+  .app:is(.theme-map, .theme-comic)::after {
+    background:
+      radial-gradient(ellipse 120% 110% at 50% 50%, transparent 72%, rgba(90, 52, 24, 0.2) 90%, rgba(42, 28, 16, 0.4) 100%),
+      radial-gradient(circle at 18% 72%, rgba(140, 92, 40, 0.16) 0 7%, rgba(140, 92, 40, 0.07) 8%, transparent 13%),
+      radial-gradient(circle at 81% 24%, rgba(140, 92, 40, 0.12) 0 5%, rgba(140, 92, 40, 0.05) 6%, transparent 10%),
+      radial-gradient(ellipse 30% 18% at 62% 88%, rgba(120, 80, 30, 0.1), transparent 70%),
+      var(--paper-grain);
+  }
+}
+
 /* ---------- map (SVG) ---------- */
 
 /* Sea: the #seaTile pattern (art/sea-tile.svg, parchment + ink waves); fallback colour here. */

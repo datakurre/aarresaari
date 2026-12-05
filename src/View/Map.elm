@@ -65,14 +65,30 @@ type alias Layout =
     , width : Float
     , height : Float
     , artDir : String
+    , phone : Bool
+    , reserve : { left : Float, top : Float, right : Float, bottom : Float }
     }
 
 
 {-| Lay out the map in a `width` x `height` viewport.
+
+On a phone (shorter side at most 600px) the frame is drawn as a thin edge
+(`phoneFrameScale`) and the coin slots and the purse move off the band into
+the sea strips beyond the drawing's long ends (there is spare sea there on
+any phone-shaped screen), so the drawing grows as large as the short side
+allows. `reserve` is the band kept free from each screen edge (drawing
+units) for the frame and the coin slots: free-spot searches (the die, the
+compass) stay inside it. On a phone only the slot strip (the right one on a
+landscape screen, the top one on a portrait screen) is reserved, so the die
+still finds clean sea in the other strip.
+
 -}
 layout : Float -> Float -> Layout
 layout width height =
     let
+        phone =
+            min width height <= 600
+
         fit rotated =
             let
                 ( mw, mh ) =
@@ -82,21 +98,49 @@ layout width height =
                     else
                         ( Map.width, Map.height )
 
-                -- keep the drawing clear of the frame's coin band and ink rule
+                -- keep the drawing clear of the frame's coin band and ink rule;
+                -- on a phone only the thin frame edge on the short axis, and a
+                -- slot strip beyond the drawing's long ends
+                ( marginX, marginY ) =
+                    if not phone then
+                        ( frameMargin, frameMargin )
+
+                    else if rotated then
+                        ( phoneFrameMargin, phoneSlotStrip )
+
+                    else
+                        ( phoneSlotStrip, phoneFrameMargin )
+
                 s =
-                    max 0.01 (min (width / (mw + 2 * frameMargin)) (height / (mh + 2 * frameMargin)))
+                    max 0.01 (min (width / (mw + 2 * marginX)) (height / (mh + 2 * marginY)))
+
+                spareX =
+                    (width / s - mw) / 2
+
+                spareY =
+                    (height / s - mh) / 2
             in
             { rotated = rotated
             , scale = s
             , viewBox =
-                { x = -(width / s - mw) / 2
-                , y = -(height / s - mh) / 2
+                { x = -spareX
+                , y = -spareY
                 , w = width / s
                 , h = height / s
                 }
             , width = width
             , height = height
             , artDir = ""
+            , phone = phone
+            , reserve =
+                if not phone then
+                    { left = frameMargin, top = frameMargin, right = frameMargin, bottom = frameMargin }
+
+                else if rotated then
+                    { left = phoneFrameMargin, top = spareY, right = phoneFrameMargin, bottom = phoneFrameMargin }
+
+                else
+                    { left = phoneFrameMargin, top = phoneFrameMargin, right = spareX, bottom = phoneFrameMargin }
             }
 
         upright =
@@ -118,6 +162,31 @@ units and its ink rule ends at 39.5).
 frameMargin : Float
 frameMargin =
     40
+
+
+{-| On phones the frame image is drawn at this scale, so its band, ink rule
+and corners shrink to a thin edge (the same factor for every theme's
+frame.svg, so they all stay aligned).
+-}
+phoneFrameScale : Float
+phoneFrameScale =
+    0.5
+
+
+{-| Drawing units kept free around the map for the thin phone frame (its ink
+rule ends at 39.5 x `phoneFrameScale`).
+-}
+phoneFrameMargin : Float
+phoneFrameMargin =
+    20
+
+
+{-| The least sea (drawing units) kept beyond each long end of the drawing on
+a phone for the coin slots and the purse (phone-shaped screens have far more).
+-}
+phoneSlotStrip : Float
+phoneSlotStrip =
+    90
 
 
 {-| Centre line of the frame's coin band, in drawing units from the edge.
@@ -163,7 +232,25 @@ nothing is free enough.
 -}
 freeSpot : Layout -> Map -> List ( Float, Float ) -> Float -> ( Float, Float ) -> ( Float, Float )
 freeSpot lay map avoid radius prefer =
-    landingSpot lay map avoid radius prefer 0
+    let
+        geo =
+            phoneGeometry lay
+
+        dockPx =
+            geo.dock * lay.scale
+
+        ( prefX, prefY ) =
+            prefer
+    in
+    -- on a phone the resting die (wanted bottom left, within thumb reach)
+    -- has a dock of its own: the bottom-left corner of the slot strip, off
+    -- the drawing and kept free of slots
+    if lay.phone && prefX <= dockPx && prefY >= lay.height - dockPx then
+        -- (14px further in: the tilted cube is drawn wider than its box)
+        ( lay.viewBox.x + geo.dock / 2 + 14 / lay.scale, lay.viewBox.y + lay.viewBox.h - geo.dock / 2 - 14 / lay.scale )
+
+    else
+        landingSpot lay map avoid radius prefer 0
 
 
 {-| Like `freeSpot`, but a `seed` picks among the few best free spots near
@@ -176,15 +263,34 @@ landingSpot lay map avoid radius ( prefX, prefY ) seed =
         stepPx =
             24
 
-        -- keep off the viewport edge and the frame's coin band
-        edge =
-            radius + 12 + frameMargin * lay.scale
+        -- keep off the viewport edge, the frame and the coin slots
+        edge side =
+            -- at least 20px: the die keeps clear of the mute button
+            radius + 12 + max 20 (side * lay.scale)
+
+        ( edgeL, edgeR ) =
+            ( edge lay.reserve.left, edge lay.reserve.right )
+
+        ( edgeT, edgeB ) =
+            ( edge lay.reserve.top, edge lay.reserve.bottom )
+
+        -- on a phone the purse sits in an unreserved corner of the sea
+        purse =
+            if lay.phone then
+                let
+                    geo =
+                        phoneGeometry lay
+                in
+                [ ( geo.pileX - toFloat (geo.pileCols - 1) * pileColumnGap / 2, geo.pileY - 30 ) ]
+
+            else
+                []
 
         need =
             (radius + 14) / lay.scale
 
         points =
-            List.map (nodeXY lay) (Map.nodeList map) ++ avoid
+            List.map (nodeXY lay) (Map.nodeList map) ++ avoid ++ purse
 
         segments =
             map.edges
@@ -206,10 +312,10 @@ landingSpot lay map avoid radius ( prefX, prefY ) seed =
                 map.landmasses
 
         columns =
-            List.range 0 (floor ((lay.width - 2 * edge) / stepPx))
+            List.range 0 (floor ((lay.width - edgeL - edgeR) / stepPx))
 
         rows =
-            List.range 0 (floor ((lay.height - 2 * edge) / stepPx))
+            List.range 0 (floor ((lay.height - edgeT - edgeB) / stepPx))
 
         candidates =
             List.concatMap
@@ -218,10 +324,10 @@ landingSpot lay map avoid radius ( prefX, prefY ) seed =
                         (\r ->
                             let
                                 px =
-                                    edge + toFloat c * stepPx
+                                    edgeL + toFloat c * stepPx
 
                                 py =
-                                    edge + toFloat r * stepPx
+                                    edgeT + toFloat r * stepPx
 
                                 u =
                                     ( lay.viewBox.x + px / lay.scale, lay.viewBox.y + py / lay.scale )
@@ -653,7 +759,7 @@ view config =
         , viewFlyMode lay game config flyLinks
         , viewFlyable lay game config flyLinks
         , viewBalloon lay game config.craft config.flight
-        , art lay.artDir "frame.svg" vb.x vb.y vb.w vb.h [ A.class "art-frame", A.preserveAspectRatio "none" ]
+        , viewFrame lay
         , viewSlots lay game config.flipping
         , viewCoinShow lay config.themeArt game config.flipping
         , viewMoney lay game.money config.moneyDrop
@@ -1199,12 +1305,204 @@ slotRadius =
     16
 
 
+{-| The board frame over the whole viewport. On a phone it is drawn at
+`phoneFrameScale`, a thin edge; the image keeps one frame unit per (scaled)
+drawing unit, so every theme's frame.svg shrinks alike.
+-}
+viewFrame : Layout -> Svg msg
+viewFrame lay =
+    let
+        vb =
+            lay.viewBox
+
+        attrs =
+            [ A.class "art-frame", A.preserveAspectRatio "none" ]
+    in
+    if lay.phone then
+        g [ A.transform ("translate(" ++ num vb.x ++ " " ++ num vb.y ++ ") scale(" ++ num phoneFrameScale ++ ")") ]
+            [ art lay.artDir "frame.svg" 0 0 (vb.w / phoneFrameScale) (vb.h / phoneFrameScale) attrs ]
+
+    else
+        art lay.artDir "frame.svg" vb.x vb.y vb.w vb.h attrs
+
+
 {-| Slots on the board frame for the turned coins: along the top edge, then
 down the right edge (leaving the bottom right for the money), then down the
 left edge (leaving the bottom left for the die), then a second row.
 -}
 slotPositions : Layout -> Int -> List ( Float, Float )
 slotPositions lay count =
+    if lay.phone then
+        List.take count (phoneSlots lay)
+
+    else
+        bandSlots lay count
+
+
+{-| Where the coin slots and the purse go on a phone: in the sea strips
+beyond the drawing's long ends (top and bottom on a portrait screen, left
+and right on a landscape one). The slots fill the top / right strip first
+and spill into the other one (the die's) only when it is full. The first slot line is about 50px in from the
+screen edge, clear of a notch or a rounded corner; the purse pile sits in the
+bottom-right corner, its columns wrapping into rows that fit the strip; the
+bottom-left corner (a square as wide as the strip, `dock`) is the resting
+die's.
+-}
+phoneGeometry :
+    Layout
+    ->
+        { strip : Float
+        , inset : Float
+        , lines : Int
+        , corner : Float
+        , muteEnd : Float
+        , pileX : Float
+        , pileY : Float
+        , pileCols : Int
+        , pileRows : Int
+        , pileLeft : Float
+        , pileTop : Float
+        , dock : Float
+        }
+phoneGeometry lay =
+    let
+        s =
+            lay.scale
+
+        vb =
+            lay.viewBox
+
+        strip =
+            if lay.rotated then
+                -lay.viewBox.y
+
+            else
+                -lay.viewBox.x
+
+        inset =
+            min (50 / s) (strip / 2)
+
+        pileX =
+            vb.x + vb.w - inset
+
+        pileY =
+            if lay.rotated then
+                vb.y + vb.h - inset
+
+            else
+                vb.y + vb.h - 34 / s
+
+        pileCols =
+            if lay.rotated then
+                clamp 1 10 (floor (vb.w * 0.55 / pileColumnGap))
+
+            else
+                clamp 1 10 (floor ((strip - inset - 16) / pileColumnGap) + 1)
+
+        pileRows =
+            (10 + pileCols - 1) // pileCols
+    in
+    { strip = strip
+    , inset = inset
+    , lines = max 1 (floor ((strip - inset - slotRadius - 4) / slotGap) + 1)
+    , corner = 30 / s
+    , muteEnd = 60 / s + slotRadius
+    , pileX = pileX
+    , pileY = pileY
+    , pileCols = pileCols
+    , pileRows = pileRows
+    , pileLeft = pileX - toFloat (pileCols - 1) * pileColumnGap - 16
+    , pileTop = pileY - toFloat (pileRows - 1) * pileRowGap - 63 - 6 - 30
+    , dock = strip
+    }
+
+
+pileColumnGap : Float
+pileColumnGap =
+    38
+
+
+pileRowGap : Float
+pileRowGap =
+    80
+
+
+slotGap : Float
+slotGap =
+    slotRadius * 2 + 6
+
+
+phoneSlots : Layout -> List ( Float, Float )
+phoneSlots lay =
+    let
+        geo =
+            phoneGeometry lay
+
+        vb =
+            lay.viewBox
+
+        along from to =
+            List.range 0 (max -1 (floor ((to - from) / slotGap)))
+                |> List.map (\i -> from + toFloat i * slotGap)
+
+        -- stop short of the purse where a line runs into it
+        clearOfPile across =
+            across + slotRadius < geo.pileTop
+
+        at i =
+            geo.inset + toFloat i * slotGap
+
+        -- the slot strip (top / right), line by line from the screen edge
+        primary i =
+            if lay.rotated then
+                along (vb.x + geo.muteEnd) (vb.x + vb.w - geo.corner)
+                    |> List.map (\x -> ( x, vb.y + at i ))
+
+            else
+                let
+                    x =
+                        vb.x + vb.w - at i
+
+                    end =
+                        if x + slotRadius < geo.pileLeft then
+                            vb.y + vb.h - geo.corner
+
+                        else
+                            geo.pileTop - slotRadius - 6
+                in
+                along (vb.y + geo.corner) end |> List.map (\y -> ( x, y ))
+
+        -- only if that is full: the die's strip, between the mute button or
+        -- the die's dock and the purse
+        overflow i =
+            if lay.rotated then
+                let
+                    y =
+                        vb.y + vb.h - at i
+
+                    end =
+                        if clearOfPile y then
+                            vb.x + vb.w - geo.corner
+
+                        else
+                            geo.pileLeft - slotRadius - 6
+                in
+                along (vb.x + geo.dock + slotRadius + 6) end |> List.map (\x -> ( x, y ))
+
+            else
+                along (vb.y + geo.muteEnd) (vb.y + vb.h - geo.dock - slotRadius - 6)
+                    |> List.map (\y -> ( vb.x + at i, y ))
+
+        lines =
+            List.range 0 (geo.lines - 1)
+    in
+    List.concatMap primary lines ++ List.concatMap overflow lines
+
+
+{-| The slots in the wide frame band (tablets and desktops).
+-}
+bandSlots : Layout -> Int -> List ( Float, Float )
+bandSlots lay count =
     let
         vb =
             lay.viewBox
@@ -1286,11 +1584,22 @@ viewMoney lay money dropFrom =
         vb =
             lay.viewBox
 
+        geo =
+            phoneGeometry lay
+
         baseX =
-            vb.x + vb.w - 80
+            if lay.phone then
+                geo.pileX
+
+            else
+                vb.x + vb.w - 80
 
         baseY =
-            vb.y + vb.h - bandCentre
+            if lay.phone then
+                geo.pileY
+
+            else
+                vb.y + vb.h - bandCentre
 
         coinAt i =
             let
@@ -1300,7 +1609,13 @@ viewMoney lay money dropFrom =
                 level =
                     modBy 10 i
             in
-            ( baseX - toFloat column * 38, baseY - toFloat level * 7 )
+            if lay.phone then
+                ( baseX - toFloat (modBy geo.pileCols column) * pileColumnGap
+                , baseY - toFloat level * 7 - toFloat (column // geo.pileCols) * pileRowGap
+                )
+
+            else
+                ( baseX - toFloat column * pileColumnGap, baseY - toFloat level * 7 )
 
         coins amount =
             min 100 (amount // 100)
@@ -1317,8 +1632,24 @@ viewMoney lay money dropFrom =
 
         drawBill cls i =
             Svg.rect
-                [ A.x (num (baseX - 420))
-                , A.y (num (baseY - 8 - toFloat i * 6))
+                [ A.x
+                    (num
+                        (if lay.phone then
+                            baseX - 22
+
+                         else
+                            baseX - 420
+                        )
+                    )
+                , A.y
+                    (num
+                        (if lay.phone then
+                            geo.pileTop + 12 - toFloat i * 6
+
+                         else
+                            baseY - 8 - toFloat i * 6
+                        )
+                    )
                 , A.width "44"
                 , A.height "18"
                 , A.rx "2"
