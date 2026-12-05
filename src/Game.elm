@@ -19,13 +19,11 @@ module Game exposing
     , isWon
     , maxTurns
     , moveOptions
-    , reachableRoutes
     , revealStone
     , rollDie
     , seaCost
     , startMoney
     , tryMove
-    , walkPaths
     )
 
 {-| Pure game core of Aarrekartta: a single-player, Caribbean pirate
@@ -36,8 +34,7 @@ Turn flow for the UI: `moveOptions model` lists every legal move; feed the
 chosen one to `applyMove`. A rolling move (`Throw`, `SailFree`) starts a
 `Walking` phase: the player picks one of `destinations model` and `WalkTo id`
 walks its whole path (`destinationPath`); a thrown walk cannot be stopped
-early. `log` holds
-Finnish event messages, newest first.
+early. `log` holds Finnish event messages, newest first.
 
 
 ## Deviations from the Afrikan tähti rules (RulesPal numbers used)
@@ -56,37 +53,29 @@ Finnish event messages, newest first.
     their coins face down); a turned coin is gone, so no coin is turned
     twice. Buying a coin for 100 and "roll 4-6 to turn it" are dropped:
     every move's end already turns the coin.
-  - Movement: `Throw` rolls the die and the game lists the DESTINATIONS
-    exactly that many steps away along a simple path (no node twice in a
-    walk, so no reversing). The player picks one and the piece walks its
-    whole path (`WalkTo`); there are no choices on the way. Each destination
-    has one path: the first one found in the map's route order, so it is
-    deterministic. Named places (red dots, starts, specials) and swamp dots
-    do NOT stop a walk: it passes through them, and only the node where the
-    walk ends counts (coin, trap, bounty, win). The only early end is a dead
-    end: if no path of the full length exists (the route is blocked, e.g. a
-    broke player cannot take to the sea), the longest possible paths are
-    offered. At a named place the path keeps to the walk's transport.
-  - RULE CHANGE (Aarrekartta): TRANSPORT SWITCH AT A PORT. A walk keeps the
-    transport (land or sea) of its first step, but at a port it passes it
-    switches to the other one when its own transport cannot use the
-    remaining steps (so a throw is not wasted on a small island). Path dots
-    only have routes of one kind, so switching is only possible at a port;
-    leaving the port by sea costs the sea fee.
+  - Movement: `Throw` rolls the die and the game lists every DESTINATION
+    the player can reach with UP TO that many steps along simple paths (no
+    node twice in a walk). The player taps one and the piece walks the whole
+    path there (`WalkTo`); there are no choices on the way. Each destination
+    has one path: a shortest one, the first found in the map's route order,
+    so it is deterministic. Named places (red dots, starts, specials) and
+    swamp dots do not stop a walk; only the node where it ends counts (coin,
+    trap, bounty, win). A walk may switch between land and sea at a port it
+    passes (path dots only have routes of one kind).
   - Sea fee: 100, charged whenever a walk leaves a port by sea (the start
     port or one it passes); without 100 € a walk cannot take to the sea
     there. Continuing from a sea dot on a later turn is free.
-  - RULE CHANGE (Aarrekartta): FULL WALK ALWAYS. If the purse cannot pay for a
-    path of the full die value (e.g. 0 € on a small island), the sea fee is
-    waived for that walk, so every throw walks its full value.
   - No money (< 100) at a port with sea routes: `SailFree` lets you sail up
     to 2 sea steps without rolling or paying (the RulesPal "move 2 spaces"
     rule): its destinations are 1 or 2 sea steps away.
   - Air: hot-air balloon ("ilmapallo") from a port to an air-linked port for
     500, no die. Air routes are sparse and only between ports. The coin at the
     landing port is turned too.
-  - Horseshoe: no race in single player, so it is a clue: it reveals the
-    identity of one random still-hidden coin (stored in `known`).
+  - TreasureMap → TREASURE MAP (Aarrekartta): no race in single player, so the
+    horseshoe coin is a treasure map: turning it reveals where the treasure
+    lies (its node is stored in `known`; the map shows an X there and the
+    coin face shows a mini map with the X). If the treasure has already been
+    found, the map is a keepsake with no effect.
   - Merirosvot (pirates, the old robber): take all your money.
   - Port Royal: +500 on the first arrival only.
   - Cartagena: gems found there pay double.
@@ -181,7 +170,6 @@ type alias Step =
   - `remaining`: steps still allowed.
   - `transport`: the kind of the last step (a free sail is `Sea` from the start).
   - `path`: nodes of this walk, newest first; the last one is where it began.
-  - `feeWaived`: the sea is free on this walk (see the sea fee rule).
 
 -}
 type alias Walk =
@@ -189,7 +177,6 @@ type alias Walk =
     , remaining : Int
     , transport : Maybe Transport
     , path : List Int
-    , feeWaived : Bool
     }
 
 
@@ -407,25 +394,18 @@ walkTransports model walk =
     if walk.roll == Nothing then
         [ Sea ]
 
-    else if Map.isStop (currentKind model) && model.money < seaCost && not walk.feeWaived then
+    else if Map.isStop (currentKind model) && model.money < seaCost then
         [ Land ]
 
     else
         [ Land, Sea ]
 
 
-{-| Land and sea neighbours of a node.
+{-| The legal next steps of a walk: adjacent nodes along a usable transport,
+not yet walked, while steps remain.
 -}
-surfaceNeighbours : Map -> Int -> List Int
-surfaceNeighbours map node =
-    Map.neighbours Land node map ++ Map.neighbours Sea node map
-
-
-{-| Adjacent nodes the walk may physically step to (right transport, not yet
-walked).
--}
-rawSteps : Model -> Walk -> List Step
-rawSteps model walk =
+stepsOf : Model -> Walk -> List Step
+stepsOf model walk =
     if walk.remaining <= 0 then
         []
 
@@ -448,161 +428,42 @@ rawSteps model walk =
                 []
 
 
-{-| Can a walk standing on `node` (with `path` walked, `left` steps to go and
-`money` in the purse) still use all its steps along a simple path? Named
-places and swamp dots do not stop a walk; leaving a port by sea needs (and
-spends) the sea fee.
--}
-completes : Map -> Int -> List Int -> Int -> Int -> Bool
-completes map money path node left =
-    let
-        atPort =
-            Map.getNode node map |> Maybe.map (.kind >> Map.isStop) |> Maybe.withDefault False
-
-        onward transport =
-            Map.neighbours transport node map |> List.filter (\n -> not (List.member n path))
-
-        byLand =
-            onward Land |> List.any (\n -> completes map money (n :: path) n (left - 1))
-
-        bySea =
-            if atPort && money < seaCost then
-                False
-
-            else
-                onward Sea
-                    |> List.any
-                        (\n ->
-                            completes map
-                                (if atPort then
-                                    money - seaCost
-
-                                 else
-                                    money
-                                )
-                                (n :: path)
-                                n
-                                (left - 1)
-                        )
-    in
-    left <= 0 || byLand || bySea
-
-
-{-| The legal next steps: those from which the walk can still use every
-remaining step. At a named place passed mid-walk these are all the routes
-leaving it on the walk's transport; the other transport only when the walk's
-own cannot use the remaining steps. Only when no step can finish (the route
-is blocked) are the plain adjacent steps offered, and the walk ends where it gets stuck. A free
-sail is "up to 2", so any adjacent sea step is fine there.
--}
-stepsOf : Model -> Walk -> List Step
-stepsOf model walk =
-    let
-        raw =
-            rawSteps model walk
-
-        full =
-            List.filter (\s -> completes model.map (moneyAfter s) (s.node :: walk.path) s.node (walk.remaining - 1)) raw
-
-        moneyAfter s =
-            if walk.feeWaived then
-                -- the sea is free on this walk: plenty for any port
-                seaCost * 100
-
-            else if s.transport == Sea && Map.isStop (currentKind model) then
-                model.money - seaCost
-
-            else
-                model.money
-
-        -- at a port mid-walk, keep to the walk's transport when that works
-        sameKind =
-            List.filter (\s -> Just s.transport == walk.transport) full
-    in
-    if List.isEmpty full || walk.roll == Nothing then
-        raw
-
-    else if List.isEmpty sameKind then
-        full
-
-    else
-        sameKind
-
-
-{-| Every way the walk in progress can still go under the step rules: each
-path (from the current position) ends exactly the remaining steps away, or
-at a dead end. Paths list node ids, starting with the current position.
--}
-walkPaths : Model -> List (List Int)
-walkPaths model =
-    case model.phase of
-        Walking walk ->
-            stepsOf model walk
-                |> List.concatMap
-                    (\st ->
-                        -- follow the real step rules (pure, on a copy of the game)
-                        case walkPaths (takeStep st.node walk model) of
-                            [] ->
-                                [ [ st.node ] ]
-
-                            rests ->
-                                rests
-                    )
-                |> List.map (\rest -> model.position :: rest)
-
-        _ ->
-            []
-
-
-{-| The destinations of the walk in progress, each with the ONE path the
-piece walks to it (starting at the current position). A thrown walk uses
-exactly the die value; if no such path exists (the route is blocked) the
-longest possible paths are offered. A free sail ("up to 2") may end after 1
-or 2 steps. When several paths reach the same node the first one found is
-used (the order of the map's routes), so the choice is deterministic.
+{-| The destinations of the walk in progress: every node it can reach with UP
+TO its steps (the die value, or 2 for a free sail), each with the ONE path the
+piece walks to it, starting at the current position. A breadth-first search
+over the real step rules (fees, no revisits, the treasure winning at a goal
+port), so each path is a shortest one, the first found in the map's route
+order: deterministic.
 -}
 routesTo : Model -> List ( Int, List Int )
 routesTo model =
-    case model.phase of
-        Walking walk ->
-            let
-                full =
-                    walkPaths model
+    let
+        explore queue found =
+            case queue of
+                [] ->
+                    found
 
-                candidates =
-                    case walk.roll of
-                        Nothing ->
-                            full
-                                |> List.concatMap (\p -> List.map (\k -> List.take k p) (List.range 2 (List.length p)))
-
-                        Just _ ->
+                ( state, pathRev ) :: rest ->
+                    case state.phase of
+                        Walking walk ->
                             let
-                                longest =
-                                    List.map List.length full |> List.maximum |> Maybe.withDefault 0
+                                fresh =
+                                    stepsOf state walk
+                                        |> List.filter (\st -> st.node /= model.position && not (List.any (\( d, _ ) -> d == st.node) found))
 
-                                -- with the treasure, a path into a goal port ends (and wins) there
-                                winning p =
-                                    model.hasTreasure
-                                        && (List.reverse p |> List.head |> Maybe.map (\id -> kindOf id model == Start))
-                                        == Just True
+                                reached =
+                                    List.map (\st -> ( st.node, takeStep st.node walk state, st.node :: pathRev )) fresh
                             in
-                            List.filter (\p -> List.length p == longest || winning p) full
-            in
-            List.foldl
-                (\path acc ->
-                    case List.reverse path |> List.head of
-                        Just dest ->
-                            if List.any (\( d, _ ) -> d == dest) acc then
-                                acc
+                            explore
+                                (rest ++ List.map (\( _, next, p ) -> ( next, p )) reached)
+                                (found ++ List.map (\( d, _, p ) -> ( d, List.reverse p )) reached)
 
-                            else
-                                acc ++ [ ( dest, path ) ]
-
-                        Nothing ->
-                            acc
-                )
-                []
-                candidates
+                        _ ->
+                            explore rest found
+    in
+    case model.phase of
+        Walking _ ->
+            explore [ ( model, [ model.position ] ) ] []
 
         _ ->
             []
@@ -622,31 +483,9 @@ destinationPath model dest =
     routesTo model |> List.filter (\( d, _ ) -> d == dest) |> List.head |> Maybe.map Tuple.second
 
 
-{-| Every route segment (pair of node ids) on the destinations' paths.
--}
-reachableRoutes : Model -> List ( Int, Int )
-reachableRoutes model =
-    routesTo model
-        |> List.concatMap (\( _, path ) -> List.map2 Tuple.pair path (List.drop 1 path))
-        |> unique
-
-
-unique : List a -> List a
-unique =
-    List.foldr
-        (\x acc ->
-            if List.member x acc then
-                acc
-
-            else
-                x :: acc
-        )
-        []
-
-
 freshWalk : Model -> Walk
 freshWalk model =
-    { roll = Nothing, remaining = 0, transport = Nothing, path = [ model.position ], feeWaived = False }
+    { roll = Nothing, remaining = 0, transport = Nothing, path = [ model.position ] }
 
 
 
@@ -687,7 +526,7 @@ planningOptions : Model -> List Move
 planningOptions model =
     let
         canWalk =
-            not (List.isEmpty (stepsOf model { remaining = 1, roll = Just 1, transport = Nothing, path = [ model.position ], feeWaived = False }))
+            not (List.isEmpty (stepsOf model { remaining = 1, roll = Just 1, transport = Nothing, path = [ model.position ] }))
 
         throw =
             if canWalk then
@@ -770,13 +609,8 @@ apply move model =
 
                 walk =
                     { base | roll = Just roll, remaining = roll }
-
-                -- can the purse reach a path of the full length?
-                fullLength =
-                    walkPaths { rolled | phase = Walking walk }
-                        |> List.any (\p -> List.length p == roll + 1)
             in
-            { rolled | phase = Walking { walk | feeWaived = not fullLength } }
+            { rolled | phase = Walking walk }
                 |> addLog ("Heitit nopalla " ++ String.fromInt roll ++ ". Valitse määränpää.")
 
         SailFree ->
@@ -861,7 +695,7 @@ takeStep id walk model =
                 |> Maybe.withDefault Land
 
         paid =
-            if walk.roll /= Nothing && not walk.feeWaived && transport == Sea && Map.isStop (currentKind model) then
+            if walk.roll /= Nothing && transport == Sea && Map.isStop (currentKind model) then
                 { model | money = model.money - seaCost }
                     |> addLog ("Maksoit laivamatkasta " ++ formatMoney seaCost ++ ".")
 
@@ -999,33 +833,19 @@ revealStone model =
                         addLog "Kolikko oli tyhjä." base
 
 
+{-| A treasure map: it shows where the treasure lies (that node goes into
+`known`, so the board marks it). Once the treasure is found it is only a
+keepsake.
+-}
 giveClue : Model -> Model
 giveClue model =
-    let
-        unknown =
-            Dict.toList model.stones
-                |> List.filter (\( id, _ ) -> not (Dict.member id model.known))
-    in
-    case unknown of
-        [] ->
-            addLog "Löysit hevosenkengän. Se tuo onnea!" model
+    case Dict.toList model.stones |> List.filter (\( _, stone ) -> stone == Stone.Treasure) |> List.head of
+        Just ( id, stone ) ->
+            { model | known = Dict.insert id stone model.known }
+                |> addLog ("Löysit aarrekartan! Rasti näyttää: aarre on paikassa " ++ placeName id model ++ ".")
 
-        first :: _ ->
-            let
-                ( index, seed ) =
-                    Random.step (Random.int 0 (List.length unknown - 1)) model.seed
-
-                ( id, stone ) =
-                    List.drop index unknown |> List.head |> Maybe.withDefault first
-            in
-            { model | seed = seed, known = Dict.insert id stone model.known }
-                |> addLog
-                    ("Löysit hevosenkengän! Vanha merikarhu kuiskaa: paikassa "
-                        ++ placeName id model
-                        ++ " on "
-                        ++ Stone.name stone
-                        ++ "."
-                    )
+        Nothing ->
+            addLog "Löysit aarrekartan, mutta aarre on jo löytynyt." model
 
 
 endTurn : Model -> Model

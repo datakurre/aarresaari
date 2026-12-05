@@ -35,6 +35,33 @@ suite =
                         layout 1280 800
                 in
                 (l.viewBox.w / l.viewBox.h) |> Expect.within (Expect.Absolute 0.0001) (1280 / 800)
+        , test "a wide landscape screen stretches the board to fill it (at most 1.5x), never squeezes it" <|
+            \_ ->
+                let
+                    wide =
+                        layout 844 390
+
+                    square =
+                        layout 1024 768
+                in
+                ( ( wide.stretchX > 1.2, wide.stretchX <= 1.5, abs (wide.stretchY - 1) < 1.0e-9 ), ( square.stretchX >= 1, square.stretchY >= 1 ) )
+                    |> Expect.equal ( ( True, True, True ), ( True, True ) )
+        , test "a board point survives a turn of the screen (pixel -> board -> pixel)" <|
+            \_ ->
+                let
+                    land =
+                        layout 844 390
+
+                    portrait =
+                        layout 390 844
+
+                    there =
+                        ViewMap.boardToPixel portrait (ViewMap.pixelToBoard land ( 300, 200 ))
+
+                    back =
+                        ViewMap.boardToPixel land (ViewMap.pixelToBoard portrait there)
+                in
+                ( abs (Tuple.first back - 300) < 1.0e-6, abs (Tuple.second back - 200) < 1.0e-6 ) |> Expect.equal ( True, True )
         , test "the drawing is centred and fits inside the viewBox" <|
             \_ ->
                 let
@@ -144,7 +171,7 @@ suite =
                         Game.init 3
                 in
                 ( musicFor Theme.pirate g, musicFor Theme.pirate { g | phase = Won } ) |> Expect.equal ( "music-shanty-march", "music-shanty-chorus" )
-        , test "over whole games, every throw walks the full roll" <|
+        , test "over whole games, every walk ends within the roll" <|
             \_ ->
                 let
                     walkOut g _ =
@@ -172,14 +199,10 @@ suite =
                                     let
                                         roll =
                                             Maybe.withDefault 0 thrown.lastRoll
-
-                                        -- did any full-length walk exist at the throw?
-                                        possible =
-                                            List.any (\p -> List.length p == roll + 1) (Game.walkPaths thrown)
                                     in
                                     play (turns - 1)
                                         after
-                                        (if n /= roll then
+                                        (if n < 1 || n > roll then
                                             ( roll, n, g.money ) :: bad
 
                                          else

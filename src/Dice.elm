@@ -125,13 +125,19 @@ view config =
         , attribute "aria-label" ("Noppa: " ++ String.fromInt face)
         ]
         [ div [ class "die__shadow" ] []
-        , div
-            [ class "die__cube"
-            , style "transform"
-                -- a fixed tilt first, so three faces show and the cube reads as 3D
-                ("rotateX(-18deg) rotateY(24deg) rotateX(" ++ String.fromInt tumbleX ++ "deg) rotateY(" ++ String.fromInt tumbleY ++ "deg)")
+
+        -- the view holds the perspective and draws the ink outline around the
+        -- whole cube (a filter here keeps the cube itself in 3D)
+        , div [ class "die__view" ]
+            [ div
+                [ class "die__cube"
+                , style "transform"
+                    -- a fixed tilt first, so three faces show evenly and the cube
+                    -- reads as 3D without squashing the pips of any one face
+                    ("rotateX(-30deg) rotateY(30deg) rotateX(" ++ String.fromInt tumbleX ++ "deg) rotateY(" ++ String.fromInt tumbleY ++ "deg)")
+                ]
+                (roundedBody ++ List.map side (List.range 1 6))
             ]
-            (roundedBody ++ List.map side (List.range 1 6))
         ]
 
 
@@ -139,7 +145,7 @@ view config =
 -}
 roundPct : Float
 roundPct =
-    15
+    10
 
 
 {-| The rounded body of the die (`R` = `--die-r`, `h` = `--die-half`): an
@@ -154,14 +160,14 @@ roundedBody =
     let
         -- h - R: the distance from the centre to an edge's axis
         inner =
-            "(var(--die-half, 3.375rem) - var(--die-r, 1.0125rem))"
+            "(var(--die-half, 3.375rem) - var(--die-r, 0.675rem))"
 
         at sign =
             "calc(" ++ inner ++ " * " ++ String.fromInt sign ++ ")"
 
         -- inner coordinate plus R times a component of the outward normal
         offset sign n =
-            "calc(" ++ inner ++ " * " ++ String.fromInt sign ++ " + var(--die-r, 1.0125rem) * " ++ String.fromFloat n ++ ")"
+            "calc(" ++ inner ++ " * " ++ String.fromInt sign ++ " + var(--die-r, 0.675rem) * " ++ String.fromFloat n ++ ")"
 
         deg a =
             String.fromFloat (a * 180 / pi) ++ "deg"
@@ -286,7 +292,7 @@ roundedBody =
         -- view can see through between the pieces
         box =
             List.map
-                (\t -> piece "die__box" (t ++ " translateZ(calc(var(--die-half, 3.375rem) - var(--die-r, 1.0125rem) / 3))" ++ centred))
+                (\t -> piece "die__box" (t ++ " translateZ(calc(var(--die-half, 3.375rem) - var(--die-r, 0.675rem) / 3))" ++ centred))
                 [ "", "rotateY(180deg)", "rotateY(90deg)", "rotateY(-90deg)", "rotateX(90deg)", "rotateX(-90deg)" ]
     in
     box ++ edgesX ++ edgesY ++ edgesZ ++ corners

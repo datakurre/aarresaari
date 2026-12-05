@@ -26,7 +26,7 @@ type Stone
     | Emerald
     | Topaz
     | Pirates
-    | Horseshoe
+    | TreasureMap
     | Blank
 
 
@@ -66,7 +66,7 @@ placed =
         , List.repeat 3 Emerald
         , List.repeat 4 Topaz
         , List.repeat 3 Pirates
-        , List.repeat 5 Horseshoe
+        , List.repeat 5 TreasureMap
         , List.repeat 12 Blank
         ]
 
@@ -86,7 +86,7 @@ forSlots slots =
             List.repeat (round (toFloat (count stone placed * slots) / toFloat base)) stone
 
         valued =
-            Treasure :: List.concatMap scaled [ Ruby, Emerald, Topaz, Pirates, Horseshoe ]
+            Treasure :: List.concatMap scaled [ Ruby, Emerald, Topaz, Pirates, TreasureMap ]
     in
     List.take slots (valued ++ List.repeat (slots - List.length valued) Blank)
 
@@ -118,7 +118,7 @@ effect stone =
         Pirates ->
             LoseAllMoney
 
-        Horseshoe ->
+        TreasureMap ->
             Clue
 
         Blank ->
@@ -157,8 +157,8 @@ name stone =
         Pirates ->
             "merirosvot"
 
-        Horseshoe ->
-            "hevosenkenkä"
+        TreasureMap ->
+            "aarrekartta"
 
         Blank ->
             "tyhjä kolikko"

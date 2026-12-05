@@ -8,7 +8,6 @@
   position: relative;
   width: var(--die-size, 6.75rem);
   height: var(--die-size, 6.75rem);
-  perspective: 28rem;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -27,6 +26,18 @@
   pointer-events: none;
 }
 
+/* The view: perspective for the cube, and a crisp ink outline around its
+   silhouette (four offset drop shadows, no blur). */
+.die__view {
+  position: absolute;
+  inset: 0;
+  perspective: 28rem;
+  --die-ink: #3b2a1a;
+  filter: drop-shadow(1.4px 0 0 var(--die-ink)) drop-shadow(-1.4px 0 0 var(--die-ink)) drop-shadow(0 1.4px 0 var(--die-ink)) drop-shadow(0 -1.4px 0 var(--die-ink));
+}
+.theme-moon .die__view { --die-ink: #101320; }
+.theme-jyvaskyla .die__view { --die-ink: #1c2a24; }
+
 .die__cube {
   position: absolute;
   inset: 0;
@@ -34,22 +45,26 @@
 }
 
 /* The rounded body (see Dice.roundedBody): --die-r is the rounding radius
-   (15% of the side). Every piece is centred on the cube centre and placed by
+   (10% of the side; keep in step with Dice.roundPct). Every piece is centred on the cube centre and placed by
    its inline transform. --die-body is the die colour (per theme below). */
-.die__cube { --die-r: calc(var(--die-size, 6.75rem) * 0.15); --die-body: #efe4c8; }
+.die__cube { --die-r: calc(var(--die-size, 6.75rem) * 0.1); --die-body: #efe4c8; }
 .die__body { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; background: var(--die-body); }
 .die__box { width: calc(2 * (var(--die-half, 3.375rem) - var(--die-r))); height: calc(2 * (var(--die-half, 3.375rem) - var(--die-r))); }
 .die__edge--x { width: calc(2 * (var(--die-half, 3.375rem) - var(--die-r))); height: calc(var(--die-r) * 0.5); }
 .die__edge--y, .die__edge--z { width: calc(var(--die-r) * 0.5); height: calc(2 * (var(--die-half, 3.375rem) - var(--die-r))); }
 .die__corner { width: calc(2 * var(--die-r)); height: calc(2 * var(--die-r)); border-radius: 50%; }
-.theme-map .die__cube, .theme-comic .die__cube { --die-body: #e9dcb9; }
-.theme-moon .die__cube { --die-body: #c3cbd6; }
-.theme-jyvaskyla .die__cube { --die-body: #e8e2d0; }
+/* The rounded edges and corners are a little darker than the faces, so every
+   face sits in a shaded rim and the cube reads as 3D from any side. */
+.theme-map .die__cube, .theme-comic .die__cube { --die-body: #ddcda4; }
+.theme-moon .die__cube { --die-body: #a7b1c0; }
+.theme-jyvaskyla .die__cube { --die-body: #d5ccb1; }
 
 /* The flat part of each face, inset by the rounding; it carries the pips.
    No border or outer shadow here (more specific than the themes' face rules):
    on an inset face they would draw a dark rectangle inside the rounded die. */
-.die .die__cube .die__face { border: none; box-shadow: inset 0 0 0.4rem rgba(0, 0, 0, 0.08); }
+.die .die__cube .die__face { border: none; box-shadow: inset 0 0 0.5rem rgba(60, 40, 10, 0.22); }
+/* Pirate: an ivory face (the theme's paper face is too close to the map). */
+.theme-map .die .die__cube .die__face, .theme-comic .die .die__cube .die__face { background: radial-gradient(ellipse at 35% 30%, #fffaf0, #f4ead4 60%, #e6d6b0); }
 .die__face {
   position: absolute;
   inset: var(--die-r);

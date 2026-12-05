@@ -44,7 +44,7 @@ withStone id stone model =
 -}
 walking : Int -> Game.Model -> Game.Model
 walking steps model =
-    { model | phase = Walking { roll = Just steps, remaining = steps, transport = Nothing, path = [ model.position ], feeWaived = False } }
+    { model | phase = Walking { roll = Just steps, remaining = steps, transport = Nothing, path = [ model.position ] } }
 
 
 kindOf : Game.Model -> Int -> Maybe Kind
@@ -323,7 +323,7 @@ suite =
                 \_ -> Game.formatMoney 300 |> Expect.equal "300 €"
             ]
         , describe "walks"
-            [ test "a throw lists destinations exactly the roll away, one simple path each" <|
+            [ test "a throw offers every position within the roll, each with one shortest simple path" <|
                 \_ ->
                     List.range 1 30
                         |> List.map (\seed -> Game.applyMove Throw (Game.init seed))
@@ -335,69 +335,65 @@ suite =
 
                                     dests =
                                         Game.destinations g
+
+                                    -- every node within `roll` steps over land and sea routes
+                                    within =
+                                        List.foldl
+                                            (\_ ( seen, frontier ) ->
+                                                let
+                                                    next =
+                                                        frontier
+                                                            |> List.concatMap (\n -> Map.neighbours Land n g.map ++ Map.neighbours Sea n g.map)
+                                                            |> List.filter (\n -> not (List.member n seen))
+                                                            |> unique
+                                                in
+                                                ( seen ++ next, next )
+                                            )
+                                            ( [ g.position ], [ g.position ] )
+                                            (List.range 1 roll)
+                                            |> Tuple.first
+                                            |> List.filter ((/=) g.position)
                                 in
-                                not (List.isEmpty dests)
+                                (List.sort dests == List.sort within)
                                     && List.all
                                         (\d ->
                                             let
                                                 path =
                                                     pathTo g d
                                             in
-                                            (List.length path == roll + 1)
+                                            (List.length path >= 2)
+                                                && (List.length path <= roll + 1)
                                                 && (List.head path == Just g.position)
-                                                && (List.reverse path |> List.head)
-                                                == Just d
+                                                && ((List.reverse path |> List.head) == Just d)
                                                 && (List.length path == List.length (unique path))
                                         )
                                         dests
                             )
                         |> Expect.equal True
-            , test "a thrown walk always takes exactly the roll" <|
+            , test "a walk goes to the tapped destination, within the roll" <|
                 \_ ->
                     List.range 1 40
                         |> List.map (Game.init >> throwAndWalk)
-                        |> List.filter (\( roll, taken, _ ) -> taken /= roll)
+                        |> List.filter (\( roll, taken, _ ) -> taken < 1 || taken > roll)
                         |> List.map (\( roll, taken, _ ) -> ( roll, taken ))
                         |> Expect.equal []
-            , test "broke on a small island, the walk still takes the full die value (the sea fee is waived)" <|
-                \_ ->
-                    List.range 1 40
-                        |> List.map (\seed -> Game.init seed |> (\g -> { g | money = 0 }))
-                        -- (a broke player at a sea-only port gets the free sail instead of a throw)
-                        |> List.filter (\g -> List.member Throw (Game.moveOptions g))
-                        |> List.map throwAndWalk
-                        |> List.filter (\( roll, taken, _ ) -> taken /= roll)
-                        |> List.map (\( roll, taken, _ ) -> ( roll, taken ))
-                        |> Expect.equal []
-            , test "a walk of 4 takes four steps" <|
+            , test "a roll of 4 offers positions 1, 2, 3 and 4 steps away" <|
                 \_ ->
                     case
                         List.range 1 60
-                            |> List.map (Game.init >> throwAndWalk)
-                            |> List.filter (\( roll, _, _ ) -> roll == 4)
+                            |> List.map (\seed -> Game.applyMove Throw (Game.init seed))
+                            |> List.filter (\g -> g.lastRoll == Just 4)
                             |> List.head
                     of
-                        Just ( _, taken, after ) ->
-                            ( taken, after.phase ) |> Expect.equal ( 4, Planning )
+                        Just g ->
+                            Game.destinations g
+                                |> List.map (\d -> List.length (pathTo g d) - 1)
+                                |> unique
+                                |> List.sort
+                                |> Expect.equal [ 1, 2, 3, 4 ]
 
                         Nothing ->
                             Expect.fail "no throw of 4 found"
-            , test "the highlighted routes connect the piece to every destination" <|
-                \_ ->
-                    List.range 1 20
-                        |> List.map (\s -> Game.applyMove Throw (Game.init s))
-                        |> List.all
-                            (\g ->
-                                let
-                                    routes =
-                                        Game.reachableRoutes g
-
-                                    touches n =
-                                        List.any (\( a, b ) -> a == n || b == n) routes
-                                in
-                                touches g.position && List.all touches (Game.destinations g)
-                            )
-                        |> Expect.equal True
             , test "the die always shows 1..6" <|
                 \_ ->
                     List.range 1 200
@@ -460,14 +456,14 @@ suite =
 
                         Nothing ->
                             Expect.fail "no walk through a named place found"
-            , test "from a port, a roll of 4 takes exactly 4 steps even through a named place" <|
+            , test "from a port, a 4-step destination is walked in 4 steps, through a named place" <|
                 \_ ->
                     case
                         walksOfFour
                             |> List.filterMap
                                 (\g ->
                                     Game.destinations g
-                                        |> List.filter (\d -> List.any (isStopId g) (pathTo g d |> List.drop 1 |> List.take 3))
+                                        |> List.filter (\d -> List.length (pathTo g d) == 5 && List.any (isStopId g) (pathTo g d |> List.drop 1 |> List.take 3))
                                         |> List.head
                                         |> Maybe.map (Tuple.pair g)
                                 )
@@ -664,16 +660,17 @@ suite =
                             Game.revealStone (withStone plainPortId Blank (Game.init 2))
                     in
                     ( after.money, after.skipTurns ) |> Expect.equal ( 300, 0 )
-            , test "horseshoe reveals a clue about another coin" <|
+            , test "a treasure map shows where the treasure lies" <|
                 \_ ->
                     let
                         g =
                             Game.init 2
 
                         setup =
-                            { g | position = plainPortId, stones = Dict.fromList [ ( plainPortId, Horseshoe ), ( 9, Ruby ) ] }
+                            { g | position = plainPortId, stones = Dict.fromList [ ( plainPortId, TreasureMap ), ( 9, Ruby ), ( 12, Treasure ) ] }
                     in
-                    (Game.revealStone setup).known |> Expect.equal (Dict.singleton 9 Ruby)
+                    ( (Game.revealStone setup).known, (Game.revealStone { setup | stones = Dict.fromList [ ( plainPortId, TreasureMap ), ( 9, Ruby ) ] }).known )
+                        |> Expect.equal ( Dict.singleton 12 Treasure, Dict.empty )
             ]
         , describe "winning"
             [ test "arriving at the cove with the treasure wins" <|

@@ -4,10 +4,12 @@ module View.Map exposing
     , Rect
     , admireMs
     , artCover
+    , boardToPixel
     , coinRevealMs
     , coinShowMs
     , convexHull
     , freeSpot
+    , fromPixels
     , hitRadii
     , hullDistance
     , islandArt
@@ -16,6 +18,7 @@ module View.Map exposing
     , landingSpot
     , layout
     , nodePoint
+    , pixelToBoard
     , toPixels
     , view
     )
@@ -69,6 +72,8 @@ type alias Layout =
     , artDir : String
     , phone : Bool
     , reserve : { left : Float, top : Float, right : Float, bottom : Float }
+    , stretchX : Float
+    , stretchY : Float
     }
 
 
@@ -116,11 +121,23 @@ layout width height =
                 s =
                     max 0.01 (min (width / (mw + 2 * marginX)) (height / (mh + 2 * marginY)))
 
+                -- stretch the board (not the art) into the screen's spare
+                -- length, so a wide or tall screen is filled; the graph and the
+                -- game stay the same, so a rotation keeps the same map
+                stretch board room =
+                    clamp 1 maxStretch (room / board)
+
+                fx =
+                    stretch mw (width / s - 2 * marginX)
+
+                fy =
+                    stretch mh (height / s - 2 * marginY)
+
                 spareX =
-                    (width / s - mw) / 2
+                    (width / s - mw * fx) / 2
 
                 spareY =
-                    (height / s - mh) / 2
+                    (height / s - mh * fy) / 2
             in
             { rotated = rotated
             , scale = s
@@ -133,6 +150,8 @@ layout width height =
             , width = width
             , height = height
             , artDir = ""
+            , stretchX = fx
+            , stretchY = fy
             , phone = phone
             , reserve =
                 if not phone then
@@ -205,13 +224,68 @@ toPixels lay ( x, y ) =
     ( (x - lay.viewBox.x) * lay.scale, (y - lay.viewBox.y) * lay.scale )
 
 
-project : Layout -> ( Float, Float ) -> ( Float, Float )
-project lay ( x, y ) =
+{-| How far the board may be stretched along either axis to fill the screen.
+-}
+maxStretch : Float
+maxStretch =
+    1.5
+
+
+{-| A viewport pixel back in drawing units.
+-}
+fromPixels : Layout -> ( Float, Float ) -> ( Float, Float )
+fromPixels lay ( x, y ) =
+    ( x / lay.scale + lay.viewBox.x, y / lay.scale + lay.viewBox.y )
+
+
+{-| A screen pixel as a point of the board itself (undoing the layout's
+turn and stretch), so it can be found again in any other layout.
+-}
+pixelToBoard : Layout -> ( Float, Float ) -> ( Float, Float )
+pixelToBoard lay pixel =
+    let
+        ( ux, uy ) =
+            fromPixels lay pixel
+
+        ( px, py ) =
+            ( ux / lay.stretchX, uy / lay.stretchY )
+    in
     if lay.rotated then
-        ( Map.height - y, x )
+        ( py, Map.height - px )
 
     else
-        ( x, y )
+        ( px, py )
+
+
+{-| A point of the board in screen pixels for a layout.
+-}
+boardToPixel : Layout -> ( Float, Float ) -> ( Float, Float )
+boardToPixel lay point =
+    toPixels lay (project lay point)
+
+
+{-| The board's size in drawing units (turned and stretched to the screen).
+-}
+boardSize : Layout -> ( Float, Float )
+boardSize lay =
+    if lay.rotated then
+        ( Map.height * lay.stretchX, Map.width * lay.stretchY )
+
+    else
+        ( Map.width * lay.stretchX, Map.height * lay.stretchY )
+
+
+project : Layout -> ( Float, Float ) -> ( Float, Float )
+project lay ( x, y ) =
+    let
+        ( px, py ) =
+            if lay.rotated then
+                ( Map.height - y, x )
+
+            else
+                ( x, y )
+    in
+    ( px * lay.stretchX, py * lay.stretchY )
 
 
 {-| Centres of a land map's lakes, largest first (drawing units).
@@ -611,8 +685,8 @@ art dir file x y w h attrs =
 
 
 {-| The map. While a walk is pending, everything is drawn in a greyed layer
-and only the destinations of this throw and the paths to them (plus the
-piece and the path being walked) are drawn bright on top.
+and only the positions this throw can reach (plus the piece and, while it
+walks, its route) are drawn bright on top.
 -}
 view : Config msg -> Html msg
 view config =
@@ -691,12 +765,10 @@ view config =
             else
                 []
 
+        -- after a throw only the reachable positions light up (no paths);
+        -- while the piece walks, the route it takes is lit
         routes =
-            if dimmed && not config.busy then
-                Game.reachableRoutes game
-
-            else
-                List.map2 Tuple.pair walkedPath (List.drop 1 walkedPath)
+            List.map2 Tuple.pair walkedPath (List.drop 1 walkedPath)
 
         tappable =
             steps ++ flyTargets
@@ -1173,7 +1245,8 @@ coinClass stone =
         Pirates ->
             "coin--pirates"
 
-        Horseshoe ->
+        TreasureMap ->
+            -- (the treasure map keeps the old horseshoe colour class the themes style)
             "coin--horseshoe"
 
         Blank ->
@@ -1309,6 +1382,7 @@ viewCoinShow lay themeArt model flipping =
 
                         Nothing ->
                             coinDisc lay.artDir 0 0 r stone ""
+                    , mapOnCoin lay model stone 0 0 r
                     ]
                 ]
 
@@ -1647,6 +1721,7 @@ viewSlots lay coinFace onSlot model flipping =
 
                                     Nothing ->
                                         coinDisc lay.artDir sx sy slotRadius stone ""
+                                , mapOnCoin lay model stone sx sy slotRadius
                                 , circle [ A.cx (num sx), A.cy (num sy), A.r (num (slotRadius + 4)), A.class "slot__hit" ] []
                                 ]
 
@@ -1658,13 +1733,86 @@ viewSlots lay coinFace onSlot model flipping =
         )
 
 
+{-| On a treasure-map coin (centre `cx`, `cy`, coin radius `r`): a mini copy
+of this game's map, its islands (or its land and lakes), with an X where the
+treasure lies. Nothing for other coins.
+-}
+mapOnCoin : Layout -> Model -> Stone -> Float -> Float -> Float -> Svg msg
+mapOnCoin lay model stone cx cy r =
+    if stone /= TreasureMap then
+        text ""
+
+    else
+        let
+            -- the board fits inside the coin's inner field (radius ~0.76r)
+            k =
+                0.74 * r / sqrt ((Tuple.first (boardSize lay) / 2) ^ 2 + (Tuple.second (boardSize lay) / 2) ^ 2)
+
+            -- in the board's own orientation (turned on portrait screens)
+            ( bw, bh ) =
+                boardSize lay
+
+            pt p =
+                let
+                    ( x, y ) =
+                        project lay p
+                in
+                ( cx + (x - bw / 2) * k, cy + (y - bh / 2) * k )
+
+            pts list =
+                String.join " " (List.map (\( x, y ) -> num x ++ "," ++ num y) list)
+
+            hullOf ids =
+                ids |> List.filterMap (\id -> Map.getNode id model.map) |> List.map (\n -> pt ( n.x, n.y )) |> convexHull
+
+            pad =
+                A.strokeWidth (num (70 * k))
+
+            ground =
+                case model.map.style of
+                    Map.IslandsInSea ->
+                        List.map (\lm -> polygon [ A.points (pts (hullOf lm.nodeIds)), A.class "minimap__land", pad ] []) model.map.landmasses
+
+                    Map.LandWithLakes ->
+                        Svg.rect [ A.x (num (cx - bw / 2 * k)), A.y (num (cy - bh / 2 * k)), A.width (num (bw * k)), A.height (num (bh * k)), A.class "minimap__mainland" ] []
+                            :: List.map (\lake -> polygon [ A.points (pts (convexHull (List.map pt lake))), A.class "minimap__water", pad ] []) model.map.lakes
+
+            treasure =
+                (Dict.toList model.stones ++ Dict.toList model.turned)
+                    |> List.filter (\( _, s ) -> s == Treasure)
+                    |> List.head
+                    |> Maybe.andThen (\( id, _ ) -> Map.getNode id model.map)
+
+            cross =
+                case treasure of
+                    Just n ->
+                        let
+                            ( tx, ty ) =
+                                pt ( n.x, n.y )
+
+                            d =
+                                r * 0.1
+
+                            stroke =
+                                A.strokeWidth (num (r * 0.055))
+                        in
+                        [ line [ A.x1 (num (tx - d)), A.y1 (num (ty - d)), A.x2 (num (tx + d)), A.y2 (num (ty + d)), A.class "minimap__x", stroke ] []
+                        , line [ A.x1 (num (tx - d)), A.y1 (num (ty + d)), A.x2 (num (tx + d)), A.y2 (num (ty - d)), A.class "minimap__x", stroke ] []
+                        ]
+
+                    Nothing ->
+                        []
+        in
+        g [ A.class "minimap" ] (ground ++ cross)
+
+
 {-| Admiring a collected coin: tap it in its slot and it grows to `scale`
 times its size, moves just inside the frame, holds for `holdMs`, then shrinks
 back (the grow and the shrink take `easeMs` each).
 -}
 admire : { scale : Float, holdMs : Int, easeMs : Int }
 admire =
-    { scale = 2.5, holdMs = 2500, easeMs = 300 }
+    { scale = 4, holdMs = 2500, easeMs = 300 }
 
 
 {-| Total time a coin is shown enlarged, in milliseconds.
@@ -1723,6 +1871,7 @@ viewAdmired lay coinFace model admired =
 
                     Nothing ->
                         coinDisc lay.artDir 0 0 slotRadius stone "admired__face"
+                , mapOnCoin lay model stone 0 0 slotRadius
                 ]
 
         Nothing ->

@@ -81,6 +81,17 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
   100% { transform: translate(var(--sx), var(--sy)) scale(1); }
 }
 
+/* The mini map on a treasure-map coin. */
+.minimap { pointer-events: none; }
+.minimap__land { fill: #c9a96a; stroke: #c9a96a; stroke-linejoin: round; }
+.minimap__mainland { fill: #7d9a6a; }
+.minimap__water { fill: #4f86a0; stroke: #4f86a0; stroke-linejoin: round; }
+.minimap__x { stroke: #b0303a; stroke-linecap: round; }
+.theme-moon .minimap__land { fill: #8f99ab; stroke: #8f99ab; }
+.theme-moon .minimap__x { stroke: #e2546f; }
+.theme-jyvaskyla .minimap__mainland { fill: #4f7a55; }
+.theme-jyvaskyla .minimap__water { fill: #2b6e8c; stroke: #2b6e8c; }
+
 /* The purse pile. */
 .money__coin { fill: #ffcc33; stroke: #1a1423; stroke-width: 2.5; animation: money-in 0.35s ease-out backwards; }
 .money__bill { fill: #2fb35a; stroke: #1a1423; stroke-width: 2.5; animation: money-in 0.35s ease-out backwards; }

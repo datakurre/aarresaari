@@ -15,6 +15,7 @@ Audio, started on the first tap); the only extra control is a mute icon.
 -}
 
 import Browser
+import Browser.Dom
 import Browser.Events
 import Browser.Navigation
 import Dice
@@ -84,6 +85,7 @@ type Msg
     | DragEnd Float Float
     | DragCancel
     | Resized Int Int
+    | Remeasured Int Int
     | Launch
     | Landed
     | Arrived Int
@@ -606,7 +608,32 @@ updateModel msg model =
             ( { model | drag = Nothing }, Cmd.none )
 
         Resized w h ->
-            ( placeSpots { model | width = toFloat w, height = toFloat h, dieAt = Nothing }, Cmd.none )
+            let
+                -- keep the die on the same spot of the board, whatever the turn
+                dieOnBoard =
+                    Maybe.map (View.Map.pixelToBoard (mapLayout model)) model.dieAt
+
+                resized =
+                    placeSpots { model | width = toFloat w, height = toFloat h }
+
+                newLay =
+                    mapLayout resized
+            in
+            ( { resized | dieAt = Maybe.map (View.Map.boardToPixel newLay >> clampToScreen resized) dieOnBoard, drag = Nothing }
+            , -- some mobile browsers settle their size a moment after a turn
+              if toFloat w /= model.width || toFloat h /= model.height then
+                Process.sleep 350 |> Task.andThen (\_ -> Browser.Dom.getViewport) |> Task.perform (\v -> Remeasured (round v.viewport.width) (round v.viewport.height))
+
+              else
+                Cmd.none
+            )
+
+        Remeasured w h ->
+            if toFloat w /= model.width || toFloat h /= model.height then
+                updateModel (Resized w h) model
+
+            else
+                ( model, Cmd.none )
 
         Launch ->
             ( { model | flight = Maybe.map (\f -> { f | launched = True }) model.flight }, Cmd.none )

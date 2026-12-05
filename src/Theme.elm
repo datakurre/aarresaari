@@ -168,12 +168,24 @@ jyvaskyla =
     }
 
 
-{-| The rendered close-up face of a turned coin (relative to `art/`), if the
-theme has them: `coins/faces/<prefix>-<type>.webp`. The moon calls its topaz
+{-| The close-up face of a turned coin (relative to `art/`), if the theme has
+one: the treasure map is the theme's `coin-treasuremap.svg`; the others are
+the rendered `coins/faces/<prefix>-<type>.webp`. The moon calls its topaz
 "gold".
 -}
 coinFace : Theme -> Stone -> Maybe String
 coinFace theme stone =
+    if stone == TreasureMap then
+        -- every theme draws its own treasure-map coin (the mini map is added
+        -- by the view)
+        Just (theme.artDir ++ "coin-treasuremap.svg")
+
+    else
+        coinRender theme stone
+
+
+coinRender : Theme -> Stone -> Maybe String
+coinRender theme stone =
     let
         kind =
             case stone of
@@ -196,7 +208,7 @@ coinFace theme stone =
                 Pirates ->
                     "pirates"
 
-                Horseshoe ->
+                TreasureMap ->
                     "horseshoe"
 
                 Blank ->

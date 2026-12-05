@@ -14,7 +14,7 @@ suite =
                     |> Expect.equal ( 33, 30 )
         , test "counts per kind follow the rulebook" <|
             \_ ->
-                List.map (\s -> Stone.count s Stone.fullSet) [ Treasure, Ruby, Emerald, Topaz, Pirates, Horseshoe, Blank ]
+                List.map (\s -> Stone.count s Stone.fullSet) [ Treasure, Ruby, Emerald, Topaz, Pirates, TreasureMap, Blank ]
                     |> Expect.equal [ 1, 2, 3, 4, 3, 5, 15 ]
         , test "coin mix scales to the slot count with one Treasure" <|
             \_ ->
@@ -22,17 +22,17 @@ suite =
                     coins =
                         Stone.forSlots 75
                 in
-                ( List.length coins, List.map (\s -> Stone.count s coins) [ Treasure, Ruby, Emerald, Topaz, Pirates, Horseshoe ] )
+                ( List.length coins, List.map (\s -> Stone.count s coins) [ Treasure, Ruby, Emerald, Topaz, Pirates, TreasureMap ] )
                     |> Expect.equal ( 75, [ 1, 5, 8, 10, 8, 13 ] )
         , test "coin mix never exceeds the slot count" <|
             \_ ->
                 List.map (Stone.forSlots >> List.length) [ 0, 5, 30, 90 ] |> Expect.equal [ 0, 5, 30, 90 ]
         , test "effects" <|
             \_ ->
-                List.map Stone.effect [ Treasure, Ruby, Emerald, Topaz, Pirates, Horseshoe, Blank ]
+                List.map Stone.effect [ Treasure, Ruby, Emerald, Topaz, Pirates, TreasureMap, Blank ]
                     |> Expect.equal [ FindTreasure, GainMoney 1000, GainMoney 500, GainMoney 300, LoseAllMoney, Clue, NoEffect ]
         , test "gems" <|
             \_ ->
-                List.filter Stone.isGem [ Treasure, Ruby, Emerald, Topaz, Pirates, Horseshoe, Blank ]
+                List.filter Stone.isGem [ Treasure, Ruby, Emerald, Topaz, Pirates, TreasureMap, Blank ]
                     |> Expect.equal [ Ruby, Emerald, Topaz ]
         ]

@@ -2,7 +2,7 @@
 // Network first: index.html and the hashed JS/CSS are always fetched fresh when
 // online; the cache is only an offline fallback. (The map seed comes from
 // Math.random() at page load, so even an offline reload draws a new map.)
-var CACHE = 'aarrekartta-v10';
+var CACHE = 'aarrekartta-v11';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
@@ -15,6 +15,7 @@ var SHELL = [
   'art/coin-ruby.svg',
   'art/coin-topaz.svg',
   'art/coin-treasure.svg',
+  'art/coin-treasuremap.svg',
   'art/compass-rose.svg',
   'art/die-face-1.svg',
   'art/die-face-2.svg',
@@ -82,6 +83,7 @@ var SHELL = [
   'themes/moon/coin-silver.svg',
   'themes/moon/coin-topaz.svg',
   'themes/moon/coin-treasure.svg',
+  'themes/moon/coin-treasuremap.svg',
   'themes/moon/compass-rose.svg',
   'themes/moon/frame.svg',
   'themes/moon/island-crater.svg',
@@ -125,6 +127,7 @@ var SHELL = [
   'themes/jyvaskyla/coin-ruby.svg',
   'themes/jyvaskyla/coin-topaz.svg',
   'themes/jyvaskyla/coin-treasure.svg',
+  'themes/jyvaskyla/coin-treasuremap.svg',
   'themes/jyvaskyla/compass-rose.svg',
   'themes/jyvaskyla/frame.svg',
   'themes/jyvaskyla/island-forest.svg',
