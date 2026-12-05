@@ -174,6 +174,18 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 .endscreen { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; background: rgba(11, 20, 35, 0.6); cursor: pointer; animation: fade-in 0.6s ease-out; }
 .endscreen__coin { width: min(50vw, 50vh, 16rem); height: auto; filter: drop-shadow(0 0 2rem #ffcc33); animation: end-pulse 1.4s ease-in-out infinite alternate; }
 .endscreen--lost .endscreen__coin { filter: drop-shadow(0 0 2rem #d7263d) grayscale(0.3); }
+
+/* Event postcard (src/Postcard.elm): a landscape picture card over a dimmed map,
+   as large as fits with a 1rem margin. Above the portrait menu, so a card that
+   opens while the phone is upright can still be seen and closed. The shape is
+   --postcard-aspect (set from Postcard.aspect). Hidden until its picture loads. */
+.postcard { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); background: rgba(8, 6, 4, 0.55); cursor: pointer; touch-action: manipulation; animation: postcard-in 0.35s ease-out; }
+.postcard--loading { visibility: hidden; animation: none; }
+.postcard__card { display: block; aspect-ratio: var(--postcard-aspect, 3 / 2); width: min(100%, 48rem); max-height: 100%; height: auto; padding: 0; border: none; border-radius: 0.6rem; background: #fff4d6; box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.55); overflow: hidden; cursor: pointer; }
+@supports (aspect-ratio: 1) { .postcard__card { width: min(100%, 48rem, calc((100vh - 2rem) * var(--postcard-aspect, 3 / 2))); width: min(100%, 48rem, calc((100dvh - 2rem) * var(--postcard-aspect, 3 / 2))); } }
+.postcard__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.postcard__card:focus-visible { outline: 3px solid #ffcc33; outline-offset: 4px; }
+@keyframes postcard-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes end-pulse { to { transform: scale(1.08) rotate(-4deg); } }
 
@@ -219,7 +231,7 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 @media (prefers-reduced-motion: reduce) {
   .portrait-menu__rotate .portrait-menu__landscape { animation: none; }
   .ship, .balloon--flying, .die-drag { transition: none; }
-  .die-drag--ready .die, .party--walking, .party--idle, .endscreen__coin { animation: none; }
+  .die-drag--ready .die, .party--walking, .party--idle, .endscreen__coin, .postcard { animation: none; }
   .node__step, .node__fly, .node__early, .money__coin, .money__bill, .craft-bob, .goal__ring { animation: none; }
   .admired { animation-name: admire-still; }
   @keyframes admire-still { 0%, 100% { transform: translate(var(--tx), var(--ty)) scale(var(--k)); } }

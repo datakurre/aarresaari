@@ -1,0 +1,17 @@
+{
+  "event": "mutiny",
+  "model": "openrouter/black-forest-labs/flux-3-1-image",
+  "prompt": "A cohesive vertical 2:3 undersea-adventure collector-postcard series for an original family-friendly game. Antique hand-painted marine field-guide illustration with fine dark-navy ink outlines, delicate cross-hatching and stipple, muted watercolor washes, subtle printed grain. Palette: abyssal navy #082b3a, deep teal #0f6872, sea-glass #78c8bb, kelp green #397260, warm coral #e7805f, brass-sand #d8b878, pale foam #e7e5d6. Same generous aged-paper border on every card, edged with a thin brass line, small porthole/rivet corner details and tiny etched bubbles; one clear central action with calm margins. Keep the same original three-person deep-sea expedition wherever people appear: lead diver in a navy suit with a coral scarf, one companion with kelp-green suit trim, one with brass-sand trim; simple round diving helmets, no logos or symbols. Friendly sense of discovery, illustrative not photorealistic. No text, letters, numerals, labels, logos or watermarks. No third-party characters, costumes, vehicles, emblems or recognizable IP. One single portrait scene, no panels or collage.\n\nScene 19, mutiny: at the end of a long search the weary expedition peacefully turns back toward home, their small submersible anchored above a friendly seamount station under a dusky violet-teal water sky with a single warm lamp glowing ahead; a reflective bittersweet ending, slow quiet swim, no weapons, no shouting and no violence.",
+  "aspect_ratio": "2:3 portrait, requested via the generate_image aspect parameter and the prompt's vertical 2:3 style line; actual output 816x1224",
+  "resolution": "816x1224",
+  "quality": "not exposed by the generate_image tool",
+  "output_format": "png",
+  "format_note": "The OpenRouter FLUX 3.1 Image endpoint returned a baseline JPEG (8-bit, 816x1224); converted losslessly to PNG with ImageMagick (nixpkgs#imagemagick) and removed the JPEG intermediate.",
+  "seed": null,
+  "seed_note": "FLUX 3.1 Image on this OpenRouter endpoint does not support a reproducible seed through the generate_image tool; exact reproduction is not guaranteed.",
+  "references": [],
+  "references_note": "No reference images were used; the recurring series style block carries palette, border and rendering. The configured FLUX model is registered text-only in the OpenCode config, so references could not be sent anyway.",
+  "usage": null,
+  "usage_note": "The generate_image tool did not return usage metadata for this job.",
+  "generated_via": "OpenCode generate_image tool; model openrouter/black-forest-labs/flux-3-1-image from experimental.image_generate"
+}

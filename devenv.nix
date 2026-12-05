@@ -50,7 +50,10 @@
   '';
 
   scripts.test.exec = ''
+    set -e
     cd "$DEVENV_ROOT"
+    # shipped and precached files the Elm code names (elm-test cannot read files)
+    node tests/static-files.mjs
     elm-test "$@"
   '';
 

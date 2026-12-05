@@ -27,13 +27,13 @@ suite =
             \_ -> List.map Tuple.first Main.scaleChoices |> Expect.equal [ 2, 3, 4, 5, 6 ]
         , test "the flags' scale sets the model's map scale" <|
             \_ ->
-                List.map (\s -> (Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate", scale = s }).mapScale) [ 2, 5, 0 ]
+                List.map (\s -> (Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate", scale = s, postcards = [] }).mapScale) [ 2, 5, 0 ]
                     |> Expect.equal [ 2, 5, 2 ]
         , test "a larger scale starts a smaller map" <|
             \_ ->
                 let
                     nodes s =
-                        List.length (Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate", scale = s }).game.map.edges
+                        List.length (Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate", scale = s, postcards = [] }).game.map.edges
                 in
                 (nodes 6 < nodes 2) |> Expect.equal True
         ]

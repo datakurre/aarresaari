@@ -82,18 +82,34 @@ Three themes ship today: pirate (default), moon, and Christmas. Each theme has i
   backdrop into `static/menu/` (512×512 coins, under 90 KB each).
 - **Art pilot:** `tools/art/blender/build.sh [samples]` (island, port, walking party). Not
   used in the game; see the pilot report in its README.
-- **FLUX illustrations (OpenRouter):** For consistent game style, pass `static/menu/backdrop.webp`
-  as an image reference for palette and texture, and reuse a stable style description:
-  muted sea-glass teal, parchment ochre, dark-brown ink outlines, subtle antique print grain
-  and vignetted edges. Change the scene description, not the style block; for a series, also
-  reference an earlier generated image. Keep art text-free and follow the no-third-party-IP
-  rule. Use the OpenRouter Images API (`POST /api/v1/images`) for image-only models. The
-  dated `black-forest-labs/flux-3-1-image-20261203` alias resolved to canonical model
-  `black-forest-labs/flux-3-1-image`; check the model catalog if it changes. This FLUX
-  endpoint does not advertise seed support, so exact reproduction is not guaranteed. Save a
-  `<name>.generation.json` sidecar with the prompt, model, parameters, reference paths, and
-  `seed: null`. This endpoint accepts PNG or JPEG output, not WebP; convert with `cwebp` if
-  WebP is needed. Never store API credentials in the config, prompt, or sidecar.
+- **FLUX illustrations (OpenCode / OpenRouter):** Use OpenCode's `generate_image` tool and
+  the model configured in `experimental.image_generate` (currently
+  `openrouter/black-forest-labs/flux-3-1-image`); do not call the provider API directly for
+  ordinary art-generation tasks. OpenCode and the provider configuration handle
+  authentication—never ask for, print, or save API credentials. If the active OpenCode
+  build does not register the tool, check the installed version and use a current ad-hoc
+  OpenCode build via Nix with the same user configuration; do not silently fall back to a
+  direct provider API call. For a themed series, write one stable style block per theme and
+  repeat it verbatim in every prompt. Keep the same
+  aspect ratio, border, palette, linework, rendering technique, composition guidance, and
+  recurring character/prop descriptions; vary only the event scene. Generate one image per
+  event, not a contact sheet. Use text-free images and follow the no-third-party-IP rule.
+  For alternate orientations, keep the original files, use a `-landscape` suffix, set a
+  separate 3:2 landscape style/composition block, and recompose the scene for a wide frame
+  instead of cropping the portrait artwork.
+  The current FLUX model is registered for text input and image output, so do not rely on
+  image references; reference-image attempts may cause OpenCode to select a different
+  provider/model. Prompt-level style consistency is not a guarantee: review a contact sheet
+  for palette, border, style, text artifacts, and scene readability, and regenerate clear
+  outliers with the same style block. This endpoint does not advertise seed support, so
+  exact reproduction is not possible; record `seed: null`, never invent a seed. Save a
+  `<name>.generation.json` sidecar beside each source image with its exact prompt, model,
+  actual parameters and output format, references actually used, seed note, and usage
+  metadata if returned. Preserve the generated PNG or JPEG as the raw source; convert a copy
+  to WebP or another delivery format only when appropriate. Keep unintegrated raw art under
+  `tools/art/postcards/raw/`, not `static/`; once an image is integrated under `static/`,
+  update the service-worker precache and cache version as usual. See
+  `tools/art/postcards/README.md` for the current postcard set and its art credit.
 - **Music (pirate):** `tools/music/build.sh` regenerates `static/audio/` from scratch.
   `tools/music/shanty/build.sh` renders the shanty tracks.
 - **Music (moon):** `tools/music/moon/`.

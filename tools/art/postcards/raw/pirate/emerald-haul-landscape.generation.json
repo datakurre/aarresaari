@@ -1,0 +1,19 @@
+{
+  "event": "emerald-haul",
+  "variant": "landscape",
+  "model": "openrouter/black-forest-labs/flux-3-1-image",
+  "prompt": "A cohesive horizontal wide-landscape 3:2 collector-postcard series for Aarrekartta, a family-friendly original pirate treasure-map game. Wide landscape format, 3:2 aspect ratio: one single scene composed left-to-right across the wide frame — not a panel sequence, not a collage, not a split or diptych image. Antique hand-painted storybook illustration, sepia pen-and-ink contours with visible fine cross-hatching and stipple, muted sea-glass teal water, aged parchment ochre, dark-brown ink, restrained faded-red and gold-leaf accents, subtle printed grain, soft vignette, and the same generous deckle-edged parchment border on every card. Spread the scene naturally across the full width so the important subject stays clearly readable at thumbnail size; recompose for the wide frame rather than cropping a portrait view. Painterly but illustrative (not photorealistic), simple uncluttered background, warm adventurous mood. Keep the same recurring three-person crew where people are shown: lead explorer in a cobalt-blue coat, one companion in a cranberry-red jacket, and one in a muted green vest; original generic clothing, no skull insignia. No text, letters, numbers, labels, logos or watermarks anywhere; no writing or pseudo-text of any kind. No third-party characters, costumes, ships, emblems or recognizable IP. Each event must be distinct and immediately readable as one single scene. Preserve the same border, palette, linework and rendering across the whole set.\n\nScene 8, emerald-haul: the crew discovers a bright green emerald gemstone inside a small rocky island grotto, daylight falling on the gem from the cave mouth; a rewarding find, the luminous green stone as the clear focal point, the three crew members leaning in with delight. In the wide frame the grotto mouth opens across the middle of the frame with daylight and a hint of sea beyond, the green gem the readable focal point and the crew arranged around it.",
+  "aspect_ratio": "3:2 wide landscape, specified in the prompt; the generate_image tool exposes no aspect-ratio parameter",
+  "resolution": "1224x816",
+  "quality": "not exposed by the generate_image tool",
+  "output_format": "jpeg",
+  "format_note": "The OpenRouter FLUX 3.1 Image endpoint returned a baseline JPEG (8-bit, 1224x816) via the generate_image tool; saved as-is with no conversion.",
+  "seed": null,
+  "seed_note": "FLUX 3.1 Image on this OpenRouter endpoint does not support a reproducible seed through the generate_image tool; exact reproduction is not guaranteed.",
+  "references": [],
+  "references_note": "No reference images were used; the recurring series style block carries palette, border and rendering. The configured FLUX model is registered text-only in the OpenCode config, so references could not be sent anyway.",
+  "usage": null,
+  "usage_note": "The generate_image tool did not return usage metadata for this job.",
+  "generated_via": "OpenCode generate_image tool; model openrouter/black-forest-labs/flux-3-1-image from experimental.image_generate",
+  "portrait_source": "emerald-haul.generation.json"
+}

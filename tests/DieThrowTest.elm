@@ -8,7 +8,7 @@ import Test exposing (Test, describe, test)
 
 start : Main.Model
 start =
-    Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate", scale = 2 }
+    Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate", scale = 2, postcards = [] }
 
 
 run : List Msg -> Main.Model

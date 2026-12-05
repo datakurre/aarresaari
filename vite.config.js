@@ -1,5 +1,24 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import elm from 'vite-plugin-elm';
+
+// The landscape event postcards that ship, as paths relative to the site root
+// ("postcards/<theme>/<slug>-landscape.webp"). The game shows a card only when
+// its file is listed (src/Theme.elm `postcardFor`), so a card dropped into
+// static/postcards/ is picked up by the next build (or dev server start).
+function landscapePostcards() {
+  const dir = fileURLToPath(new URL('./static/postcards', import.meta.url));
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap((theme) =>
+      readdirSync(`${dir}/${theme.name}`)
+        .filter((file) => file.endsWith('-landscape.webp'))
+        .map((file) => `postcards/${theme.name}/${file}`),
+    )
+    .sort();
+}
 
 // Relative base so the build works under https://<user>.github.io/Aarrekartta/
 export default defineConfig({
@@ -9,6 +28,7 @@ export default defineConfig({
   // No Elm debugger in dev: its message-count badge would put a number on the
   // map (the game shows no numbers).
   plugins: [elm({ debug: false })],
+  define: { __LANDSCAPE_POSTCARDS__: JSON.stringify(landscapePostcards()) },
   server: {
     port: 8000,
     strictPort: true,

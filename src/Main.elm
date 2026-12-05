@@ -28,6 +28,7 @@ import Html.Attributes exposing (alt, attribute, class, src, style, tabindex)
 import Html.Events exposing (custom, on, onClick, preventDefaultOn)
 import Html.Lazy
 import Json.Decode as D
+import Postcard
 import Process
 import Random
 import Stone exposing (Stone(..))
@@ -71,6 +72,8 @@ type alias Model =
     , themeChosen : Bool
     , mapScale : Int
     , admired : Maybe ( Int, Int )
+    , postcards : Postcard.Deck
+    , shippedPostcards : List String
     , board : View.Map.Board
     , options : Game.Options
     }
@@ -110,13 +113,18 @@ type Msg
     | ExitFly
     | PlaySfx (List String)
     | Reload
+    | RevealPostcard
+    | PostcardLoaded
+    | DismissPostcard
     | NoOp
 
 
-{-| `scale` is the remembered map scale in half-steps (see `validScale`).
+{-| `scale` is the remembered map scale in half-steps (see `validScale`);
+`postcards` the landscape postcard files the build found (paths relative to
+the site root, see `vite.config.js` and `Theme.postcardFor`).
 -}
 type alias Flags =
-    { seed : Int, width : Float, height : Float, muted : Bool, theme : String, scale : Int }
+    { seed : Int, width : Float, height : Float, muted : Bool, theme : String, scale : Int, postcards : List String }
 
 
 {-| Audio cues for `src/audio.js`: `kind` is "sfx", "music" or "mute"; `id`
@@ -159,6 +167,8 @@ initModel flags =
             , themeChosen = False
             , mapScale = validScale flags.scale
             , admired = Nothing
+            , postcards = Postcard.emptyDeck
+            , shippedPostcards = flags.postcards
             , rolling = False
             , throws = 0
             , drag = Nothing
@@ -509,7 +519,7 @@ updateModel msg model =
                 )
 
         NewMap seed ->
-            ( placeSpots { model | game = Game.initAt model.mapScale seed, dieAt = Nothing }, Cmd.none )
+            ( placeSpots { model | game = Game.initAt model.mapScale seed, dieAt = Nothing, postcards = Postcard.emptyDeck }, Cmd.none )
 
         NewGame ->
             ( model, Random.generate NewMap (Random.int 1 2147483646) )
@@ -713,6 +723,27 @@ updateModel msg model =
         Reload ->
             ( model, Browser.Navigation.reload )
 
+        RevealPostcard ->
+            if model.postcards.showing == Nothing && (busy model || model.flipping /= Nothing) then
+                -- a later move is still rolling, walking or showing its coin
+                ( model, Process.sleep 400 |> Task.perform (always RevealPostcard) )
+
+            else
+                ( { model | postcards = Postcard.reveal model.postcards }, Cmd.none )
+
+        PostcardLoaded ->
+            -- the picture is in: show the card and focus its close control
+            ( { model | postcards = Postcard.loaded model.postcards }
+            , if model.postcards.showing /= Nothing && not model.postcards.ready then
+                Browser.Dom.focus postcardCloseId |> Task.attempt (always NoOp)
+
+              else
+                Cmd.none
+            )
+
+        DismissPostcard ->
+            ( { model | postcards = Postcard.dismiss model.postcards }, Cmd.none )
+
         NoOp ->
             ( model, Cmd.none )
 
@@ -737,23 +768,71 @@ play move model =
         ( after, cmd ) =
             playMove move model
 
+        coinTurned =
+            List.length after.game.collected > List.length model.game.collected
+
         -- a coin was just turned: show its flip and its flight to the border once
         ( flipped, flipCmd ) =
-            if List.length after.game.collected > List.length model.game.collected then
+            if coinTurned then
                 ( { after | flipping = List.head after.game.collected }
                 , Process.sleep (toFloat View.Map.coinShowMs) |> Task.perform (always FlipDone)
                 )
 
             else
                 ( after, Cmd.none )
+
+        ( carded, cardCmd ) =
+            queuePostcards model after coinTurned flipped
     in
     if after.game.money < model.game.money then
-        ( { flipped | moneyDrop = Just model.game.money }
-        , Cmd.batch [ cmd, flipCmd, Process.sleep 900 |> Task.perform (always ClearDrop) ]
+        ( { carded | moneyDrop = Just model.game.money }
+        , Cmd.batch [ cmd, flipCmd, cardCmd, Process.sleep 900 |> Task.perform (always ClearDrop) ]
         )
 
     else
-        ( flipped, Cmd.batch [ cmd, flipCmd ] )
+        ( carded, Cmd.batch [ cmd, flipCmd, cardCmd ] )
+
+
+{-| Queue the postcards of a move (`Postcard.forMove`; each card once a
+game; only events whose landscape card ships in this theme, see
+`Theme.postcardFor`) and open the first once the move's own show is over:
+the die's roll, the balloon's flight, or the coin's flip. A card does not
+open in the middle of a later move's roll, walk or coin (see
+`RevealPostcard`).
+-}
+queuePostcards : Model -> Model -> Bool -> Model -> ( Model, Cmd Msg )
+queuePostcards before after coinTurned model =
+    let
+        deck =
+            Postcard.forMove before.game after.game
+                |> List.filter (\event -> Theme.postcardFor model.shippedPostcards model.theme event /= Nothing)
+                |> (\events -> Postcard.add events model.postcards)
+
+        delay =
+            if coinTurned then
+                View.Map.coinShowMs + 100
+
+            else if after.flight /= Nothing then
+                1400
+
+            else if after.rolling then
+                round rollMillis + 200
+
+            else
+                500
+    in
+    if List.length deck.queue > List.length model.postcards.queue then
+        ( { model | postcards = deck }, Process.sleep (toFloat delay) |> Task.perform (always RevealPostcard) )
+
+    else
+        ( { model | postcards = deck }, Cmd.none )
+
+
+{-| Id of the open postcard's close control (it takes the focus).
+-}
+postcardCloseId : String
+postcardCloseId =
+    "postcard-close"
 
 
 {-| Apply a move, then animate the piece if it moved: face the direction of
@@ -892,7 +971,7 @@ view model =
             , onTap = onTap
             }
     in
-    div [ class ("app " ++ model.theme.className), attribute "data-state" (debugState g) ]
+    div [ class ("app " ++ model.theme.className), attribute "data-state" (debugState g ++ " postcard=" ++ (Maybe.map Postcard.slug model.postcards.showing |> Maybe.withDefault "none")) ]
         [ View.Map.view mapConfig
         , viewDie model
         , View.Map.coinLayer mapConfig
@@ -902,6 +981,7 @@ view model =
         , Html.Lazy.lazy2 viewChooser (not (model.themeChosen || model.throws > 0 || Game.isGameOver g)) model.theme.name
         , Html.Lazy.lazy3 viewPortraitMenu model.theme.name model.muted model.mapScale
         , Html.Lazy.lazy2 viewBanner model.theme g
+        , Html.Lazy.lazy3 viewPostcard model.shippedPostcards model.theme model.postcards
         ]
 
 
@@ -1350,6 +1430,74 @@ dieKey move key =
 viewDice : Int -> Bool -> Int -> Html Msg
 viewDice value rolling throws =
     Dice.view { value = value, rolling = rolling, throws = throws }
+
+
+{-| The open event postcard: the theme's landscape picture (`Postcard.aspect`),
+centred and sized to fit the screen with a margin, over a dimmed map. It stays
+hidden until the picture has loaded; one that fails to load (offline and never
+shown before, say) is skipped. No visible text (the event is the dialog's
+aria-label). A tap anywhere, Enter or Space on the focused card, or Escape
+closes it.
+-}
+viewPostcard : List String -> Theme -> Postcard.Deck -> Html Msg
+viewPostcard shipped theme deck =
+    case Maybe.andThen (\event -> Theme.postcardFor shipped theme event |> Maybe.map (Tuple.pair event)) deck.showing of
+        Just ( event, path ) ->
+            let
+                ( aw, ah ) =
+                    Postcard.aspect
+            in
+            div
+                ([ class
+                    (if deck.ready then
+                        "postcard"
+
+                     else
+                        "postcard postcard--loading"
+                    )
+                 , attribute "style" ("--postcard-aspect: " ++ String.fromInt aw ++ " / " ++ String.fromInt ah)
+                 , onClick DismissPostcard
+                 , preventDefaultOn "keydown"
+                    (D.field "key" D.string
+                        |> D.andThen
+                            (\k ->
+                                if k == "Escape" then
+                                    D.succeed ( DismissPostcard, True )
+
+                                else
+                                    D.fail "other key"
+                            )
+                    )
+                 ]
+                    ++ (if deck.ready then
+                            [ attribute "role" "dialog"
+                            , attribute "aria-modal" "true"
+                            , attribute "aria-label" (Postcard.label event)
+                            ]
+
+                        else
+                            [ attribute "aria-hidden" "true" ]
+                       )
+                )
+                [ -- the whole card is the close control (a click bubbles to the layer)
+                  Html.button
+                    [ class "postcard__card"
+                    , Html.Attributes.id postcardCloseId
+                    , attribute "aria-label" "Sulje postikortti"
+                    ]
+                    [ img
+                        [ class "postcard__img"
+                        , src path
+                        , alt ""
+                        , on "load" (D.succeed PostcardLoaded)
+                        , on "error" (D.succeed DismissPostcard)
+                        ]
+                        []
+                    ]
+                ]
+
+        Nothing ->
+            text ""
 
 
 {-| Game over: the map dims and the treasure (won) or the pirates (lost)

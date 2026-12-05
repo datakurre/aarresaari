@@ -74,6 +74,7 @@ isComplete theme =
             , theme.craftArt
             , theme.craftFlight
             , theme.menuCoin
+            , theme.postcards
             ]
     in
     List.all (String.isEmpty >> not) values && theme.craftBob >= 0

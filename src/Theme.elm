@@ -1,4 +1,4 @@
-module Theme exposing (Music, Sfx, Theme, all, byName, christmas, coinFace, moon, pirate)
+module Theme exposing (Music, Sfx, Theme, all, byName, christmas, coinFace, moon, pirate, postcardFor)
 
 {-| A theme's sounds and flying craft. The game asks the active theme for its
 sound ids and sends them to `src/audio.js`, which plays
@@ -6,6 +6,7 @@ sound ids and sends them to `src/audio.js`, which plays
 without game code changes.
 -}
 
+import Postcard
 import Stone exposing (Stone(..))
 
 
@@ -42,7 +43,9 @@ uses the same file names in every folder), `coinBack` (the close-up coin back,
 relative to `art/`), whether the theme has the sea decorations and the
 "X marks the spot" art, and `coinFaces`: the file prefix of its rendered coin
 faces in `static/coins/faces/` (`Nothing`: flat discs). `menuCoin` is the
-rendered coin on the theme's chooser button (relative to `art/`). Sound and
+rendered coin on the theme's chooser button (relative to `art/`).
+`postcards` is the folder of its event postcards, relative to the site root
+(`static/`), unlike the art paths: see `postcardFor`. Sound and
 craft ids are relative to `audio/` and `art/`, so `../themes/<name>/...`
 reaches a theme folder.
 
@@ -60,6 +63,7 @@ type alias Theme =
     , craftBob : Float
     , coinFaces : Maybe String
     , menuCoin : String
+    , postcards : String
     }
 
 
@@ -91,6 +95,7 @@ pirate =
     , craftBob = 8
     , coinFaces = Just "pirate"
     , menuCoin = "../menu/coin-pirate.webp"
+    , postcards = "postcards/pirate/"
     }
 
 
@@ -123,6 +128,7 @@ moon =
     , craftBob = 6
     , coinFaces = Just "moon"
     , menuCoin = "../menu/coin-moon.webp"
+    , postcards = "postcards/moon/"
     }
 
 
@@ -155,6 +161,7 @@ christmas =
     , craftBob = 7
     , coinFaces = Just "christmas"
     , menuCoin = "../menu/coin-christmas.webp"
+    , postcards = "postcards/christmas/"
     }
 
 
@@ -205,6 +212,25 @@ coinRender theme stone =
                     "blank"
     in
     Maybe.map (\prefix -> "../coins/faces/" ++ prefix ++ "-" ++ kind ++ ".webp") theme.coinFaces
+
+
+{-| The landscape picture of an event's postcard in the theme, if it ships:
+`postcards/<theme>/<slug>-landscape.webp` (relative to the site root), when
+that path is in `shipped` (the landscape cards the build found, see
+`vite.config.js`). `Nothing` means the event has no card in this theme yet and
+the game shows none (never a portrait picture in the landscape card).
+-}
+postcardFor : List String -> Theme -> Postcard.Event -> Maybe String
+postcardFor shipped theme event =
+    let
+        path =
+            theme.postcards ++ Postcard.slug event ++ "-landscape.webp"
+    in
+    if List.member path shipped then
+        Just path
+
+    else
+        Nothing
 
 
 {-| Every theme, in the order the chooser shows them.

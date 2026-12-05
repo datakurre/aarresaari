@@ -1,0 +1,410 @@
+module Postcard exposing
+    ( Event(..), all, slug, label
+    , forMove
+    , aspect
+    , Deck, emptyDeck, add, reveal, loaded, dismiss
+    )
+
+{-| Event postcards: a full-screen picture card shown when something
+memorable happens (a gem, the pirates, a trap, the first voyage...). The
+pictures are text-free; the Finnish `label` is only an aria-label.
+
+`forMove` reads which events a move produced from the game states before and
+after it: the turned coin and its `Stone` effect, the place where the move
+ended, the trap, bounty and turn fields, and the Finnish log messages the move
+added. It adds no game state.
+
+A `Deck` is the presentation state: each card is shown at most once a game,
+cards from one move queue behind each other in story order, a card opens
+only once its picture has loaded (one that fails to load is skipped), and one
+tap closes a card (the next queued one then shows).
+
+The cards are landscape pictures (`aspect`); which ones ship is decided per
+theme by `Theme.postcardFor`.
+
+@docs Event, all, slug, label
+@docs forMove
+@docs aspect
+@docs Deck, emptyDeck, add, reveal, loaded, dismiss
+
+-}
+
+import Dict
+import Game
+import Map exposing (Kind(..), SpecialPlace(..))
+import Stone exposing (Stone(..))
+
+
+{-| Every event with a postcard (one picture per event and theme).
+-}
+type Event
+    = IslandLandfall
+    | FirstSeaVoyage
+    | FirstBalloonFlight
+    | FreeSail
+    | PiratesCoveDiscovery
+    | PortRoyalBounty
+    | TopazHaul
+    | EmeraldHaul
+    | RubyHaul
+    | CartagenaDoubleHaul
+    | TreasureMapClue
+    | TreasureFound
+    | PiratesStealPurse
+    | Marooned
+    | MangroveTrapped
+    | HurricaneStrike
+    | EscapedTrap
+    | TreasureReturned
+    | Mutiny
+
+
+{-| Every event, in the order of `tools/art/postcards/README.md`.
+-}
+all : List Event
+all =
+    [ IslandLandfall
+    , FirstSeaVoyage
+    , FirstBalloonFlight
+    , FreeSail
+    , PiratesCoveDiscovery
+    , PortRoyalBounty
+    , TopazHaul
+    , EmeraldHaul
+    , RubyHaul
+    , CartagenaDoubleHaul
+    , TreasureMapClue
+    , TreasureFound
+    , PiratesStealPurse
+    , Marooned
+    , MangroveTrapped
+    , HurricaneStrike
+    , EscapedTrap
+    , TreasureReturned
+    , Mutiny
+    ]
+
+
+{-| The picture's file name (without `.webp`) in each theme's postcard
+folder, `static/postcards/<theme>/`.
+-}
+slug : Event -> String
+slug event =
+    case event of
+        IslandLandfall ->
+            "island-landfall"
+
+        FirstSeaVoyage ->
+            "first-sea-voyage"
+
+        FirstBalloonFlight ->
+            "first-balloon-flight"
+
+        FreeSail ->
+            "free-sail"
+
+        PiratesCoveDiscovery ->
+            "pirates-cove-discovery"
+
+        PortRoyalBounty ->
+            "port-royal-bounty"
+
+        TopazHaul ->
+            "topaz-haul"
+
+        EmeraldHaul ->
+            "emerald-haul"
+
+        RubyHaul ->
+            "ruby-haul"
+
+        CartagenaDoubleHaul ->
+            "cartagena-double-haul"
+
+        TreasureMapClue ->
+            "treasure-map-clue"
+
+        TreasureFound ->
+            "treasure-found"
+
+        PiratesStealPurse ->
+            "pirates-steal-purse"
+
+        Marooned ->
+            "marooned"
+
+        MangroveTrapped ->
+            "mangrove-trapped"
+
+        HurricaneStrike ->
+            "hurricane-strike"
+
+        EscapedTrap ->
+            "escaped-trap"
+
+        TreasureReturned ->
+            "treasure-returned"
+
+        Mutiny ->
+            "mutiny"
+
+
+{-| The card's Finnish description (aria-label only, never on screen).
+-}
+label : Event -> String
+label event =
+    case event of
+        IslandLandfall ->
+            "Postikortti: uusi saari näkyvissä"
+
+        FirstSeaVoyage ->
+            "Postikortti: ensimmäinen merimatka"
+
+        FirstBalloonFlight ->
+            "Postikortti: ensimmäinen ilmapallolento"
+
+        FreeSail ->
+            "Postikortti: kalastajat ottavat sinut kyytiin"
+
+        PiratesCoveDiscovery ->
+            "Postikortti: löysit Merirosvojen poukaman"
+
+        PortRoyalBounty ->
+            "Postikortti: kuvernööri maksoi kaapparipalkkion"
+
+        TopazHaul ->
+            "Postikortti: löysit topaasin"
+
+        EmeraldHaul ->
+            "Postikortti: löysit smaragdin"
+
+        RubyHaul ->
+            "Postikortti: löysit rubiinin"
+
+        CartagenaDoubleHaul ->
+            "Postikortti: Cartagenassa jalokivi on kaksinkertaisen arvoinen"
+
+        TreasureMapClue ->
+            "Postikortti: löysit aarrekartan"
+
+        TreasureFound ->
+            "Postikortti: löysit Aarressaaren aarteen"
+
+        PiratesStealPurse ->
+            "Postikortti: merirosvot veivät kukkarosi"
+
+        Marooned ->
+            "Postikortti: jäit autiosaarelle"
+
+        MangroveTrapped ->
+            "Postikortti: jouduit mangrovesuohon"
+
+        HurricaneStrike ->
+            "Postikortti: hurrikaani iskee"
+
+        EscapedTrap ->
+            "Postikortti: pääsit vapaaksi"
+
+        TreasureReturned ->
+            "Postikortti: toit aarteen turvaan"
+
+        Mutiny ->
+            "Postikortti: miehistö kyllästyi etsintään"
+
+
+
+-- EVENTS OF A MOVE
+
+
+{-| The events one move produced, from the game before and after it, in story
+order: the journey (sea fee, balloon, free sail), the arrival (a new island,
+the cove), the coin turned there, the place's own effect (bounty, traps),
+an escape, and the end of the game.
+
+  - `FirstSeaVoyage`: the move paid the sea fee ("Maksoit laivamatkasta").
+  - `FirstBalloonFlight`: a balloon flight ("Lensit ilmapallolla").
+  - `FreeSail`: the fishers' free sail ("Kukkarosi on tyhjä, mutta kalastajat").
+  - `IslandLandfall`: the move ended at a port (not a start or the marooning
+    islet, which have their own cards) on another island than Tortuga's.
+  - `PiratesCoveDiscovery`: the move ended at Merirosvojen poukama, without
+    winning there.
+  - Coins: the stone turned at the end of the move. A gem at Cartagena is
+    `CartagenaDoubleHaul`; a blank at the hurricane coast (turns lost) is
+    `HurricaneStrike`; a plain blank has no card.
+  - `PortRoyalBounty`, `Marooned`, `MangroveTrapped`: the bounty was paid or
+    the trap began.
+  - `EscapedTrap`: a trap ended without moving (a roll of 1 or 2; flying off
+    the islet is the balloon's card).
+  - `TreasureReturned` / `Mutiny`: the game was won / lost.
+
+The "first" cards are first because a `Deck` shows each card once a game.
+
+-}
+forMove : Game.Model -> Game.Model -> List Event
+forMove before after =
+    let
+        added =
+            List.take (List.length after.log - List.length before.log) after.log
+
+        logged prefix =
+            List.any (String.startsWith prefix) added
+
+        turned =
+            if List.length after.collected > List.length before.collected then
+                List.head after.collected |> Maybe.andThen (\id -> Dict.get id after.turned)
+
+            else
+                Nothing
+
+        node id =
+            Map.getNode id after.map
+
+        endKind =
+            node after.position |> Maybe.map .kind
+
+        moved =
+            after.position /= before.position
+
+        won =
+            Game.isWon after && not (Game.isWon before)
+
+        newIsland =
+            case endKind of
+                Just kind ->
+                    Map.isStop kind
+                        && (kind /= Start)
+                        && (kind /= Island)
+                        && (Maybe.andThen .landmass (node after.position) /= Maybe.andThen .landmass (node Map.homeId))
+
+                Nothing ->
+                    False
+
+        coin =
+            case turned of
+                Just Treasure ->
+                    [ TreasureFound ]
+
+                Just Pirates ->
+                    [ PiratesStealPurse ]
+
+                Just TreasureMap ->
+                    [ TreasureMapClue ]
+
+                Just Blank ->
+                    when (before.skipTurns == 0 && after.skipTurns > 0) HurricaneStrike
+
+                Just gem ->
+                    if endKind == Just (Special TreasurePort) then
+                        [ CartagenaDoubleHaul ]
+
+                    else
+                        case gem of
+                            Ruby ->
+                                [ RubyHaul ]
+
+                            Emerald ->
+                                [ EmeraldHaul ]
+
+                            _ ->
+                                [ TopazHaul ]
+
+                Nothing ->
+                    []
+
+        when cond event =
+            if cond then
+                [ event ]
+
+            else
+                []
+    in
+    List.concat
+        [ when (logged "Maksoit laivamatkasta") FirstSeaVoyage
+        , when (logged "Lensit ilmapallolla") FirstBalloonFlight
+        , when (logged "Kukkarosi on tyhjä, mutta kalastajat") FreeSail
+        , when (moved && newIsland) IslandLandfall
+        , when (moved && endKind == Just Start && after.position /= Map.homeId && not won) PiratesCoveDiscovery
+        , coin
+        , when (after.bountyClaimed && not before.bountyClaimed) PortRoyalBounty
+        , when (after.trap == Just Game.Marooned && before.trap /= Just Game.Marooned) Marooned
+        , when (after.trap == Just Game.InSwamp && before.trap /= Just Game.InSwamp) MangroveTrapped
+        , when (before.trap /= Nothing && after.trap == Nothing && not moved) EscapedTrap
+        , when won TreasureReturned
+        , when (Game.isLost after && not (Game.isLost before)) Mutiny
+        ]
+
+
+
+-- PRESENTATION STATE
+
+
+{-| The card's shape, width to height: the landscape pictures are 3:2
+(612x408 shipped). The view sizes the card from this one place.
+-}
+aspect : ( Int, Int )
+aspect =
+    ( 3, 2 )
+
+
+{-| The cards of one game: `seen` every card queued so far (each shows once a
+game), `queue` the cards waiting, oldest first, `showing` the card being
+opened, and `ready` whether its picture has loaded (only then is it visible).
+-}
+type alias Deck =
+    { seen : List Event
+    , queue : List Event
+    , showing : Maybe Event
+    , ready : Bool
+    }
+
+
+{-| A new game's deck: nothing seen, nothing waiting.
+-}
+emptyDeck : Deck
+emptyDeck =
+    { seen = [], queue = [], showing = Nothing, ready = False }
+
+
+{-| Queue the cards of a move that this game has not seen yet (they show on
+`reveal`); a card seen before is skipped.
+-}
+add : List Event -> Deck -> Deck
+add events deck =
+    List.foldl
+        (\event d ->
+            if List.member event d.seen then
+                d
+
+            else
+                { d | seen = d.seen ++ [ event ], queue = d.queue ++ [ event ] }
+        )
+        deck
+        events
+
+
+{-| Start opening the next waiting card (it shows once `loaded`), unless one
+is already open.
+-}
+reveal : Deck -> Deck
+reveal deck =
+    case ( deck.showing, deck.queue ) of
+        ( Nothing, next :: rest ) ->
+            { deck | showing = Just next, queue = rest, ready = False }
+
+        _ ->
+            deck
+
+
+{-| The open card's picture has loaded: show it.
+-}
+loaded : Deck -> Deck
+loaded deck =
+    { deck | ready = deck.showing /= Nothing }
+
+
+{-| Close the open card (or skip it, if its picture failed to load); the next
+waiting one (if any) starts opening straight away.
+-}
+dismiss : Deck -> Deck
+dismiss deck =
+    reveal { deck | showing = Nothing, ready = False }

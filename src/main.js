@@ -32,6 +32,8 @@ const app = Elm.Main.init({
     muted: initiallyMuted(),
     theme: initialTheme(),
     scale: initialScale(),
+    // landscape postcards found at build time (vite.config.js)
+    postcards: __LANDSCAPE_POSTCARDS__,
   },
 });
 connectAudio(app.ports.audio);

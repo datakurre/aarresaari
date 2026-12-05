@@ -224,7 +224,7 @@ suite =
                 let
                     -- every field of the Theme record (the shared type makes the key sets identical)
                     ids t =
-                        [ t.name, t.className, t.coinBack, t.music.menu, t.music.mainLoop, t.music.treasureNear, t.music.tension, t.sfx.diceRoll, t.sfx.coinFlip, t.sfx.coinGain, t.sfx.pirates, t.sfx.balloon, t.sfx.winFanfare, t.craftArt, t.craftFlight, t.menuCoin ]
+                        [ t.name, t.className, t.coinBack, t.music.menu, t.music.mainLoop, t.music.treasureNear, t.music.tension, t.sfx.diceRoll, t.sfx.coinFlip, t.sfx.coinGain, t.sfx.pirates, t.sfx.balloon, t.sfx.winFanfare, t.craftArt, t.craftFlight, t.menuCoin, t.postcards ]
 
                     filled t =
                         List.all (String.isEmpty >> not) (ids t) && t.craftBob > 0
@@ -356,7 +356,7 @@ suite =
                             == (layout m.width m.height |> (\l -> { l | artDir = m.theme.artDir }))
 
                     start =
-                        Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate", scale = 2 }
+                        Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate", scale = 2, postcards = [] }
 
                     states =
                         List.foldl (\msg acc -> step msg (List.head acc |> Maybe.withDefault start) :: acc)

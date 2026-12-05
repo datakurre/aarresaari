@@ -4,9 +4,13 @@
 // Math.random() at page load, so even an offline reload draws a new map.)
 //
 // Install precaches the shell, all map/menu art, and the Christmas soundtrack.
-// Pirate and moon audio still cache on first use. Bump CACHE whenever a file
+// Pirate and moon audio still cache on first use. The event postcards
+// (postcards/<theme>/<slug>-landscape.webp) are not precached either: each is
+// stored the first time it is shown (network first, below), so a card added
+// later needs no list change here. Offline, a card never shown before fails
+// to load and the game skips it. Bump CACHE whenever a file
 // under static/ is added, renamed or changed, including audio.
-var CACHE = 'aarrekartta-v17';
+var CACHE = 'aarrekartta-v18';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
