@@ -132,9 +132,11 @@ view config =
             [ div
                 [ class "die__cube"
                 , style "transform"
-                    -- a fixed tilt first, so three faces show evenly and the cube
-                    -- reads as 3D without squashing the pips of any one face
-                    ("rotateX(-30deg) rotateY(30deg) rotateX(" ++ String.fromInt tumbleX ++ "deg) rotateY(" ++ String.fromInt tumbleY ++ "deg)")
+                    -- while rolling, a tilt reads as 3D; at rest the cube turns
+                    -- flat, so the result face sits square to the viewer and its
+                    -- pips read straight on (a tilt would skew the result face)
+                    ((if config.rolling then "rotateX(-30deg) rotateY(30deg) " else "")
+                        ++ "rotateX(" ++ String.fromInt tumbleX ++ "deg) rotateY(" ++ String.fromInt tumbleY ++ "deg)")
                 ]
                 (roundedBody ++ List.map side (List.range 1 6))
             ]

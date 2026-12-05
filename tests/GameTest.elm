@@ -120,14 +120,14 @@ airPort : Maybe ( Game.Model, Map.Node )
 airPort =
     findPort
         (\g n ->
-            Map.neighbours Air n.id g.map
+            Map.flightStops n.id g.map
                 |> List.any (\t -> kindOf g t == Just RedDot)
         )
 
 
 airTarget : Game.Model -> Int -> Int
 airTarget g from =
-    Map.neighbours Air from g.map
+    Map.flightStops from g.map
         |> List.filter (\t -> kindOf g t == Just RedDot)
         |> List.head
         |> Maybe.withDefault -1
@@ -308,7 +308,7 @@ suite =
                             Game.init 7
                     in
                     ( ( g.position, g.money ), ( Dict.size g.stones, Stone.count Treasure (Dict.values g.stones) ) )
-                        |> Expect.equal ( ( 0, 300 ), ( Dict.size g.map.nodes - 2, 1 ) )
+                        |> Expect.equal ( ( 0, 300 ), ( List.length (Map.stoneSlots g.map), 1 ) )
             , test "coins lie exactly on the coin slots" <|
                 \_ ->
                     let
@@ -514,8 +514,15 @@ suite =
                         |> List.map (Game.init >> throwAndWalk)
                         |> List.all
                             (\( _, _, after ) ->
-                                -- one coin, the end one (none if the walk ends on a start)
-                                Dict.keys after.turned == List.filter (\id -> id /= 0 && id /= 1) [ after.position ]
+                                -- one coin, the end one; none if the walk ends on a start
+                                -- or on a route dot (dots hold no coin)
+                                Dict.keys after.turned
+                                    == (if List.member after.position [ 0, 1 ] || not (isStopId after after.position) then
+                                            []
+
+                                        else
+                                            [ after.position ]
+                                       )
                             )
                         |> Expect.equal True
             , test "final arrival on the swamp applies coin and trap once" <|

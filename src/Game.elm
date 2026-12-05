@@ -71,7 +71,7 @@ early. `log` holds Finnish event messages, newest first.
     to 2 sea steps without rolling or paying (the RulesPal "move 2 spaces"
     rule): its destinations are 1 or 2 sea steps away.
   - Air: hot-air balloon ("ilmapallo") from a port to an air-linked port for
-    500, no die. Air routes are sparse and only between ports. The coin at the
+    500, no die. Air routes are sparse and only between ports (their dots are passed over). The coin at the
     landing port is turned too.
   - TreasureMap → TREASURE MAP (Aarrekartta): no race in single player, so the
     horseshoe coin is a treasure map: turning it shows the player a mini map
@@ -574,7 +574,7 @@ planningOptions model =
 flyOptions : Model -> List Move
 flyOptions model =
     if Map.isStop (currentKind model) && model.money >= airCost then
-        Map.neighbours Air model.position model.map |> List.map Fly
+        Map.flightStops model.position model.map |> List.map Fly
 
     else
         []

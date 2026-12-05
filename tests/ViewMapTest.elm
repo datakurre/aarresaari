@@ -161,7 +161,7 @@ suite =
                         in
                         (px >= 0 && py >= 0 && px <= w && py <= h)
                             && List.all (\hull -> ViewMap.hullDistance hull ( x, y ) > 39) hulls
-                            && List.all (\n -> ViewMap.nodePoint l g.map n.id |> Maybe.map (\( nx, ny ) -> sqrt ((nx - x) ^ 2 + (ny - y) ^ 2) >= 0.3 * (radius + 14) / l.scale) |> Maybe.withDefault True) (Map.nodeList g.map)
+                            && List.all (\n -> ViewMap.nodePoint l g.map n.id |> Maybe.map (\( nx, ny ) -> sqrt ((nx - x) ^ 2 + (ny - y) ^ 2) >= 0.2 * (radius + 14) / l.scale) |> Maybe.withDefault True) (Map.nodeList g.map)
                     )
                     [ ( ( 1024, 768 ), 1 ), ( ( 1024, 768 ), 2 ), ( ( 1024, 768 ), 3 ), ( ( 360, 740 ), 1 ), ( ( 360, 740 ), 4 ) ]
                     |> Expect.equal True

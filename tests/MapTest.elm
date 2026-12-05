@@ -45,9 +45,31 @@ suite =
                         in
                         List.all (\id -> Set.member id reach) (Map.stoneSlots m)
                     )
-        , test "every node but the two starts holds a coin" <|
+        , test "every stop but the two starts holds a coin, and no route dot does" <|
             \_ ->
-                allSeeds (\m -> List.length (Map.stoneSlots m) == Dict.size m.nodes - 2 && not (List.member Map.homeId (Map.stoneSlots m)))
+                allSeeds
+                    (\m ->
+                        let
+                            stops =
+                                Map.nodeList m |> List.filter (\n -> Map.isStop n.kind && n.kind /= Start) |> List.map .id
+                        in
+                        List.sort (Map.stoneSlots m) == List.sort stops && not (List.member Map.homeId (Map.stoneSlots m))
+                    )
+        , test "no two stops are joined by a route" <|
+            \_ ->
+                allSeeds
+                    (\m ->
+                        List.all
+                            (\e ->
+                                case ( Map.getNode e.from m, Map.getNode e.to m ) of
+                                    ( Just a, Just b ) ->
+                                        not (Map.isStop a.kind && Map.isStop b.kind)
+
+                                    _ ->
+                                        False
+                            )
+                            m.edges
+                    )
         , test "at most 4 islands plus the marooning islet" <|
             \_ -> allSeeds (\m -> List.length m.landmasses <= 5 && List.length m.landmasses >= 3)
         , test "no island is a sliver: drawn boxes are at most 2.2:1" <|
@@ -106,15 +128,15 @@ suite =
                             |> List.filter (\n -> n.kind == Island)
                             |> List.all (\n -> List.isEmpty (Map.neighbours Land n.id m) && not (List.isEmpty (Map.neighbours Sea n.id m)))
                     )
-        , test "edges only reference existing nodes and air links ports" <|
+        , test "edges only reference existing nodes" <|
             \_ ->
                 allSeeds
                     (\m ->
                         List.all
                             (\e ->
                                 case ( Map.getNode e.from m, Map.getNode e.to m ) of
-                                    ( Just a, Just b ) ->
-                                        e.transport /= Air || (Map.isStop a.kind && Map.isStop b.kind)
+                                    ( Just _, Just _ ) ->
+                                        True
 
                                     _ ->
                                         False

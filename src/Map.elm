@@ -11,6 +11,7 @@ module Map exposing
     , height
     , homeId
     , isConnected
+    , flightStops
     , isStop
     , neighbours
     , nodeList
@@ -68,10 +69,11 @@ directly.
   - Land routes: a minimum spanning tree inside each island, plus a few extra
     non-crossing land routes. Sea routes: a minimum spanning tree over the
     islands (closest port pairs), plus a few extras. This makes the map
-    connected by construction. Air routes: up to 5 long direct links.
-  - Each land/sea route gets 0-3 intermediate dots (waypoints) depending on
-    length (short legs join two places directly; a swamp route keeps its
-    dot). Node count is typically 44-50 (it was 74-79 before the route-dot and town
+    connected by construction. Air routes: up to 5 long links, each with one dot in
+    the middle that the balloon passes over.
+  - Each land/sea route gets 1-3 intermediate dots (waypoints) depending on
+    length, so no two stops are ever next to each other; a swamp route gets
+    three, with the swamp in the middle. Route dots hold no coin. Node count is typically 44-50 (it was 74-79 before the route-dot and town
     cuts), so about 42-47 coins.
 
 Coordinates are in a 0..1000 x 0..700 space.
@@ -297,6 +299,33 @@ neighbours transport id map =
         map.edges
 
 
+{-| The stops one balloon flight from a stop reaches. An air route is a chain
+of dots between two stops, so each air link is followed through its dots to
+the stop at its far end.
+-}
+flightStops : Int -> Map -> List Int
+flightStops from map =
+    neighbours Air from map
+        |> List.filterMap (\first -> followAir from first map)
+
+
+followAir : Int -> Int -> Map -> Maybe Int
+followAir prev cur map =
+    case getNode cur map of
+        Just n ->
+            if isStop n.kind then
+                Just cur
+
+            else
+                neighbours Air cur map
+                    |> List.filter (\next -> next /= prev)
+                    |> List.head
+                    |> Maybe.andThen (\next -> followAir cur next map)
+
+        Nothing ->
+            Nothing
+
+
 {-| Does movement end when entering a node of this kind? (red dots and every
 named place; also the swamp.)
 -}
@@ -318,7 +347,7 @@ the two starts (path dots included).
 -}
 stoneSlots : Map -> List Int
 stoneSlots map =
-    nodeList map |> List.filter (\n -> n.kind /= Start) |> List.map .id
+    nodeList map |> List.filter (\n -> n.kind /= Start && isStop n.kind) |> List.map .id
 
 
 {-| Ids of the start nodes (Tortuga first).
@@ -739,6 +768,11 @@ generate seedValue =
         ( wiggles, _ ) =
             Random.step (Random.list (List.length surfaceRoutes) (Random.list 3 (Random.float -1 1))) seed10
 
+        -- air routes are expanded like the others (no wiggle), so they get dots too
+        allRouteSpecs =
+            List.map2 Tuple.pair surfaceRoutes wiggles
+                ++ List.map (\r -> ( r, [] )) airRoutes
+
         ( waypointNodes, surfaceEdges, _ ) =
             List.foldl
                 (\( k, ( route, wiggle ) ) ( nodesAcc, edgesAcc, nextId ) ->
@@ -759,10 +793,7 @@ generate seedValue =
                     ( nodesAcc ++ ns, edgesAcc ++ es, nextId + List.length ns )
                 )
                 ( [], [], stopCount )
-                (List.indexedMap Tuple.pair (List.map2 Tuple.pair surfaceRoutes wiggles))
-
-        airEdges =
-            List.map (\r -> { from = idOf r.a, to = idOf r.b, transport = Air }) airRoutes
+                (List.indexedMap Tuple.pair allRouteSpecs)
 
         allNodes =
             stopNodes ++ waypointNodes
@@ -788,7 +819,7 @@ generate seedValue =
                 clusterIds
     in
     { nodes = Dict.fromList (List.map (\n -> ( n.id, n )) allNodes)
-    , edges = surfaceEdges ++ airEdges
+    , edges = surfaceEdges
     , landmasses = landmasses
     }
 
@@ -851,20 +882,24 @@ expandRoute spec =
         d =
             distance spec.from spec.to
 
-        -- About 30% fewer dots than the first version (which used 1-3 dots
-        -- at d/150 sea, d/95 land): short legs may now join two places
-        -- directly; a swamp route keeps its one swamp dot.
+        -- Every route keeps at least one dot between its two stops, so two
+        -- large stops are never next to each other. A swamp route gets
+        -- three dots, with the swamp in the middle, so it is never next to a stop.
         minimum =
             if spec.swamp then
-                1
+                3
 
             else
-                0
+                1
 
         count =
             case spec.route.transport of
                 Sea ->
                     clamp minimum 3 (round (d / 260))
+
+                Air ->
+                    -- one dot in the middle: the balloon hops over it
+                    1
 
                 _ ->
                     clamp minimum 3 (round (d / 165))
@@ -918,11 +953,11 @@ expandRoute spec =
             , x = clamp 0 width (spec.from.x + t * dx - dy / len * offset)
             , y = clamp 0 height (spec.from.y + t * dy + dx / len * offset)
             , landmass =
-                if spec.route.transport == Sea then
-                    Nothing
+                if spec.route.transport == Land then
+                    spec.landmass
 
                 else
-                    spec.landmass
+                    Nothing
             }
 
         nodes =
