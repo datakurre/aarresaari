@@ -153,9 +153,8 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 
 @keyframes pulse { 50% { opacity: 0.45; } }
 
-/* The die lies on the map: Main positions `.die-drag` (an inline translate3d
-   from the top-left corner) on a free sea spot; when thrown it flies on (this
-   transition) to a clean landing spot while it tumbles, and rests there. A
+/* The die lies on the map: Main positions `.die-drag` with an inline
+   translate3d from the top-left corner. It tumbles where it is dropped. A
    transform (not left/top) keeps every move on the die's own compositing layer. */
 .die-drag { position: absolute; left: 0; top: 0; z-index: 2; touch-action: none; cursor: grab; border-radius: 1.2rem; will-change: transform; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.3s; }
 .die-drag:focus-visible { outline: 4px solid #f2c14e; outline-offset: 4px; }

@@ -2,12 +2,12 @@ port module Main exposing (Model, Msg(..), dieMove, dieMoveWith, initModel, main
 
 {-| Aarrekartta: the Browser.element wiring around `Game`.
 
-The screen is only the map, the piece and the die. The die rests on a free
-sea spot of the map; drag it and let go to throw it (or just to move it when
-no throw is due). A thrown die flies on to a clean sea spot and rests there. Then tap the highlighted next steps one at a time, walking
-exactly the thrown number (through named places and swamp dots) unless a
-dead end blocks the walk; after the walk the die slides back to its sea spot. A page reload
-is a new game (the seed comes from `Math.random()` in `main.js`).
+The screen is only the map, the piece and the die. The die starts on a free
+sea spot; drag it and let go to throw it (or just to move it when no throw is
+due). The die rolls where it is released and stays there while you tap the
+highlighted next steps one at a time, walking exactly the thrown number
+(through named places and swamp dots) unless a dead end blocks the walk. A
+page reload is a new game (the seed comes from `Math.random()` in `main.js`).
 
 Sounds and music go out through the `audio` port to `src/audio.js` (Web
 Audio, started on the first tap); the only extra control is a mute icon.
@@ -284,24 +284,6 @@ placeSpots model =
         , decorations = { monster = monster, sketch = sketch }
         , keepClear = [ compass, muteButton, monster, sketch ]
     }
-
-
-{-| Where a thrown die lands (viewport pixels): a clean sea spot (no island,
-route, port or coin, off the frame band) near the release point, picked by a
-seed so each throw is deterministic but varied.
--}
-landingFor : Model -> ( Float, Float ) -> ( Float, Float )
-landingFor model ( x, y ) =
-    let
-        lay =
-            mapLayout model
-
-        -- near where the die was let go (it rolls on a little from there)
-        prefer =
-            ( x, y )
-    in
-    View.Map.landingSpot lay model.game.map model.keepClear (dieHalfOf model + 22) prefer (model.throws * 7 + model.game.turn)
-        |> View.Map.toPixels lay
 
 
 {-| What throwing the die does now, if anything: roll for a walk, roll to
@@ -621,11 +603,14 @@ updateModel msg model =
                             x >= 0 && y >= 0 && x <= model.width && y <= model.height
 
                         released =
-                            { model | drag = Nothing }
+                            { model
+                                | drag = Nothing
+                                , dieAt = Just (clampToScreen model ( x - d.grabX, y - d.grabY ))
+                            }
                     in
                     case ( moved && onScreen, dieMove model.game ) of
                         ( True, Just move ) ->
-                            -- the die flies on to a clean sea spot near where it was let go
+                            -- the die rolls in place where it was released
                             play move released
 
                         _ ->
@@ -800,12 +785,11 @@ applyPlay move model =
 
         Ok next ->
             if Just move == dieMove model.game then
-                -- the die flies on from where it was let go to a clean sea spot
+                -- the die rolls in place where it was released
                 ( { model
                     | game = next
                     , rolling = True
                     , throws = model.throws + 1
-                    , dieAt = Just (landingFor model (dieCentre model))
                   }
                 , Process.sleep rollMillis |> Task.perform (always RollSettled)
                 )
@@ -1145,7 +1129,7 @@ viewDie model =
 
          -- one style attribute: Elm's `style` cannot set the custom properties.
          -- The die sits at left/top 0 (style.css) and is moved by a transform,
-         -- so moving it (and its landing flight) runs on its own compositing
+         -- so moving it runs on its own compositing
          -- layer instead of laying out and repainting the board underneath.
          , attribute "style"
             (String.join "; "
