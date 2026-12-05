@@ -9,7 +9,7 @@
 // asks for is stored on first use and then served cache first, so a theme
 // already played keeps its sounds offline. Bump CACHE whenever a file under
 // static/ is added, renamed or changed, audio included.
-var CACHE = 'aarrekartta-v14';
+var CACHE = 'aarrekartta-v15';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
@@ -31,6 +31,7 @@ var SHELL = [
   'art/die-face-5.svg',
   'art/die-face-6.svg',
   'art/frame.svg',
+  'art/frame.webp',
   'art/island-palm.svg',
   'art/island-rocky.svg',
   'art/island-small.svg',
@@ -94,6 +95,7 @@ var SHELL = [
   'themes/moon/coin-treasuremap.svg',
   'themes/moon/compass-rose.svg',
   'themes/moon/frame.svg',
+  'themes/moon/frame.webp',
   'themes/moon/island-crater.svg',
   'themes/moon/island-dome.svg',
   'themes/moon/island-palm.svg',

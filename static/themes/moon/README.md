@@ -47,7 +47,8 @@ at runtime the files are served at `themes/moon/<name>`.
 | `coin-blank.svg` | Blank moon-rock coin | 0 0 100 100 | same |
 | `coin-treasure.svg` | Goal (*Aarressaaren aarre*): glowing star-gem | 0 0 120 110 | Gem centre (62,70). The game anchor (62,80) is the shadow just below it |
 | `compass-rose.svg` | Star compass for a board corner | 0 0 160 160 | North (aurora green) up |
-| `frame.svg` | Board frame: space band with stars, silver rules and crescent corner brackets | none (percent based) | Same build as the pirate frame: 0–33 coin band (slot centres at 19), inner rule at 33–39.5. Fits any aspect ratio |
+| `frame.svg` | Board frame: space band with stars, silver rules and crescent corner brackets | none (percent based) | Source of `frame.webp`; no longer loaded by the game. Same build as the pirate frame: 0–33 coin band (slot centres at 19), inner rule at 33–39.5 |
+| `frame.webp` | The board frame the game draws: `frame.svg` pre-rendered by `tools/frame/build.sh` (headless Chromium, 956x956 units at 2 px per unit, middle cleared, WebP q75 with lossless alpha) | 1912x1912 px | CSS `border-image` with a 256 px (128 unit) slice: corners keep their size, only the edge middles stretch. Derived from this project's own `frame.svg`, so it has the same licence as the rest of the moon art. Rebuild it whenever `frame.svg` changes |
 | `theme.css` | Palette variables and `.theme-moon` rules | | See below |
 | `audio/` | Music loops and sound effects (Ogg Vorbis) | | See *Audio* |
 

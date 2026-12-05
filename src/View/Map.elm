@@ -1398,17 +1398,29 @@ slotRadius =
 
 {-| The board frame over the whole viewport. On a phone it is drawn at
 `phoneFrameScale`, a thin edge; the image keeps one frame unit per (scaled)
-drawing unit, so every theme's frame.svg shrinks alike.
+drawing unit, so every theme's frame shrinks alike.
+
+The image is the theme's `frame.webp`, pre-rendered from its `frame.svg` by
+`tools/frame/build.sh` at 2 pixels per frame unit and drawn as a CSS
+border-image: the corners (`frameSlice` units square) keep their size and only
+the middle of each edge stretches, so the coin band (slot centres at
+`bandCentre`) and the ink rule stay where the SVG had them. The SVG's noise
+filters were recomputed on every repaint; the raster is not.
+
 -}
 viewFrame : Layout -> Svg msg
 viewFrame lay =
-    -- The frame is a CSS background stretched over a foreignObject, not an
-    -- SVG <image>: frame.svg has no viewBox and relative sizes, and iOS Safari
-    -- sizes an SVG <image> like that from a fallback size, which stretched the
-    -- coin band over half the screen. A CSS box always gives it the right size.
+    -- The frame is a CSS box inside a foreignObject, not an SVG <image>: iOS
+    -- Safari sized the old percent-based frame.svg <image> from a fallback
+    -- size, which stretched the coin band over half the screen. A CSS box
+    -- always gives it the right size.
     let
         vb =
             lay.viewBox
+
+        -- frame units per corner slice (2 px per unit in frame.webp)
+        frameSlice =
+            128
 
         ( k, w, h ) =
             if lay.phone then
@@ -1421,7 +1433,10 @@ viewFrame lay =
         [ Svg.foreignObject [ A.x "0", A.y "0", A.width (num w), A.height (num h), A.class "art-frame" ]
             [ Html.div
                 [ Html.Attributes.class "art-frame__box"
-                , Html.Attributes.style "background-image" ("url(\"art/" ++ lay.artDir ++ "frame.svg\")")
+                , Html.Attributes.style "box-sizing" "border-box"
+                , Html.Attributes.style "border" (num frameSlice ++ "px solid transparent")
+                , Html.Attributes.style "border-image"
+                    ("url(\"art/" ++ lay.artDir ++ "frame.webp\") " ++ num (2 * frameSlice) ++ " stretch")
                 ]
                 []
             ]
