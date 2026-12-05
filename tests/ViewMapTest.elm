@@ -1,5 +1,6 @@
 module ViewMapTest exposing (suite)
 
+import Dict
 import Expect
 import Game exposing (Move(..), Phase(..))
 import Main exposing (dieMove, musicFor, tapMove)
@@ -260,4 +261,113 @@ suite =
                 tapMove g step |> Expect.equal (Just (WalkTo step))
         , test "tapping an unrelated node does nothing" <|
             \_ -> tapMove (Game.init 3) 40 |> Expect.equal Nothing
+        , test "the cached board hulls match the hulls of the projected nodes" <|
+            \_ ->
+                List.concatMap
+                    (\( seed, ( w, h ) ) ->
+                        let
+                            map =
+                                (Game.init seed).map
+
+                            lay =
+                                layout w h
+
+                            board =
+                                ViewMap.boardFor lay map
+
+                            direct lm =
+                                lm.nodeIds
+                                    |> List.filterMap (\id -> ViewMap.nodePoint lay map id)
+                                    |> convexHull
+                        in
+                        List.map
+                            (\lm ->
+                                ( Dict.get lm.id board.hulls == Just (direct lm)
+                                , Dict.get lm.id board.hullPoints
+                                    == Just (direct lm |> List.map (\( x, y ) -> String.fromFloat x ++ "," ++ String.fromFloat y) |> String.join " ")
+                                )
+                            )
+                            map.landmasses
+                    )
+                    [ ( 1, ( 1024, 768 ) ), ( 2, ( 360, 740 ) ), ( 3, ( 1280, 800 ) ) ]
+                    |> List.all (\( a, b ) -> a && b)
+                    |> Expect.equal True
+        , test "syncBoard keeps a board for the same layout and map, and redoes it when either changes" <|
+            \_ ->
+                let
+                    map3 =
+                        (Game.init 3).map
+
+                    map4 =
+                        (Game.init 4).map
+
+                    -- a marked board: only kept if syncBoard does not redo it
+                    marked =
+                        ViewMap.boardFor (layout 1024 768) map3 |> (\b -> { b | hullPoints = Dict.empty })
+                in
+                ( ViewMap.syncBoard (layout 1024 768) map3 marked == marked
+                , ViewMap.syncBoard (layout 360 740) map3 marked == ViewMap.boardFor (layout 360 740) map3
+                , ViewMap.syncBoard (layout 1024 768) map4 marked == ViewMap.boardFor (layout 1024 768) map4
+                )
+                    |> Expect.equal ( True, True, True )
+        , test "syncOptions keeps the options of the same game and redoes them for a new state" <|
+            \_ ->
+                let
+                    g =
+                        Game.init 3
+
+                    thrown =
+                        Game.applyMove Throw g
+
+                    -- a marked cache: only kept if syncOptions does not redo it
+                    marked =
+                        { game = g, moves = [] }
+                in
+                ( (Game.syncOptions g marked).moves
+                , (Game.syncOptions thrown marked).moves == Game.moveOptions thrown
+                , (Game.optionsFor g).moves == Game.moveOptions g
+                )
+                    |> Expect.equal ( [], True, True )
+        , test "the die and tap moves from cached options are the die and tap moves" <|
+            \_ ->
+                List.range 1 6
+                    |> List.concatMap (\seed -> [ Game.init seed, Game.applyMove Throw (Game.init seed) ])
+                    |> List.all
+                        (\g ->
+                            (Main.dieMoveWith g (Game.moveOptions g) == dieMove g)
+                                && List.all (\n -> Main.tapMoveWith (Game.moveOptions g) n.id == tapMove g n.id) (Map.nodeList g.map)
+                        )
+                    |> Expect.equal True
+        , test "the app's cached board and options follow the game, the screen and the theme" <|
+            \_ ->
+                let
+                    step msg m =
+                        Tuple.first (Main.update msg m)
+
+                    fresh m =
+                        m.options.moves
+                            == Game.moveOptions m.game
+                            && m.board.map
+                            == m.game.map
+                            && m.board.layout
+                            == (layout m.width m.height |> (\l -> { l | artDir = m.theme.artDir }))
+
+                    start =
+                        Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate" }
+
+                    states =
+                        List.foldl (\msg acc -> step msg (List.head acc |> Maybe.withDefault start) :: acc)
+                            [ start ]
+                            [ Main.Resized 360 740
+                            , Main.ChooseTheme "moon"
+                            , Main.NewMap 7
+                            , Main.Resized 1024 768
+                            , Main.Play Throw
+                            , Main.RollSettled
+                            , Main.DragStart 50 700
+                            , Main.DragMove 80 690
+                            , Main.DragEnd 81 690
+                            ]
+                in
+                List.map fresh states |> List.all identity |> Expect.equal True
         ]

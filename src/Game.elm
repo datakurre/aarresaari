@@ -1,6 +1,7 @@
 module Game exposing
     ( Model
     , Move(..)
+    , Options
     , Phase(..)
     , Trap(..)
     , Walk
@@ -18,10 +19,12 @@ module Game exposing
     , isWon
     , maxTurns
     , moveOptions
+    , optionsFor
     , revealStone
     , rollDie
     , seaCost
     , startMoney
+    , syncOptions
     , tryMove
     )
 
@@ -508,6 +511,36 @@ moveOptions model =
 
                     Nothing ->
                         planningOptions model
+
+
+{-| `moveOptions`, remembered with the game state it was worked out for.
+While walking, `moveOptions` runs a breadth-first search, so a UI that asks
+on every frame keeps one of these instead.
+-}
+type alias Options =
+    { game : Model
+    , moves : List Move
+    }
+
+
+{-| The move options of a game state, remembered with it.
+-}
+optionsFor : Model -> Options
+optionsFor model =
+    { game = model, moves = moveOptions model }
+
+
+{-| `cached` if it was worked out for this game state, else `optionsFor`.
+(Elm's `==` returns at once for the same game value, so the check is cheap
+when nothing changed.)
+-}
+syncOptions : Model -> Options -> Options
+syncOptions model cached =
+    if cached.game == model then
+        cached
+
+    else
+        optionsFor model
 
 
 planningOptions : Model -> List Move

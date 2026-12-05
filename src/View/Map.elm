@@ -1,9 +1,11 @@
 module View.Map exposing
-    ( Flight
+    ( Board
+    , Flight
     , Layout
     , Rect
     , admireMs
     , artCover
+    , boardFor
     , boardToPixel
     , coinRevealMs
     , coinLayer
@@ -19,6 +21,7 @@ module View.Map exposing
     , layout
     , nodePoint
     , pixelToBoard
+    , syncBoard
     , toPixels
     , view
     )
@@ -42,6 +45,7 @@ import Stone exposing (Stone(..))
 import Svg exposing (Svg, circle, g, line, polygon, svg, text)
 import Svg.Attributes as A
 import Svg.Events exposing (onClick)
+import Svg.Lazy
 
 
 
@@ -298,6 +302,71 @@ nodePoint lay map id =
 nodeXY : Layout -> Node -> ( Float, Float )
 nodeXY lay n =
     project lay ( n.x, n.y )
+
+
+
+-- BOARD (STATIC GEOMETRY)
+
+
+{-| The board's static geometry for one layout and one map, worked out once
+(`boardFor`) when either changes instead of on every view: the layout, the
+map it was made for, and each landmass's hull (drawing units, by landmass
+id) with its SVG point list. The app keeps it in its model, so its reference
+stays the same from one view to the next and the lazy board layers in `view`
+are skipped while, for example, the die is dragged.
+-}
+type alias Board =
+    { layout : Layout
+    , map : Map
+    , hulls : Dict.Dict Int (List ( Float, Float ))
+    , hullPoints : Dict.Dict Int String
+    }
+
+
+{-| The board geometry for a layout and a map.
+-}
+boardFor : Layout -> Map -> Board
+boardFor lay map =
+    let
+        hulls =
+            map.landmasses
+                |> List.map
+                    (\lm ->
+                        ( lm.id
+                        , lm.nodeIds
+                            |> List.filterMap (\id -> Map.getNode id map)
+                            |> List.map (nodeXY lay)
+                            |> convexHull
+                        )
+                    )
+                |> Dict.fromList
+    in
+    { layout = lay
+    , map = map
+    , hulls = hulls
+    , hullPoints = Dict.map (\_ hull -> pointList hull) hulls
+    }
+
+
+{-| `old` if it was made for this layout and map, else a fresh `boardFor`.
+(Elm's `==` returns at once for the same map value, so the check is cheap.)
+-}
+syncBoard : Layout -> Map -> Board -> Board
+syncBoard lay map old =
+    if old.layout == lay && old.map == map then
+        old
+
+    else
+        boardFor lay map
+
+
+{-| An SVG `points` list: "x,y x,y ...".
+-}
+pointList : List ( Float, Float ) -> String
+pointList pts =
+    pts
+        |> List.map (\( x, y ) -> num x ++ "," ++ num y)
+        |> String.join " "
 
 
 {-| A free open spot (drawing units) for something `radius` pixels in size:
@@ -594,9 +663,15 @@ type alias Flight =
     { from : Int, to : Int, launched : Bool }
 
 
+{-| What `view` draws. `board` must come from `boardFor` / `syncBoard` for
+the same layout and `game.map`, and `options` must be `Game.moveOptions game`
+(the app caches both, see `Main`); keeping them the same values between
+views lets the static layers be skipped.
+-}
 type alias Config msg =
-    { layout : Layout
+    { board : Board
     , game : Model
+    , options : List Move
     , busy : Bool
     , flight : Maybe Flight
     , compass : ( Float, Float )
@@ -669,7 +744,7 @@ view : Config msg -> Html msg
 view config =
     let
         lay =
-            config.layout
+            config.board.layout
 
         game =
             config.game
@@ -680,12 +755,14 @@ view config =
         nodes =
             Map.nodeList game.map
 
+        -- (`[]` and `config.options` both keep their reference between
+        -- views, so the lazy layers below that take `options` stay cached)
         options =
             if config.busy then
                 []
 
             else
-                Game.moveOptions game
+                config.options
 
         -- the piece walking its picked path: ( path, index of the node it is on )
         ( walkedPath, pieceAt ) =
@@ -705,42 +782,14 @@ view config =
                 _ ->
                     False
 
-        -- the walk's destinations: each tap walks its whole path
-        steps =
-            List.filterMap
-                (\m ->
-                    case m of
-                        WalkTo id ->
-                            Just id
-
-                        _ ->
-                            Nothing
-                )
-                options
-
+        -- the walk's destinations (each tap walks its whole path) and the
         -- flights the player can afford now (only offered in fly mode)
-        affordable =
-            List.filterMap
-                (\m ->
-                    case m of
-                        Fly id ->
-                            Just id
-
-                        _ ->
-                            Nothing
-                )
-                options
+        { steps, affordable, flyTargets } =
+            movesOf options config.flyMode
 
         -- the craft and fly mode exist only while a flight is affordable
         flyLinks =
             affordable
-
-        flyTargets =
-            if config.flyMode then
-                affordable
-
-            else
-                []
 
         -- after a throw only the reachable positions light up (no paths);
         -- while the piece walks, the route it takes is lit
@@ -749,25 +798,6 @@ view config =
 
         tappable =
             steps ++ flyTargets
-
-        flyLit =
-            if config.flyMode then
-                flyLinks
-
-            else
-                []
-
-        highlightEdge e =
-            (e.from == game.position && List.member e.to flyLit)
-                || (e.to == game.position && List.member e.from flyLit)
-
-        flightEdge e =
-            case config.flight of
-                Just f ->
-                    e.transport == Air && ((e.from == f.from && e.to == f.to) || (e.from == f.to && e.to == f.from))
-
-                Nothing ->
-                    False
 
         reachEdge e =
             List.member ( e.from, e.to ) routes || List.member ( e.to, e.from ) routes
@@ -787,11 +817,9 @@ view config =
         , A.class "map"
         , Html.Attributes.id "map"
         ]
-        [ Svg.defs []
-            (Svg.pattern [ A.id "seaTile", A.width "240", A.height "240", A.patternUnits "userSpaceOnUse" ]
-                [ art lay.artDir "sea-tile.svg" 0 0 240 240 [] ]
-                :: List.map (islandMask lay game) game.map.landmasses
-            )
+        [ -- the static layers are lazy: redrawn only when their arguments
+          -- change (never while the die is dragged)
+          Svg.Lazy.lazy2 viewDefs config.board game
         , g
             [ A.class
                 (if dimmed then
@@ -801,16 +829,16 @@ view config =
                     "map__board"
                 )
             ]
-            [ g [] (viewGround lay game)
+            [ Svg.Lazy.lazy2 viewGroundLayer config.board game
             , art lay.artDir "compass-rose.svg" (compassX - 70) (compassY - 70) 140 140 [ A.class "art-piece map__compass" ]
-            , g [ A.class "routes" ] (List.filterMap (viewEdge lay game (\e -> highlightEdge e || flightEdge e)) game.map.edges)
+            , Svg.Lazy.lazy5 viewRoutes config.board game options config.flyMode config.flight
             , if config.themeArt.seaDecorations then
                 viewDecorations lay config.decorations
 
               else
                 text ""
-            , g [] (List.map (viewPort lay) (List.filter (\n -> Map.isStop n.kind && n.kind /= Special Swamp) nodes))
-            , g [] (List.map (viewNode ctx) nodes)
+            , Svg.Lazy.lazy viewPorts config.board
+            , Svg.Lazy.lazy5 viewNodes config.board game options config.flyMode config.flipping
             ]
         , if dimmed then
             g [ A.class "map__lit" ]
@@ -849,7 +877,7 @@ coinLayer : Config msg -> Html msg
 coinLayer config =
     let
         lay =
-            config.layout
+            config.board.layout
 
         vb =
             lay.viewBox
@@ -866,12 +894,112 @@ coinLayer config =
 -- GROUND
 
 
+{-| The walk destinations, the affordable flights, and the flights offered
+as targets (only in fly mode) among the move options.
+-}
+movesOf : List Move -> Bool -> { steps : List Int, affordable : List Int, flyTargets : List Int }
+movesOf options flyMode =
+    let
+        affordable =
+            List.filterMap
+                (\m ->
+                    case m of
+                        Fly id ->
+                            Just id
+
+                        _ ->
+                            Nothing
+                )
+                options
+    in
+    { steps =
+        List.filterMap
+            (\m ->
+                case m of
+                    WalkTo id ->
+                        Just id
+
+                    _ ->
+                        Nothing
+            )
+            options
+    , affordable = affordable
+    , flyTargets =
+        if flyMode then
+            affordable
+
+        else
+            []
+    }
+
+
+{-| The SVG defs: the sea tile pattern and each island's mask.
+-}
+viewDefs : Board -> Model -> Svg msg
+viewDefs board game =
+    Svg.defs []
+        (Svg.pattern [ A.id "seaTile", A.width "240", A.height "240", A.patternUnits "userSpaceOnUse" ]
+            [ art board.layout.artDir "sea-tile.svg" 0 0 240 240 [] ]
+            :: List.map (islandMask board.layout game) game.map.landmasses
+        )
+
+
+viewGroundLayer : Board -> Model -> Svg msg
+viewGroundLayer board game =
+    g [] (viewGround board game)
+
+
+{-| The routes; in fly mode the affordable flights from the piece are lit,
+and so is the flight in progress.
+-}
+viewRoutes : Board -> Model -> List Move -> Bool -> Maybe Flight -> Svg msg
+viewRoutes board game options flyMode flight =
+    let
+        flyLit =
+            (movesOf options flyMode).flyTargets
+
+        highlightEdge e =
+            (e.from == game.position && List.member e.to flyLit)
+                || (e.to == game.position && List.member e.from flyLit)
+
+        flightEdge e =
+            case flight of
+                Just f ->
+                    e.transport == Air && ((e.from == f.from && e.to == f.to) || (e.from == f.to && e.to == f.from))
+
+                Nothing ->
+                    False
+    in
+    g [ A.class "routes" ] (List.filterMap (viewEdge board.layout game (\e -> highlightEdge e || flightEdge e)) game.map.edges)
+
+
+{-| A fort or a town at each named place (not the swamp dots).
+-}
+viewPorts : Board -> Svg msg
+viewPorts board =
+    g [] (List.map (viewPort board.layout) (List.filter (\n -> Map.isStop n.kind && n.kind /= Special Swamp) (Map.nodeList board.map)))
+
+
+{-| Every node: its coin (or empty spot) and the rings of the reachable ones.
+-}
+viewNodes : Board -> Model -> List Move -> Bool -> Maybe Int -> Svg msg
+viewNodes board game options flyMode flipping =
+    let
+        moves =
+            movesOf options flyMode
+    in
+    g [] (List.map (viewNode { lay = board.layout, game = game, steps = moves.steps, flyTargets = moves.flyTargets, flipping = flipping }) (Map.nodeList game.map))
+
+
 {-| The ground of the board: the sea tile, then each island (ink coast,
 sand, green, a lighter glade and its art).
 -}
-viewGround : Layout -> Model -> List (Svg msg)
-viewGround lay game =
+viewGround : Board -> Model -> List (Svg msg)
+viewGround board game =
     let
+        lay =
+            board.layout
+
         vb =
             lay.viewBox
 
@@ -880,11 +1008,11 @@ viewGround lay game =
     in
     [ whole "map__sea" [ A.fill "url(#seaTile)" ]
     , whole "map__deep" []
-    , g [] (List.map (viewLandmass lay game "map__coast") game.map.landmasses)
-    , g [] (List.map (viewLandmass lay game "map__land") game.map.landmasses)
-    , g [] (List.map (viewLandmass lay game "map__green") game.map.landmasses)
+    , g [] (List.map (viewLandmass board "map__coast") game.map.landmasses)
+    , g [] (List.map (viewLandmass board "map__land") game.map.landmasses)
+    , g [] (List.map (viewLandmass board "map__green") game.map.landmasses)
     , g [] (List.map (viewGlade lay game) game.map.landmasses)
-    , g [] (List.map (viewIsland lay game) game.map.landmasses)
+    , g [] (List.map (viewIsland board game) game.map.landmasses)
     ]
 
 
@@ -1016,9 +1144,12 @@ cover its bounding box around the centroid (never stretched), with a small
 seeded tilt and flip, masked to the hull. Landmasses with 2+ ports also get a small sandbar detail in their
 emptiest spot.
 -}
-viewIsland : Layout -> Model -> Landmass -> Svg msg
-viewIsland lay model lm =
+viewIsland : Board -> Model -> Landmass -> Svg msg
+viewIsland board model lm =
     let
+        lay =
+            board.layout
+
         nodes =
             landNodes model lm
 
@@ -1060,7 +1191,7 @@ viewIsland lay model lm =
             pts |> List.map (\( px, py ) -> sqrt ((px - x) ^ 2 + (py - y) ^ 2)) |> List.minimum |> Maybe.withDefault 0
 
         detailSpot =
-            convexHull pts
+            (Dict.get lm.id board.hulls |> Maybe.withDefault [])
                 |> List.map (\( x, y ) -> ( (x + cx) / 2, (y + cy) / 2 ))
                 |> (::) ( cx, cy )
                 |> List.sortBy (\p -> -(clearance p))
@@ -1093,18 +1224,9 @@ viewIsland lay model lm =
         )
 
 
-viewLandmass : Layout -> Model -> String -> Landmass -> Svg msg
-viewLandmass lay model cls lm =
-    let
-        pts =
-            lm.nodeIds
-                |> List.filterMap (\id -> Map.getNode id model.map)
-                |> List.map (nodeXY lay)
-                |> convexHull
-                |> List.map (\( x, y ) -> num x ++ "," ++ num y)
-                |> String.join " "
-    in
-    polygon [ A.points pts, A.class cls ] []
+viewLandmass : Board -> String -> Landmass -> Svg msg
+viewLandmass board cls lm =
+    polygon [ A.points (Dict.get lm.id board.hullPoints |> Maybe.withDefault ""), A.class cls ] []
 
 
 viewEdge : Layout -> Model -> (Edge -> Bool) -> Edge -> Maybe (Svg msg)

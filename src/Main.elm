@@ -1,4 +1,4 @@
-port module Main exposing (Model, Msg(..), dieMove, main, musicFor, soundsFor, tapMove, update, view)
+port module Main exposing (Model, Msg(..), dieMove, dieMoveWith, initModel, main, musicFor, soundsFor, tapMove, tapMoveWith, update, view)
 
 {-| Aarrekartta: the Browser.element wiring around `Game`.
 
@@ -24,6 +24,7 @@ import Game exposing (Move(..), Phase(..))
 import Html exposing (Html, div, img, text)
 import Html.Attributes exposing (alt, attribute, class, src, style, tabindex)
 import Html.Events exposing (custom, on, onClick)
+import Html.Lazy
 import Json.Decode as D
 import Process
 import Random
@@ -67,6 +68,8 @@ type alias Model =
     , theme : Theme
     , themeChosen : Bool
     , admired : Maybe ( Int, Int )
+    , board : View.Map.Board
+    , options : Game.Options
     }
 
 
@@ -122,37 +125,66 @@ main =
     Browser.element
         { init =
             \flags ->
-                ( placeSpots
-                    { game = Game.init flags.seed
-                    , theme = Theme.byName flags.theme
-                    , themeChosen = False
-                    , admired = Nothing
-                    , rolling = False
-                    , throws = 0
-                    , drag = Nothing
-                    , dieAt = Nothing
-                    , width = flags.width
-                    , height = flags.height
-                    , restSpot = ( 0, 0 )
-                    , compass = ( 0, 0 )
-                    , decorations = { monster = ( 0, 0 ), sketch = ( 0, 0 ) }
-                    , keepClear = []
-                    , flight = Nothing
-                    , moving = 0
-                    , facingLeft = False
-                    , earlyEnd = Nothing
-                    , moneyDrop = Nothing
-                    , muted = flags.muted
-                    , flipping = Nothing
-                    , walkAnim = Nothing
-                    , flyMode = False
-                    }
+                ( initModel flags
                 , audio { kind = "music", id = musicFor (Theme.byName flags.theme) (Game.init flags.seed) }
                 )
         , update = updateWithSound
         , view = view
         , subscriptions = \_ -> Browser.Events.onResize Resized
         }
+
+
+initModel : Flags -> Model
+initModel flags =
+    let
+        game =
+            Game.init flags.seed
+    in
+    withCaches
+        (placeSpots
+            { game = game
+            , theme = Theme.byName flags.theme
+            , themeChosen = False
+            , admired = Nothing
+            , rolling = False
+            , throws = 0
+            , drag = Nothing
+            , dieAt = Nothing
+            , width = flags.width
+            , height = flags.height
+            , restSpot = ( 0, 0 )
+            , compass = ( 0, 0 )
+            , decorations = { monster = ( 0, 0 ), sketch = ( 0, 0 ) }
+            , keepClear = []
+            , flight = Nothing
+            , moving = 0
+            , facingLeft = False
+            , earlyEnd = Nothing
+            , moneyDrop = Nothing
+            , muted = flags.muted
+            , flipping = Nothing
+            , walkAnim = Nothing
+            , flyMode = False
+
+            -- (brought up to date by `withCaches`)
+            , board = View.Map.boardFor (View.Map.layout flags.width flags.height) game.map
+            , options = Game.optionsFor game
+            }
+        )
+
+
+{-| Bring the cached board geometry and move options up to date with the
+model. Cheap when nothing changed (see `View.Map.syncBoard` and
+`Game.syncOptions`), so `update` runs it after every message but the drag.
+The view reads both from the model, so they keep their reference between
+frames and the lazy parts of the board are not redrawn.
+-}
+withCaches : Model -> Model
+withCaches model =
+    { model
+        | board = View.Map.syncBoard (mapLayout model) model.game.map model.board
+        , options = Game.syncOptions model.game model.options
+    }
 
 
 {-| The die's size in CSS pixels for a `width` x `height` viewport: 108px
@@ -278,10 +310,13 @@ skipped turn.
 -}
 dieMove : Game.Model -> Maybe Move
 dieMove g =
-    let
-        options =
-            Game.moveOptions g
-    in
+    dieMoveWith g (Game.moveOptions g)
+
+
+{-| `dieMove`, given the game's `Game.moveOptions` (cached in the model).
+-}
+dieMoveWith : Game.Model -> List Move -> Maybe Move
+dieMoveWith g options =
     if g.phase /= Planning then
         Nothing
 
@@ -303,10 +338,15 @@ whole path, an air-linked port flies there.
 -}
 tapMove : Game.Model -> Int -> Maybe Move
 tapMove g id =
-    let
-        options =
-            Game.moveOptions g
-    in
+    tapMoveWith (Game.moveOptions g) id
+
+
+{-| `tapMove`, given the game's `Game.moveOptions` (cached in the model). The
+view builds every tap target's message up front, so this runs for each
+target on every view.
+-}
+tapMoveWith : List Move -> Int -> Maybe Move
+tapMoveWith options id =
     List.filter (\m -> List.member m options) [ WalkTo id, Fly id ] |> List.head
 
 
@@ -433,13 +473,17 @@ update msg model =
     -- any move or die drag leaves fly mode
     case msg of
         Play _ ->
-            updateModel msg { model | flyMode = False }
+            updateModel msg { model | flyMode = False } |> Tuple.mapFirst withCaches
 
         DragStart _ _ ->
-            updateModel msg { model | flyMode = False }
+            updateModel msg { model | flyMode = False } |> Tuple.mapFirst withCaches
+
+        DragMove _ _ ->
+            -- every pointer move: it only moves the die, so the caches stay valid
+            updateModel msg model
 
         _ ->
-            updateModel msg model
+            updateModel msg model |> Tuple.mapFirst withCaches
 
 
 updateModel : Msg -> Model -> ( Model, Cmd Msg )
@@ -809,15 +853,16 @@ view model =
             model.game
 
         onTap id =
-            case tapMove g id of
+            case tapMoveWith model.options.moves id of
                 Just move ->
                     Play move
 
                 Nothing ->
                     NoOp
         mapConfig =
-            { layout = mapLayout model
+            { board = model.board
             , game = g
+            , options = model.options.moves
             , busy = busy model
             , flight = model.flight
             , compass = model.compass
@@ -842,10 +887,12 @@ view model =
         [ View.Map.view mapConfig
         , viewDie model
         , View.Map.coinLayer mapConfig
-        , viewMute model.muted
-        , viewChooser model
-        , viewPortraitMenu model
-        , viewBanner model.theme g
+        , -- (lazy: the menus and the end screen change rarely, the die on
+          -- every pointer move)
+          Html.Lazy.lazy viewMute model.muted
+        , Html.Lazy.lazy2 viewChooser (not (model.themeChosen || model.throws > 0 || Game.isGameOver g)) model.theme.name
+        , Html.Lazy.lazy2 viewPortraitMenu model.theme.name model.muted
+        , Html.Lazy.lazy2 viewBanner model.theme g
         ]
 
 
@@ -886,26 +933,26 @@ debugState g =
 (no text) over a darkened map; the current one is highlighted. Choosing
 starts a new map and removes the chooser (so does throwing the die).
 -}
-viewChooser : Model -> Html Msg
-viewChooser model =
-    if model.themeChosen || model.throws > 0 || Game.isGameOver model.game then
+viewChooser : Bool -> String -> Html Msg
+viewChooser shown themeName =
+    if not shown then
         text ""
 
     else
         div [ class "chooser-layer" ]
             [ div [ class "chooser__shade" ] []
-            , viewChooserButtons model
+            , viewChooserButtons themeName
             ]
 
 
-viewChooserButtons : Model -> Html Msg
-viewChooserButtons model =
+viewChooserButtons : String -> Html Msg
+viewChooserButtons themeName =
     div [ class "chooser" ]
         (List.map
             (\( t, label ) ->
                 Html.button
                     [ class
-                        (if t.name == model.theme.name then
+                        (if t.name == themeName then
                             "chooser__opt chooser__opt--active"
 
                          else
@@ -914,7 +961,7 @@ viewChooserButtons model =
                     , onClick (ChooseTheme t.name)
                     , attribute "aria-label" label
                     , attribute "aria-pressed"
-                        (if t.name == model.theme.name then
+                        (if t.name == themeName then
                             "true"
 
                          else
@@ -940,8 +987,8 @@ layer, shown by CSS only for a portrait touch screen; see `.portrait-menu`).
 All symbols, no text (aria-labels only): a turn-the-phone picture, a new-map
 button and the theme coins. Turning it back resumes the game exactly where it was.
 -}
-viewPortraitMenu : Model -> Html Msg
-viewPortraitMenu model =
+viewPortraitMenu : String -> Bool -> Html Msg
+viewPortraitMenu themeName muted =
     div [ class "portrait-menu", attribute "role" "dialog", attribute "aria-label" "Käännä laite vaakatilaan" ]
         [ -- turn the phone: an upright phone, a curved arrow, the phone on its side
           Svg.svg [ SA.viewBox "0 0 120 80", SA.class "portrait-menu__rotate", attribute "aria-hidden" "true" ]
@@ -962,13 +1009,13 @@ viewPortraitMenu model =
                     , Svg.path [ SA.d "M50 46 L 56 48 L 58 42", SA.class "pm-line pm-arrow" ] []
                     ]
                 ]
-            , muteToggle "portrait-menu__icon-btn" model.muted
+            , muteToggle "portrait-menu__icon-btn" muted
             , div [ class "portrait-menu__themes" ]
                 (List.map
                     (\( t, label ) ->
                         Html.button
                             [ class
-                                (if t.name == model.theme.name then
+                                (if t.name == themeName then
                                     "portrait-menu__coin portrait-menu__coin--active"
 
                                  else
@@ -977,7 +1024,7 @@ viewPortraitMenu model =
                             , onClick (ChooseTheme t.name)
                             , attribute "aria-label" label
                             , attribute "aria-pressed"
-                                (if t.name == model.theme.name then
+                                (if t.name == themeName then
                                     "true"
 
                                  else
@@ -1050,7 +1097,7 @@ viewDie model =
                 Nothing
 
             else
-                dieMove model.game
+                dieMoveWith model.game model.options.moves
 
         ( cx, cy ) =
             dieCentre model
@@ -1118,12 +1165,14 @@ viewDie model =
          ]
             ++ keys
         )
-        [ Dice.view
-            { value = Maybe.withDefault 1 model.game.lastRoll
-            , rolling = model.rolling
-            , throws = model.throws
-            }
-        ]
+        [ Html.Lazy.lazy3 viewDice (Maybe.withDefault 1 model.game.lastRoll) model.rolling model.throws ]
+
+
+{-| The cube (lazy in `viewDie`, so a drag only moves its box).
+-}
+viewDice : Int -> Bool -> Int -> Html Msg
+viewDice value rolling throws =
+    Dice.view { value = value, rolling = rolling, throws = throws }
 
 
 {-| Game over: the map dims and the treasure (won) or the pirates (lost)
