@@ -36,7 +36,6 @@
   filter: drop-shadow(1.4px 0 0 var(--die-ink)) drop-shadow(-1.4px 0 0 var(--die-ink)) drop-shadow(0 1.4px 0 var(--die-ink)) drop-shadow(0 -1.4px 0 var(--die-ink));
 }
 .theme-moon .die__view { --die-ink: #101320; }
-.theme-jyvaskyla .die__view { --die-ink: #1c2a24; }
 
 .die__cube {
   position: absolute;
@@ -57,7 +56,6 @@
    face sits in a shaded rim and the cube reads as 3D from any side. */
 .theme-map .die__cube, .theme-comic .die__cube { --die-body: #ddcda4; }
 .theme-moon .die__cube { --die-body: #a7b1c0; }
-.theme-jyvaskyla .die__cube { --die-body: #d5ccb1; }
 
 /* The flat part of each face, inset by the rounding; it carries the pips.
    No border or outer shadow here (more specific than the themes' face rules):

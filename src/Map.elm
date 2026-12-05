@@ -5,10 +5,8 @@ module Map exposing
     , Map
     , Node
     , SpecialPlace(..)
-    , Style(..)
     , Transport(..)
     , generate
-    , generateWith
     , getNode
     , height
     , homeId
@@ -158,27 +156,12 @@ type alias Landmass =
     }
 
 
-{-| How the board looks; the routes and rules are the same in both.
-
-  - `IslandsInSea`: islands (the landmasses) in open sea.
-  - `LandWithLakes`: one mainland; the sea routes cross lakes (`lakes`).
-
--}
-type Style
-    = IslandsInSea
-    | LandWithLakes
-
-
-{-| The whole map. `lakes` (only for `LandWithLakes`) are water outlines: one
-convex polygon per connected run of sea route, reaching close to the ports
-it joins.
+{-| The whole map.
 -}
 type alias Map =
     { nodes : Dict Int Node
     , edges : List Edge
     , landmasses : List Landmass
-    , style : Style
-    , lakes : List (List ( Float, Float ))
     }
 
 
@@ -411,104 +394,10 @@ type alias Route =
     }
 
 
-{-| Generate a map deterministically from a seed, in the island style.
+{-| Generate a map deterministically from a seed.
 -}
 generate : Int -> Map
-generate =
-    generateWith IslandsInSea
-
-
-{-| Generate the map for a seed in a given style. The graph (nodes, routes,
-places) depends only on the seed; the style adds the lakes for drawing.
--}
-generateWith : Style -> Int -> Map
-generateWith style seedValue =
-    let
-        base =
-            generateGraph seedValue
-    in
-    case style of
-        IslandsInSea ->
-            base
-
-        LandWithLakes ->
-            { base | style = LandWithLakes, lakes = lakesOf base }
-
-
-{-| Lakes for the land-with-lakes style: every connected run of sea dots,
-plus points 65% of the way towards each port it touches (so ports sit on the
-shore), and a short stretch around direct port-to-port sea routes.
--}
-lakesOf : Map -> List (List ( Float, Float ))
-lakesOf map =
-    let
-        seaEdges =
-            List.filter (\e -> e.transport == Sea) map.edges
-
-        isDot id =
-            Maybe.map .kind (getNode id map) == Just SeaPath
-
-        pos id =
-            getNode id map |> Maybe.map (\n -> ( n.x, n.y )) |> Maybe.withDefault ( 0, 0 )
-
-        toward ( ax, ay ) ( bx, by ) t =
-            ( ax + (bx - ax) * t, ay + (by - ay) * t )
-
-        dots =
-            nodeList map |> List.filter (\n -> n.kind == SeaPath) |> List.map .id
-
-        -- connected runs of sea dots
-        component start =
-            let
-                grow frontier seen =
-                    case frontier of
-                        [] ->
-                            seen
-
-                        id :: rest ->
-                            let
-                                next =
-                                    neighbours Sea id map |> List.filter (\n -> isDot n && not (List.member n seen))
-                            in
-                            grow (rest ++ next) (seen ++ next)
-            in
-            grow [ start ] [ start ]
-
-        components =
-            List.foldl
-                (\d acc ->
-                    if List.any (List.member d) acc then
-                        acc
-
-                    else
-                        acc ++ [ component d ]
-                )
-                []
-                dots
-
-        lakeOf comp =
-            comp
-                |> List.concatMap
-                    (\d ->
-                        pos d
-                            :: (neighbours Sea d map
-                                    |> List.filter (not << isDot)
-                                    |> List.map (\portId -> toward (pos d) (pos portId) 0.65)
-                               )
-                    )
-
-        directLakes =
-            seaEdges
-                |> List.filter (\e -> not (isDot e.from) && not (isDot e.to))
-                |> List.map (\e -> [ toward (pos e.from) (pos e.to) 0.3, toward (pos e.from) (pos e.to) 0.7 ])
-    in
-    List.map lakeOf components ++ directLakes
-
-
-{-| The map graph for a seed (island style, no lakes).
--}
-generateGraph : Int -> Map
-generateGraph seedValue =
+generate seedValue =
     let
         seed0 =
             Random.initialSeed seedValue
@@ -901,8 +790,6 @@ generateGraph seedValue =
     { nodes = Dict.fromList (List.map (\n -> ( n.id, n )) allNodes)
     , edges = surfaceEdges ++ airEdges
     , landmasses = landmasses
-    , style = IslandsInSea
-    , lakes = []
     }
 
 

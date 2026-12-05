@@ -1,11 +1,11 @@
-"""The three menu coin buttons (theme chooser), rendered with Blender Cycles.
+"""The two menu coin buttons (theme chooser), rendered with Blender Cycles.
 
     blender -b --factory-startup -P tools/menu/blender/coins.py -- \
         --out /tmp/menu --samples 96 --res 512 [--only pirate]
 
 Writes <out>/coin-<name>.png (RGBA, transparent background) for
 pirate (gold doubloon after static/coins/pirate-back.svg), moon (silver lunar
-token after static/coins/moon-back.svg) and jyvaskyla (birch-and-pine token).
+token after static/coins/moon-back.svg).
 Top-down camera, coin radius 92% of half the frame, light from the upper left,
 soft contact shadow toward the lower right. tools/menu/blender/build.sh turns
 the PNGs into WebP.
@@ -206,88 +206,7 @@ def moon():
                1: enamel(srgb("#18204a"), 0.18)}
 
 
-def jyvaskyla():
-    """Birch-and-pine token: a gold pine on forest-green enamel, two silver
-    birch leaves, a birch-bark band (white enamel with dark lenticels)."""
-    c = Coin(rim_in=0.90, rim_h=0.06, notches=150)
-    # birch-bark band: a sunk channel filled with white enamel
-    chan = np.maximum(R - 0.86, 0.72 - R)
-    c.carve(chan, 0.03, 0.006)
-    inband = soft(chan + 0.004)
-    # lenticels: short tangential dashes, dark enamel
-    g = np.random.default_rng(5)
-    dash = np.full_like(X, 9.0)
-    for _ in range(70):
-        a = g.random() * 2 * math.pi
-        rr = 0.735 + 0.11 * g.random()
-        ln = 0.02 + 0.06 * g.random() ** 2
-        da = ln / rr
-        pts = [(rr * math.cos(a + t * da), rr * math.sin(a + t * da)) for t in (-0.5, 0.5)]
-        th = 0.004 + 0.006 * g.random()
-        dash = np.minimum(dash, sd_capsule(pts[0][0], pts[0][1], pts[1][0], pts[1][1], th))
-    bark = soft(dash, 0.003) * inband
-    c.add(0.004 * bark)
-    c.detail += 0.4 * value_noise(140, 9) * inband
-    # thin silver ring inside the band, then the field
-    c.raise_(plateau(np.abs(R - 0.695) - 0.009, 0.03, 0.009))
-    field = R < 0.68
-    c.h = np.where(field, -0.012, c.h)
-    # pine: trunk + four stacked tiers with drooping tips
-    tiers = []
-    for i, (yb, w, ht) in enumerate(((-0.30, 0.36, 0.26), (-0.12, 0.29, 0.24), (0.06, 0.22, 0.22), (0.23, 0.14, 0.24))):
-        V = [(0, yb + ht), (w * 0.55, yb + ht * 0.35), (w, yb - 0.02), (w * 0.55, yb + 0.03), (0, yb + 0.01),
-             (-w * 0.55, yb + 0.03), (-w, yb - 0.02), (-w * 0.55, yb + ht * 0.35)]
-        tiers.append(sd_poly(V))
-    trunk = sd_box(0, -0.40, 0.05, 0.12, 0.01)
-    pine_sd = np.minimum(np.minimum.reduce(tiers), trunk)
-    hp = np.zeros_like(X)
-    for i, t in enumerate(tiers):
-        hp = np.maximum(hp, chisel(t, 0.06 + 0.01 * i, 0.12))
-    hp = np.maximum(hp, plateau(trunk, 0.05, 0.02))
-    c.raise_(hp)
-    # needle texture on the tiers
-    c.detail += 0.5 * (0.5 + 0.5 * np.sin((np.abs(X) * 3 - Y * 2) * 90)) * (pine_sd < 0)
-    # two birch leaves either side (ovate, serrated, with veins)
-    leaf_sd = np.full_like(X, 9.0)
-    for sgn in (-1, 1):
-        cx, cy = sgn * 0.42, -0.14
-        a = math.radians(90 - sgn * 35)
-        ca, sa = math.cos(a), math.sin(a)
-        lx = (X - cx) * ca + (Y - cy) * sa        # along the leaf (tip at +)
-        ly = -(X - cx) * sa + (Y - cy) * ca
-        t = np.clip((lx + 0.17) / 0.34, 0, 1)
-        half = 0.105 * np.sin(np.pi * t ** 0.8) * (1 + 0.06 * np.sin(t * 60))
-        sd = np.maximum(np.abs(ly) - half, np.maximum(-(lx + 0.17), lx - 0.17)) * 0.8
-        leaf = plateau(sd, 0.035, 0.012) + chisel(sd, 0.02, 0.05)
-        vein = np.abs(ly) - 0.006
-        c.raise_(leaf)
-        c.carve(np.maximum(vein, sd + 0.01), 0.012, 0.005)
-        veins = np.abs(np.sin((lx - np.abs(ly) * 1.2) * 50)) - 0.12
-        c.carve(np.maximum(veins / 50, sd + 0.02), 0.008, 0.004)
-        # stalk
-        sx0, sy0 = cx - 0.17 * ca, cy - 0.17 * sa
-        st = sd_capsule(sx0, sy0, sx0 - 0.07 * ca, sy0 - 0.07 * sa, 0.009)
-        c.raise_(plateau(st, 0.03, 0.009))
-        leaf_sd = np.minimum(leaf_sd, np.minimum(sd, st))
-    # small lake ripples under the pine
-    rip = np.zeros_like(X)
-    for yy, w in ((-0.56, 0.22), (-0.62, 0.14)):
-        sd = np.maximum(np.abs(Y - yy - 0.012 * np.sin(X * 40)) - 0.008, np.abs(X) - w)
-        rip = np.maximum(rip, plateau(sd, 0.025, 0.008))
-    c.raise_(rip)
-    rel = (pine_sd < 0.003) | (leaf_sd < 0.003) | (rip > 0.001)
-    c.layer(1, blur((field & ~rel).astype(np.float32), 1))
-    c.layer(0, soft(pine_sd - 0.002))
-    c.layer(2, inband * (1 - bark))
-    c.layer(3, bark)
-    return c, {"base": dict(SILVER, rough=0.24),
-               0: dict(GOLD_BRIGHT, color=srgb("#f0c869"), rough=0.22),
-               1: enamel(srgb("#1f4a33"), 0.2),
-               2: enamel(srgb("#f1ede2"), 0.3),
-               3: enamel(srgb("#1c2420"), 0.4)}
-
-
-DESIGNS = {"pirate": pirate, "moon": moon, "jyvaskyla": jyvaskyla}
+DESIGNS = {"pirate": pirate, "moon": moon}
 
 
 def render(name, out, res, samples):

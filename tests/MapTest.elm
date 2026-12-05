@@ -12,13 +12,6 @@ seeds =
     List.range 1 40
 
 
-{-| The seed a map was generated from (searched among `seeds`).
--}
-seedOf : Map.Map -> Int
-seedOf m =
-    seeds |> List.filter (\s -> (Map.generate s).nodes == m.nodes) |> List.head |> Maybe.withDefault 1
-
-
 allSeeds : (Map.Map -> Bool) -> Expect.Expectation
 allSeeds check =
     seeds
@@ -76,22 +69,6 @@ suite =
                                     in
                                     max w h / min w h <= 2.2
                                 )
-                    )
-        , test "every map style generates a connected map with the same graph" <|
-            \_ ->
-                allSeeds
-                    (\m ->
-                        let
-                            lakes =
-                                Map.generateWith Map.LandWithLakes (seedOf m)
-                        in
-                        Map.isConnected lakes
-                            && (lakes.nodes == m.nodes)
-                            && (lakes.edges == m.edges)
-                            && not (List.isEmpty lakes.lakes)
-                            && List.isEmpty m.lakes
-                            && (lakes.style == Map.LandWithLakes)
-                            && (m.style == Map.IslandsInSea)
                     )
         , test "node count is within 40..90" <|
             \_ ->

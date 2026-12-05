@@ -1,9 +1,8 @@
 import './style.css';
 import './dice.css';
 import './theme.css';
-// The other themes' rules are scoped under .theme-moon and .theme-jyvaskyla.
+// The moon theme's rules are scoped under .theme-moon.
 import '../static/themes/moon/theme.css';
-import '../static/themes/jyvaskyla/theme.css';
 import { Elm } from './Main.elm';
 import { connectAudio, initialTheme, initiallyMuted } from './audio.js';
 

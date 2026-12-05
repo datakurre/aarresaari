@@ -1,4 +1,4 @@
-module Theme exposing (Music, Sfx, Theme, all, byName, coinFace, jyvaskyla, moon, pirate)
+module Theme exposing (Music, Sfx, Theme, all, byName, coinFace, moon, pirate)
 
 {-| A theme's sounds and flying craft. The game asks the active theme for its
 sound ids and sends them to `src/audio.js`, which plays
@@ -6,7 +6,6 @@ sound ids and sends them to `src/audio.js`, which plays
 without game code changes.
 -}
 
-import Map
 import Stone exposing (Stone(..))
 
 
@@ -42,10 +41,10 @@ its CSS is scoped to), `artDir` (map art folder relative to `art/`; the map
 uses the same file names in every folder), `coinBack` (the close-up coin back,
 relative to `art/`), whether the theme has the sea decorations and the
 "X marks the spot" art, and `coinFaces`: the file prefix of its rendered coin
-faces in `static/coins/faces/` (`Nothing`: flat discs), and `mapStyle`:
-islands in a sea, or land with lakes. `menuCoin` is the rendered coin on the
-theme's chooser button (relative to `art/`). Sound and craft ids are relative to `audio/` and
-`art/`, so `../themes/<name>/...` reaches a theme folder.
+faces in `static/coins/faces/` (`Nothing`: flat discs). `menuCoin` is the
+rendered coin on the theme's chooser button (relative to `art/`). Sound and
+craft ids are relative to `audio/` and `art/`, so `../themes/<name>/...`
+reaches a theme folder.
 
 -}
 type alias Theme =
@@ -61,7 +60,6 @@ type alias Theme =
     , craftFlight : String
     , craftBob : Float
     , coinFaces : Maybe String
-    , mapStyle : Map.Style
     , menuCoin : String
     }
 
@@ -94,7 +92,6 @@ pirate =
     , craftFlight = "balloon.svg"
     , craftBob = 8
     , coinFaces = Just "pirate"
-    , mapStyle = Map.IslandsInSea
     , menuCoin = "../menu/coin-pirate.webp"
     }
 
@@ -128,43 +125,7 @@ moon =
     , craftFlight = "../themes/moon/balloon-star.svg"
     , craftBob = 6
     , coinFaces = Just "moon"
-    , mapStyle = Map.IslandsInSea
     , menuCoin = "../menu/coin-moon.webp"
-    }
-
-
-{-| The Jyväskylä theme (`static/themes/jyvaskyla/`): lakes and forest
-islands, churches and cottages as ports, a hiker and a boat, a loon and a
-lake steamer, and its own music and effects.
--}
-jyvaskyla : Theme
-jyvaskyla =
-    { name = "jyvaskyla"
-    , className = "theme-jyvaskyla"
-    , artDir = "../themes/jyvaskyla/"
-    , coinBack = "../themes/jyvaskyla/coin-back.svg"
-    , seaDecorations = True
-    , xMark = True
-    , music =
-        { menu = "../themes/jyvaskyla/audio/music-menu"
-        , mainLoop = "../themes/jyvaskyla/audio/music-main"
-        , treasureNear = "../themes/jyvaskyla/audio/music-treasure"
-        , tension = "../themes/jyvaskyla/audio/music-tension"
-        }
-    , sfx =
-        { diceRoll = "../themes/jyvaskyla/audio/sfx-dice-roll"
-        , coinFlip = "../themes/jyvaskyla/audio/sfx-coin-flip"
-        , coinGain = "../themes/jyvaskyla/audio/sfx-coin-gain"
-        , pirates = "../themes/jyvaskyla/audio/sfx-pirates"
-        , balloon = "../themes/jyvaskyla/audio/sfx-balloon"
-        , winFanfare = "../themes/jyvaskyla/audio/sfx-win-fanfare"
-        }
-    , craftArt = "../themes/jyvaskyla/balloon.svg"
-    , craftFlight = "../themes/jyvaskyla/balloon.svg"
-    , craftBob = 7
-    , coinFaces = Nothing
-    , mapStyle = Map.LandWithLakes
-    , menuCoin = "../menu/coin-jyvaskyla.webp"
     }
 
 
@@ -221,7 +182,7 @@ coinRender theme stone =
 -}
 all : List Theme
 all =
-    [ pirate, moon, jyvaskyla ]
+    [ pirate, moon ]
 
 
 {-| A theme by its stored name (the pirate theme for anything else).

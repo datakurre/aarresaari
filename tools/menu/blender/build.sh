@@ -2,7 +2,7 @@
 # Render the theme-chooser menu art with Blender Cycles and convert to WebP.
 #   tools/menu/blender/build.sh [samples]
 # Needs nix (Blender, libwebp from nixpkgs).
-# Output: static/menu/{coin-pirate,coin-moon,coin-jyvaskyla,backdrop}.webp
+# Output: static/menu/{coin-pirate,coin-moon,backdrop}.webp
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
@@ -24,7 +24,7 @@ run() {  # run <script> <args...>
 run coins.py --out "$tmp" --res 512
 run backdrop.py --out "$tmp/backdrop.png" --res 720
 
-for name in coin-pirate coin-moon coin-jyvaskyla; do
+for name in coin-pirate coin-moon; do
   # fade the contact shadow out inside the inscribed circle, so no square
   # shadow edge shows at the image border (coin radius is 235.5 px of 256)
   nix shell nixpkgs#imagemagick -c magick "$tmp/$name.png" \

@@ -1,7 +1,7 @@
 # Theme-chooser menu art
 
 Blender renders (Cycles, OpenImageDenoise) for the theme chooser shown before
-the first throw: three big round coin buttons over a dark sea-chart plate. No
+the first throw: two big round coin buttons over a dark sea-chart plate. No
 text in any image. Vite copies `static/` as is, so at runtime the files are at
 `menu/<name>`.
 
@@ -9,7 +9,6 @@ text in any image. Vite copies `static/` as is, so at runtime the files are at
 | --- | --- | --- | --- |
 | `coin-pirate.webp` | 512×512, alpha | 56.9 KB | Gold doubloon after `coins/pirate-back.svg`: skull and crossed cutlasses on an antique-gold hatched field, twisted rope ring, 16-point compass star, wave guilloche, bead ring, milled rim |
 | `coin-moon.webp` | 512×512, alpha | 44.3 KB | Silver lunar token after `coins/moon-back.svg`: cratered crescent and five-star cluster on midnight-blue enamel, double ring, ring of 24 stars, rosette guilloche, bead ring, milled rim |
-| `coin-jyvaskyla.webp` | 512×512, alpha | 37.4 KB | Birch-and-pine token: gold pine on forest-green enamel, two silver birch leaves, lake ripples, birch-bark band (white enamel with dark lenticels), silver milled rim |
 | `backdrop.webp` | 720×720, opaque | 40.2 KB | Dark, vignetted portolan sea chart on crumpled parchment: teal watercolour sea in the middle, ragged inked coasts with white shore lines, islands, rhumb lines (sepia, faded red, faded green) from a centre hub and a ring of 16 hubs, fold creases, compass rose lower right, burnt dark rim |
 
 Coins: top-down 85 mm camera, coin radius 92% of half the image (235.5 px),
@@ -45,8 +44,8 @@ The chooser is `viewChooser` / `viewChooserButtons` in `src/Main.elm`
 `img.chooser__coin`), styled in `src/style.css`.
 
 1. Coin images: give each theme a menu coin (e.g. a `menuCoin` field in
-   `Theme.elm`: `"../menu/coin-pirate.webp"`, `"../menu/coin-moon.webp"`,
-   `"../menu/coin-jyvaskyla.webp"`) and use it for the `img.chooser__coin`
+   `Theme.elm`: `"../menu/coin-pirate.webp"`, `"../menu/coin-moon.webp"`)
+   and use it for the `img.chooser__coin`
    `src` instead of `t.coinBack` (the close-up flip keeps `coinBack`).
 2. Backdrop: put it on `.chooser__shade`, e.g.
    `background: rgba(8, 6, 4, 0.35) url(menu/backdrop.webp) center / cover;`

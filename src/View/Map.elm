@@ -14,7 +14,6 @@ module View.Map exposing
     , hullDistance
     , islandArt
     , islandArtSize
-    , lakeCentres
     , landingSpot
     , layout
     , nodePoint
@@ -288,23 +287,6 @@ project lay ( x, y ) =
     ( px * lay.stretchX, py * lay.stretchY )
 
 
-{-| Centres of a land map's lakes, largest first (drawing units).
--}
-lakeCentres : Layout -> Map -> List ( Float, Float )
-lakeCentres lay map =
-    map.lakes
-        |> List.map (List.map (project lay))
-        |> List.sortBy (\pts -> -(List.length pts))
-        |> List.map
-            (\pts ->
-                let
-                    n =
-                        toFloat (max 1 (List.length pts))
-                in
-                ( List.sum (List.map Tuple.first pts) / n, List.sum (List.map Tuple.second pts) / n )
-            )
-
-
 {-| Where a node is drawn, in drawing units.
 -}
 nodePoint : Layout -> Map -> Int -> Maybe ( Float, Float )
@@ -318,8 +300,8 @@ nodeXY lay n =
 
 
 {-| A free open spot (drawing units) for something `radius` pixels in size:
-at least that far (plus a margin) from every node, route, shore (of an island,
-or of a lake on a land map) and point in `avoid`, inside the board (clear of the frame band), as close as
+at least that far (plus a margin) from every node, route, island shore and
+point in `avoid`, inside the board (clear of the frame band), as close as
 possible to the `prefer` point (pixels). Falls back to the roomiest spot when
 nothing is free enough.
 -}
@@ -394,21 +376,15 @@ landingSpot lay map avoid radius ( prefX, prefY ) seed =
                             (Map.getNode e.to map)
                     )
 
-        -- what is not open ground: the islands (in a sea) or the lakes (on
-        -- land); the drawn sand reaches 39 units beyond either outline
+        -- the island outlines; the drawn sand reaches 39 units beyond them
         hulls =
-            case map.style of
-                Map.IslandsInSea ->
-                    List.map
-                        (\lm ->
-                            lm.nodeIds
-                                |> List.filterMap (\id -> Map.getNode id map |> Maybe.map (nodeXY lay))
-                                |> convexHull
-                        )
-                        map.landmasses
-
-                Map.LandWithLakes ->
-                    List.map (List.map (project lay) >> convexHull) map.lakes
+            List.map
+                (\lm ->
+                    lm.nodeIds
+                        |> List.filterMap (\id -> Map.getNode id map |> Maybe.map (nodeXY lay))
+                        |> convexHull
+                )
+                map.landmasses
 
         columns =
             List.range 0 (floor ((lay.width - edgeL - edgeR) / stepPx))
@@ -874,10 +850,8 @@ view config =
 -- GROUND
 
 
-{-| The ground of the board in the map's style: islands in a sea (sea tile,
-then each island: ink coast, sand, green, a lighter glade and its art), or
-one mainland with lakes (land colour, then each lake: a sandy shore and the
-water tile).
+{-| The ground of the board: the sea tile, then each island (ink coast,
+sand, green, a lighter glade and its art).
 -}
 viewGround : Layout -> Model -> List (Svg msg)
 viewGround lay game =
@@ -888,29 +862,14 @@ viewGround lay game =
         whole cls attrs =
             Svg.rect ([ A.x (num vb.x), A.y (num vb.y), A.width (num vb.w), A.height (num vb.h), A.class cls ] ++ attrs) []
     in
-    case game.map.style of
-        Map.IslandsInSea ->
-            [ whole "map__sea" [ A.fill "url(#seaTile)" ]
-            , whole "map__deep" []
-            , g [] (List.map (viewLandmass lay game "map__coast") game.map.landmasses)
-            , g [] (List.map (viewLandmass lay game "map__land") game.map.landmasses)
-            , g [] (List.map (viewLandmass lay game "map__green") game.map.landmasses)
-            , g [] (List.map (viewGlade lay game) game.map.landmasses)
-            , g [] (List.map (viewIsland lay game) game.map.landmasses)
-            ]
-
-        Map.LandWithLakes ->
-            let
-                lakePoints lake =
-                    List.map (project lay) lake
-                        |> convexHull
-                        |> List.map (\( x, y ) -> num x ++ "," ++ num y)
-                        |> String.join " "
-            in
-            [ whole "map__mainland" []
-            , g [] (List.map (\lake -> polygon [ A.points (lakePoints lake), A.class "map__lakeshore" ] []) game.map.lakes)
-            , g [] (List.map (\lake -> polygon [ A.points (lakePoints lake), A.class "map__lake", A.fill "url(#seaTile)", A.stroke "url(#seaTile)" ] []) game.map.lakes)
-            ]
+    [ whole "map__sea" [ A.fill "url(#seaTile)" ]
+    , whole "map__deep" []
+    , g [] (List.map (viewLandmass lay game "map__coast") game.map.landmasses)
+    , g [] (List.map (viewLandmass lay game "map__land") game.map.landmasses)
+    , g [] (List.map (viewLandmass lay game "map__green") game.map.landmasses)
+    , g [] (List.map (viewGlade lay game) game.map.landmasses)
+    , g [] (List.map (viewIsland lay game) game.map.landmasses)
+    ]
 
 
 
@@ -1734,7 +1693,7 @@ viewSlots lay coinFace onSlot model flipping =
 
 
 {-| On a treasure-map coin (centre `cx`, `cy`, coin radius `r`): a mini copy
-of this game's map, its islands (or its land and lakes), with an X where the
+of this game's map, its islands, with an X where the
 treasure lies. Nothing for other coins.
 -}
 mapOnCoin : Layout -> Model -> Stone -> Float -> Float -> Float -> Svg msg
@@ -1769,13 +1728,7 @@ mapOnCoin lay model stone cx cy r =
                 A.strokeWidth (num (70 * k))
 
             ground =
-                case model.map.style of
-                    Map.IslandsInSea ->
-                        List.map (\lm -> polygon [ A.points (pts (hullOf lm.nodeIds)), A.class "minimap__land", pad ] []) model.map.landmasses
-
-                    Map.LandWithLakes ->
-                        Svg.rect [ A.x (num (cx - bw / 2 * k)), A.y (num (cy - bh / 2 * k)), A.width (num (bw * k)), A.height (num (bh * k)), A.class "minimap__mainland" ] []
-                            :: List.map (\lake -> polygon [ A.points (pts (convexHull (List.map pt lake))), A.class "minimap__water", pad ] []) model.map.lakes
+                List.map (\lm -> polygon [ A.points (pts (hullOf lm.nodeIds)), A.class "minimap__land", pad ] []) model.map.landmasses
 
             treasure =
                 (Dict.toList model.stones ++ Dict.toList model.turned)
@@ -1807,12 +1760,12 @@ mapOnCoin lay model stone cx cy r =
 
 
 {-| Admiring a collected coin: tap it in its slot and it grows to `scale`
-times its size, moves just inside the frame, holds for `holdMs`, then shrinks
+times its size (capped so it always fits on the screen), moves just inside the frame, holds for `holdMs`, then shrinks
 back (the grow and the shrink take `easeMs` each).
 -}
 admire : { scale : Float, holdMs : Int, easeMs : Int }
 admire =
-    { scale = 4, holdMs = 2500, easeMs = 300 }
+    { scale = 8, holdMs = 2500, easeMs = 300 }
 
 
 {-| Total time a coin is shown enlarged, in milliseconds.
@@ -1842,8 +1795,12 @@ viewAdmired lay coinFace model admired =
                 vb =
                     lay.viewBox
 
+                -- as big as `admire.scale`, but never larger than fits on screen
+                k =
+                    min admire.scale ((min vb.w vb.h / 2 - 24) / slotRadius)
+
                 big =
-                    slotRadius * admire.scale
+                    slotRadius * k
 
                 -- just in front of the border, fully inside the board
                 ( tx, ty ) =
@@ -1859,7 +1816,7 @@ viewAdmired lay coinFace model admired =
                     , ( "--sy", num sy ++ "px" )
                     , ( "--tx", num tx ++ "px" )
                     , ( "--ty", num ty ++ "px" )
-                    , ( "--k", num admire.scale )
+                    , ( "--k", num k )
                     , ( "--total", String.fromInt admireMs ++ "ms" )
                     , ( "--in", share admire.easeMs )
                     , ( "--out", share (admire.easeMs + admire.holdMs) )

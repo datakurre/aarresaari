@@ -123,7 +123,7 @@ main =
         { init =
             \flags ->
                 ( placeSpots
-                    { game = Game.initStyled (Theme.byName flags.theme).mapStyle flags.seed
+                    { game = Game.init flags.seed
                     , theme = Theme.byName flags.theme
                     , themeChosen = False
                     , admired = Nothing
@@ -147,7 +147,7 @@ main =
                     , walkAnim = Nothing
                     , flyMode = False
                     }
-                , audio { kind = "music", id = musicFor (Theme.byName flags.theme) (Game.initStyled (Theme.byName flags.theme).mapStyle flags.seed) }
+                , audio { kind = "music", id = musicFor (Theme.byName flags.theme) (Game.init flags.seed) }
                 )
         , update = updateWithSound
         , view = view
@@ -240,25 +240,11 @@ placeSpots model =
         rest =
             View.Map.freeSpot lay model.game.map [ compass, muteButton ] (dieHalfOf model + 22) ( 0, model.height )
 
-        -- on a land map the loon and the steamer swim on the two largest lakes
-        lakes =
-            View.Map.lakeCentres lay model.game.map
-
         monster =
-            case lakes of
-                first :: _ ->
-                    first
-
-                [] ->
-                    spot [ compass, muteButton, rest ] 58 ( model.width * 0.75, model.height * 0.7 )
+            spot [ compass, muteButton, rest ] 58 ( model.width * 0.75, model.height * 0.7 )
 
         sketch =
-            case lakes of
-                _ :: second :: _ ->
-                    second
-
-                _ ->
-                    spot [ compass, muteButton, rest, monster ] 45 ( model.width * 0.3, model.height * 0.3 )
+            spot [ compass, muteButton, rest, monster ] 45 ( model.width * 0.3, model.height * 0.3 )
     in
     { model
         | compass = compass
@@ -469,7 +455,7 @@ updateModel msg model =
             )
 
         NewMap seed ->
-            ( placeSpots { model | game = Game.initStyled model.theme.mapStyle seed, dieAt = Nothing }, Cmd.none )
+            ( placeSpots { model | game = Game.init seed, dieAt = Nothing }, Cmd.none )
 
         NewGame ->
             ( model, Random.generate NewMap (Random.int 1 2147483646) )
@@ -944,7 +930,7 @@ portrait menu).
 -}
 themeChoices : List ( Theme, String )
 themeChoices =
-    [ ( Theme.pirate, "Merirosvokartta" ), ( Theme.moon, "Kuukartta" ), ( Theme.jyvaskyla, "Jyväskylän kartta" ) ]
+    [ ( Theme.pirate, "Merirosvokartta" ), ( Theme.moon, "Kuukartta" ) ]
 
 
 {-| A phone held upright: the game pauses behind this menu (a full-screen
