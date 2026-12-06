@@ -146,6 +146,15 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 /* Selected for a flight: it stops bobbing and glows (a filter on a moving
    element would be redrawn every frame). */
 .craft-wait--active .craft-bob { animation: none; filter: drop-shadow(0 0 6px #ffcc33); }
+/* Free-sail boat waiting at a port when < 100 €: a pale-cyan dashed ring + 2 dots. */
+.sail-wait { cursor: pointer; }
+.sail-wait .art-piece { pointer-events: none; }
+.sail__hit { fill: transparent; cursor: pointer; }
+.sail-wait__ring { fill: rgba(126, 232, 250, 0.16); stroke: #7ee8fa; stroke-width: 2.5; stroke-dasharray: 5 4; pointer-events: none; }
+.sail-wait__dot { fill: #ffcc33; stroke: #1a1423; stroke-width: 1; pointer-events: none; }
+.sail-wait--active .craft-bob { animation: none; }
+.sail-wait--active .sail-wait__ring { stroke-width: 4; fill: rgba(126, 232, 250, 0.3); }
+.sailmode { pointer-events: none; }
 /* Fly mode: targets with their fare as a coin pile. */
 .flymode { pointer-events: none; }
 .flymode__backdrop { fill: transparent; }

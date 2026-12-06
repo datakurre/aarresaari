@@ -68,6 +68,7 @@ type alias Model =
     , flipping : Maybe Int
     , walkAnim : Maybe WalkAnim
     , flyMode : Bool
+    , sailMode : Bool
     , theme : Theme
     , themeChosen : Bool
     , mapScale : Int
@@ -103,6 +104,7 @@ type alias BoardRender =
     , decorations : { monster : ( Float, Float ), sketch : ( Float, Float ) }
     , theme : Theme
     , flyMode : Bool
+    , sailMode : Bool
     , admired : Maybe Int
     , walking : Maybe ( List Int, Int )
     , album : List Postcard.Event
@@ -138,6 +140,9 @@ type Msg
     | FlipDone
     | WalkTick
     | EnterFly
+    | EnterSail
+    | ExitSail
+    | SailTo Int
     | Admire Int
     | AdmireDone Int
     | ChooseTheme String
@@ -235,6 +240,7 @@ initModel flags =
             , flipping = Nothing
             , walkAnim = Nothing
             , flyMode = False
+            , sailMode = False
 
             -- (brought up to date by `withCaches`)
             , board = View.Map.boardFor (View.Map.layout flags.width flags.height) game.map
@@ -254,6 +260,7 @@ initModel flags =
                 , decorations = { monster = ( 0, 0 ), sketch = ( 0, 0 ) }
                 , theme = Theme.byName flags.theme
                 , flyMode = False
+                , sailMode = False
                 , admired = Nothing
                 , walking = Nothing
                 , album = []
@@ -382,6 +389,7 @@ withCaches model =
             , decorations = synced.decorations
             , theme = synced.theme
             , flyMode = synced.flyMode
+            , sailMode = synced.sailMode
             , admired = Maybe.map Tuple.first synced.admired
             , walking = Maybe.map (\a -> ( a.path, a.index )) synced.walkAnim
             , album = album
@@ -658,13 +666,13 @@ musicFor theme g =
 
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
-    -- any move or die drag leaves fly mode
+    -- any move or die drag leaves fly mode and sail mode
     case msg of
         Play _ ->
-            updateModel msg { model | flyMode = False } |> Tuple.mapFirst withCaches
+            updateModel msg { model | flyMode = False, sailMode = False } |> Tuple.mapFirst withCaches
 
         DragStart _ _ ->
-            updateModel msg { model | flyMode = False } |> Tuple.mapFirst withCaches
+            updateModel msg { model | flyMode = False, sailMode = False } |> Tuple.mapFirst withCaches
 
         DragMove _ _ ->
             -- every pointer move: it only moves the die, so the caches stay valid
@@ -679,7 +687,7 @@ updateModel msg model =
     case msg of
         ChooseTheme name ->
             -- a theme chosen before the first throw starts a fresh map
-            ( { model | theme = Theme.byName name, themeChosen = True, viewing = Nothing, freshStamp = Nothing }
+            ( { model | theme = Theme.byName name, themeChosen = True, viewing = Nothing, freshStamp = Nothing, flyMode = False, sailMode = False }
             , Cmd.batch
                 [ audio { kind = "theme", id = name }
                 , Random.generate NewMap (Random.int 1 2147483646)
@@ -693,7 +701,7 @@ updateModel msg model =
                 ( model, focusScale model.mapScale )
 
             else
-                ( { model | mapScale = validScale half }
+                ( { model | mapScale = validScale half, flyMode = False, sailMode = False }
                 , Cmd.batch
                     [ storePref { key = "scale", value = String.fromInt (validScale half) }
                     , Random.generate NewMap (Random.int 1 2147483646)
@@ -703,10 +711,10 @@ updateModel msg model =
 
         NewMap seed ->
             -- (the stamp album is kept: it lasts across games)
-            ( placeSpots { model | game = Game.initAt model.mapScale seed, dieAt = Nothing, postcards = Postcard.newDeck seed, viewing = Nothing }, Cmd.none )
+            ( placeSpots { model | game = Game.initAt model.mapScale seed, dieAt = Nothing, postcards = Postcard.newDeck seed, viewing = Nothing, flyMode = False, sailMode = False }, Cmd.none )
 
         NewGame ->
-            ( model, Random.generate NewMap (Random.int 1 2147483646) )
+            ( { model | flyMode = False, sailMode = False }, Random.generate NewMap (Random.int 1 2147483646) )
 
         Admire id ->
             case model.admired of
@@ -729,10 +737,38 @@ updateModel msg model =
                 ( model, Cmd.none )
 
         EnterFly ->
-            ( { model | flyMode = not (busy model) }, Cmd.none )
+            ( { model | flyMode = not (busy model) && not model.flyMode, sailMode = False }, Cmd.none )
+
+        EnterSail ->
+            ( { model | sailMode = not (busy model) && not model.sailMode, flyMode = False }, Cmd.none )
+
+        ExitSail ->
+            ( { model | sailMode = False }, Cmd.none )
 
         ExitFly ->
-            ( { model | flyMode = False }, Cmd.none )
+            ( { model | flyMode = False, sailMode = False }, Cmd.none )
+
+        SailTo dest ->
+            if busy model || not (List.member Game.SailFree model.options.moves) then
+                ( model, Cmd.none )
+
+            else
+                let
+                    sailing =
+                        Game.applyMove Game.SailFree model.game
+                in
+                case Game.destinationPath sailing dest of
+                    Just path ->
+                        ( { model
+                            | game = sailing
+                            , sailMode = False
+                            , walkAnim = Just { dest = dest, path = path, index = 0 }
+                          }
+                        , nextTick
+                        )
+
+                    Nothing ->
+                        ( { model | sailMode = False }, Cmd.none )
 
         Play move ->
             if busy model then
@@ -1193,17 +1229,22 @@ mapConfigOf : BoardRender -> View.Map.Config Msg
 mapConfigOf r =
     let
         onTap id =
-            case tapMoveWith r.options.moves id of
-                Just move ->
-                    Play move
+            if r.sailMode && List.member id r.options.sailTargets then
+                SailTo id
 
-                Nothing ->
-                    NoOp
+            else
+                case tapMoveWith r.options.moves id of
+                    Just move ->
+                        Play move
+
+                    Nothing ->
+                        NoOp
     in
     { board = r.board
     , game = r.game
     , options = r.options.moves
     , seaCosts = r.options.seaCosts
+    , sailTargets = r.options.sailTargets
     , busy = r.busy
     , flight = r.flight
     , compass = r.compass
@@ -1216,9 +1257,11 @@ mapConfigOf r =
     , craft = { art = r.theme.craftArt, flight = r.theme.craftFlight, bob = r.theme.craftBob }
     , themeArt = { seaDecorations = r.theme.seaDecorations, coinBack = r.theme.coinBack, coinFace = Theme.coinFace r.theme }
     , flyMode = r.flyMode
+    , sailMode = r.sailMode
     , admired = r.admired
     , onSlot = Admire
     , onCraft = EnterFly
+    , onSail = EnterSail
     , onBackdrop = ExitFly
     , walking = r.walking
     , onTap = onTap

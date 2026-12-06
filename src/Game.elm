@@ -562,11 +562,12 @@ type alias Options =
     { game : Model
     , moves : List Move
     , seaCosts : Dict Int Int
+    , sailTargets : List Int
     }
 
 
-{-| The move options (and cached sea-route costs) of a game state, remembered
-with it so `routesTo` runs once per roll instead of on every frame.
+{-| The move options (and cached sea-route costs / free-sail targets) of a game
+state, remembered with it so `routesTo` runs once per phase instead of on every frame.
 -}
 optionsFor : Model -> Options
 optionsFor model =
@@ -599,12 +600,25 @@ optionsFor model =
             { game = model
             , moves = List.map (Tuple.first >> WalkTo) routes
             , seaCosts = costs
+            , sailTargets = []
             }
 
         _ ->
+            let
+                moves =
+                    moveOptions model
+
+                sail =
+                    if model.phase == Planning && List.member SailFree moves then
+                        destinations (apply SailFree model)
+
+                    else
+                        []
+            in
             { game = model
-            , moves = moveOptions model
+            , moves = moves
             , seaCosts = Dict.empty
+            , sailTargets = sail
             }
 
 

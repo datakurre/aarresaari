@@ -32,7 +32,7 @@ There is no on-screen text; controls use CSS classes and Finnish `aria-label`s:
 1. **Theme chooser (`.chooser`):** On startup, click a theme button (e.g. `button[aria-label="Merirosvokartta"]`) or roll the die to dismiss it.
 2. **Postcards (`.postcard`):** Event cards appear as `div.postcard[role="dialog"]` (`postcard--loading` while loading) and intercept pointer events. Dismiss by clicking `.postcard__card` (or pressing `Escape`) before interacting with the board.
 3. **Roll the die (`.die-drag`):** Ready when it has class `die-drag--ready` (and `die-drag--walk` while picking a destination). Focus `.die-drag` and press `Enter` or `Space` to roll in place; read the result from `.die-drag [role="img"]` (`aria-label="Noppa: <n>"`).
-4. **Move:** Click any `.node__hit[data-node]` to walk there. To fly when affordable at an air-linked port, click `.craft__hit` (`aria-label="Ilmapallo"`) and then a `.flymode__target` (or `.flymode__backdrop` to cancel).
+4. **Move:** Click any `.node__hit[data-node]` to walk there. To fly when affordable at an air-linked port, click `.craft__hit` (`aria-label="Ilmapallo"`) and then a `.flymode__target` (or `.flymode__backdrop` to cancel). When `< 100 €` at a port with sea routes, click `.sail__hit` (`aria-label="Ilmainen merimatka"`) and then a `.node__hit` to sail `1–2` sea steps for free.
 5. **Inspect & end:** Collected coins/maps appear in `.slot[data-slot]`; `.money__coin` counts `100 €` coins. On win or loss, `.endscreen__coin` appears; click it to start a new game.
 
 ## Architecture

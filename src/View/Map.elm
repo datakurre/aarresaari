@@ -691,6 +691,7 @@ type alias Config msg =
     , game : Model
     , options : List Move
     , seaCosts : Dict.Dict Int Int
+    , sailTargets : List Int
     , busy : Bool
     , flight : Maybe Flight
     , compass : ( Float, Float )
@@ -703,11 +704,13 @@ type alias Config msg =
     , decorations : { monster : ( Float, Float ), sketch : ( Float, Float ) }
     , craft : Craft
     , flyMode : Bool
+    , sailMode : Bool
     , themeArt : { seaDecorations : Bool, coinBack : String, coinFace : Stone -> Maybe String }
     , onTap : Int -> msg
     , admired : Maybe Int
     , onSlot : Int -> msg
     , onCraft : msg
+    , onSail : msg
     , onBackdrop : msg
     , stamps : List Stamp
     , freshStamp : Maybe String
@@ -836,6 +839,7 @@ view config =
         -- choosing a balloon flight (fly mode), so only the destinations light up
         dimmed =
             config.flyMode
+                || config.sailMode
                 || (case game.phase of
                         Walking _ ->
                             True
@@ -849,6 +853,13 @@ view config =
         { steps, affordable, flyTargets } =
             movesOf options config.flyMode
 
+        sailTargets =
+            if config.sailMode then
+                config.sailTargets
+
+            else
+                []
+
         -- the craft and fly mode exist only while a flight is affordable
         flyLinks =
             affordable
@@ -859,17 +870,29 @@ view config =
             List.map2 Tuple.pair walkedPath (List.drop 1 walkedPath)
 
         tappable =
-            steps ++ flyTargets
+            if config.sailMode then
+                sailTargets
 
-        -- in fly mode every balloon route lights up, so the flight network reads
+            else
+                steps ++ flyTargets
+
+        -- in fly mode every balloon route lights up; in sail mode the 1-2 sea
+        -- steps light up
         reachEdge e =
-            List.member ( e.from, e.to ) routes || List.member ( e.to, e.from ) routes || (config.flyMode && e.transport == Air)
+            List.member ( e.from, e.to ) routes
+                || List.member ( e.to, e.from ) routes
+                || (config.flyMode && e.transport == Air)
+                || (config.sailMode
+                        && e.transport
+                        == Sea
+                        && (e.from == game.position || e.to == game.position || (List.member e.from sailTargets && List.member e.to sailTargets))
+                   )
 
         ctx =
             { lay = lay, game = game, steps = steps, flyTargets = flyTargets, flipping = config.flipping }
 
         bright =
-            List.filter (\n -> List.member n.id steps || List.member n.id flyTargets || List.member n.id walkedPath || n.id == game.position) nodes
+            List.filter (\n -> List.member n.id steps || List.member n.id flyTargets || List.member n.id sailTargets || List.member n.id walkedPath || n.id == game.position) nodes
 
         ( compassX, compassY ) =
             config.compass
@@ -920,8 +943,8 @@ view config =
             text ""
         , viewWalkedPath lay game walkedPath
         , viewEarlyEnd lay game config.earlyEnd
-        , if config.flyMode then
-            -- tapping anywhere but a flight target leaves fly mode
+        , if config.flyMode || config.sailMode then
+            -- tapping anywhere but a target leaves fly/sail mode
             Svg.rect [ A.x (num vb.x), A.y (num vb.y), A.width (num vb.w), A.height (num vb.h), A.class "flymode__backdrop", onClick config.onBackdrop ] []
 
           else
@@ -933,6 +956,8 @@ view config =
         , viewGoal lay game
         , viewFlyMode lay game config flyLinks
         , viewFlyable lay game config flyLinks
+        , viewSailMode lay game config sailTargets
+        , viewSailable lay game config
         , viewBalloon lay game config.craft config.flight
         , Svg.Lazy.lazy viewFrame lay
         , viewStamps lay config
@@ -2810,6 +2835,92 @@ viewFlyable lay model config links =
 
         _ ->
             text ""
+
+
+{-| When the player has < 100 € at a port with sea routes, a small free-sail
+boat waits beside the port (bobbing gently with a pale-cyan dashed ring).
+Tapping it enters sail mode to pick any 1–2 step sea destination for free.
+-}
+viewSailable : Layout -> Model -> Config msg -> Svg msg
+viewSailable lay model config =
+    if config.busy || config.flyMode || model.phase /= Planning || List.isEmpty config.sailTargets then
+        text ""
+
+    else
+        case Map.getNode model.position model.map of
+            Just n ->
+                let
+                    ( x, y ) =
+                        nodeXY lay n
+
+                    s =
+                        pieceScale model.map
+                in
+                g
+                    [ translate ( x - 34 * s, y - 14 * s )
+                    , A.class
+                        (if config.sailMode then
+                            "sail-wait sail-wait--active"
+
+                         else
+                            "sail-wait"
+                        )
+                    ]
+                    (scaledBy s
+                        [ g [ A.class "craft-bob", cssVars [ ( "--bob", num config.craft.bob ++ "px" ) ] ]
+                            [ circle [ A.cx "0", A.cy "-16", A.r "22", A.class "sail-wait__ring" ] []
+                            , art lay.artDir "ship.svg" -22 -42 44 44 [ A.class "art-piece" ]
+                            , circle [ A.cx "-6", A.cy "9", A.r "2.4", A.class "sail-wait__dot" ] []
+                            , circle [ A.cx "6", A.cy "9", A.r "2.4", A.class "sail-wait__dot" ] []
+                            ]
+                        , circle
+                            [ A.cx "0"
+                            , A.cy "-18"
+                            , A.r "36"
+                            , A.class "sail__hit"
+                            , Html.Attributes.attribute "aria-label" "Ilmainen merimatka"
+                            , onClick config.onSail
+                            ]
+                            []
+                        ]
+                    )
+
+            Nothing ->
+                text ""
+
+
+{-| Sail mode: each 1–2 sea-step destination glows with a pale-cyan free-sail ring.
+-}
+viewSailMode : Layout -> Model -> Config msg -> List Int -> Svg msg
+viewSailMode lay model config targets =
+    if not config.sailMode || List.isEmpty targets then
+        text ""
+
+    else
+        g [ A.class "sailmode" ]
+            (List.filterMap
+                (\id ->
+                    Map.getNode id model.map
+                        |> Maybe.map
+                            (\n ->
+                                let
+                                    ( x, y ) =
+                                        nodeXY lay n
+
+                                    k =
+                                        model.map.scale
+                                in
+                                circle
+                                    [ A.cx (num x)
+                                    , A.cy (num y)
+                                    , A.r (num (nodeRadius model.map n + 14 * k))
+                                    , A.class "node__step node__step--free"
+                                    ]
+                                    []
+                            )
+                )
+                targets
+            )
 
 
 {-| Fly mode: every port the craft can fly to is marked as a tappable target

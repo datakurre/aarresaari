@@ -762,6 +762,25 @@ suite =
                     in
                     Game.isLost (Game.applyMove EndTurn { g | turn = Game.maxTurns }) |> Expect.equal True
             ]
+        , test "optionsFor caches non-empty sailTargets when broke at a port with both land and sea routes" <|
+            \_ ->
+                case seaPort of
+                    Just ( g, n ) ->
+                        let
+                            poor =
+                                { g | money = 0, stones = Dict.empty }
+
+                            opts =
+                                Game.optionsFor poor
+                        in
+                        ( List.member Throw opts.moves
+                        , List.member SailFree opts.moves
+                        , not (List.isEmpty opts.sailTargets) && List.all (\d -> List.member d (Game.destinations (Game.applyMove SailFree poor))) opts.sailTargets
+                        )
+                            |> Expect.equal ( True, True, True )
+
+                    Nothing ->
+                        Expect.fail "no sea port found"
         , test "random playthroughs keep invariants" <|
             \_ ->
                 List.range 1 15 |> List.concatMap playthrough |> Expect.equal []

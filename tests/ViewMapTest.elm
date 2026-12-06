@@ -325,7 +325,7 @@ suite =
 
                     -- a marked cache: only kept if syncOptions does not redo it
                     marked =
-                        { game = g, moves = [], seaCosts = Dict.empty }
+                        { game = g, moves = [], seaCosts = Dict.empty, sailTargets = [] }
                 in
                 ( (Game.syncOptions g marked).moves
                 , (Game.syncOptions thrown marked).moves == Game.moveOptions thrown
@@ -646,4 +646,43 @@ stampTests =
                 in
                 ( Dict.toList unshown.albums, Dict.toList shown.albums, shown.freshStamp )
                     |> Expect.equal ( [], [ ( "moon", [ Marooned ] ) ], Just Marooned )
+        , test "broke player at a sea port can enter sailMode and SailTo a sea target for free" <|
+            \_ ->
+                let
+                    step msg m =
+                        Tuple.first (Main.update msg m)
+
+                    start =
+                        Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate", scale = 2, postcards = [], albums = [] }
+
+                    seaPortId =
+                        Map.nodeList start.game.map
+                            |> List.filter (\n -> Map.isStop n.kind && not (List.isEmpty (Map.neighbours Sea n.id start.game.map)))
+                            |> List.head
+                            |> Maybe.map .id
+                            |> Maybe.withDefault 0
+
+                    g0 =
+                        start.game
+
+                    brokeAtPort =
+                        { start | game = { g0 | position = seaPortId, money = 0, stones = Dict.empty } } |> step Main.ExitFly
+
+                    inSail =
+                        step Main.EnterSail brokeAtPort
+
+                    target =
+                        List.head inSail.options.sailTargets |> Maybe.withDefault -1
+
+                    sailed =
+                        inSail
+                            |> step (Main.SailTo target)
+                            |> step Main.WalkTick
+                            |> step Main.WalkTick
+                in
+                ( not (List.isEmpty inSail.options.sailTargets)
+                , inSail.sailMode
+                , ( sailed.sailMode, sailed.game.position == target, sailed.game.money )
+                )
+                    |> Expect.equal ( True, True, ( False, True, 0 ) )
         ]
