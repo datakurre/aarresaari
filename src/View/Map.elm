@@ -925,6 +925,8 @@ view config =
           else
             text ""
         , viewHits lay game config.onTap tappable
+        , viewStepFares lay game (movesOf options config.flyMode).steps
+        , viewTrapRing lay game pieceAt
         , viewShip lay game { hidden = config.flight /= Nothing, moving = config.moving, facingLeft = config.facingLeft, at = pieceAt }
         , viewGoal lay game
         , viewFlyMode lay game config flyLinks
@@ -1612,10 +1614,22 @@ viewNode ctx n =
                     else
                         at r "node node--empty"
 
+        stepClass =
+            case ctx.game.phase of
+                Walking walk ->
+                    if walk.roll == Nothing then
+                        "node__step node__step--free"
+
+                    else
+                        "node__step"
+
+                _ ->
+                    "node__step"
+
         rings =
             List.filterMap identity
                 [ if List.member n.id ctx.steps then
-                    Just (at (r + 14 * k) "node__step")
+                    Just (at (r + 14 * k) stepClass)
 
                   else
                     Nothing
@@ -2799,6 +2813,108 @@ viewFlyable lay model config links =
 {-| Fly mode: every port the craft can fly to is marked as a tappable target
 with its fare as a little pile of gold coins (one per 100 €).
 -}
+coinPile : Float -> Float -> Float -> Int -> List (Svg msg)
+coinPile x y k count =
+    let
+        cx =
+            x + (14 + 16 * k)
+
+        cy i =
+            y + 11 - toFloat i * 5
+
+        coins =
+            List.range 0 (count - 1)
+                |> List.map
+                    (\i ->
+                        Svg.ellipse
+                            [ A.cx (num cx)
+                            , A.cy (num (cy i))
+                            , A.rx "12"
+                            , A.ry "4.5"
+                            , A.class "money__coin flymode__coin"
+                            ]
+                            []
+                    )
+
+        minus =
+            if count > 0 then
+                let
+                    topY =
+                        cy (count - 1)
+                in
+                [ line
+                    [ A.x1 (num (cx - 3.5))
+                    , A.y1 (num topY)
+                    , A.x2 (num (cx + 3.5))
+                    , A.y2 (num topY)
+                    , A.class "coin-pile__minus"
+                    ]
+                    []
+                ]
+
+            else
+                []
+    in
+    coins ++ minus
+
+
+{-| Coin pile beside reachable walk destinations whose path leaves a port by sea.
+-}
+viewStepFares : Layout -> Model -> List Int -> Svg msg
+viewStepFares lay game steps =
+    if List.isEmpty steps then
+        text ""
+
+    else
+        g [ A.class "step-fares" ]
+            (List.filterMap
+                (\id ->
+                    let
+                        cost =
+                            Game.walkSeaCost game id
+                    in
+                    if cost > 0 then
+                        Map.getNode id game.map
+                            |> Maybe.map
+                                (\n ->
+                                    let
+                                        ( x, y ) =
+                                            nodeXY lay n
+                                    in
+                                    g [] (coinPile x y game.map.scale (cost // 100))
+                                )
+
+                    else
+                        Nothing
+                )
+                steps
+            )
+
+
+{-| Dashed snare ring around the piece when trapped (requires rolling 1–2).
+-}
+viewTrapRing : Layout -> Model -> Int -> Svg msg
+viewTrapRing lay game pieceAt =
+    case game.trap of
+        Nothing ->
+            text ""
+
+        Just _ ->
+            case Map.getNode pieceAt game.map of
+                Just n ->
+                    let
+                        ( x, y ) =
+                            nodeXY lay n
+
+                        r =
+                            nodeRadius game.map n + 20 * game.map.scale
+                    in
+                    circle [ A.cx (num x), A.cy (num y), A.r (num r), A.class "trap-ring" ] []
+
+                Nothing ->
+                    text ""
+
+
 viewFlyMode : Layout -> Model -> Config msg -> List Int -> Svg msg
 viewFlyMode lay model config targets =
     if not config.flyMode then
@@ -2819,18 +2935,7 @@ viewFlyMode lay model config targets =
                                         model.map.scale
 
                                     pile =
-                                        List.range 0 (Game.airCost // 100 - 1)
-                                            |> List.map
-                                                (\i ->
-                                                    Svg.ellipse
-                                                        [ A.cx (num (x + (18 + 20 * k)))
-                                                        , A.cy (num (y + 14 - toFloat i * 7))
-                                                        , A.rx "16"
-                                                        , A.ry "6"
-                                                        , A.class "money__coin flymode__coin"
-                                                        ]
-                                                        []
-                                                )
+                                        coinPile x y k (Game.airCost // 100)
                                 in
                                 g [ A.class "flymode__target" ]
                                     (circle [ A.cx (num x), A.cy (num y), A.r (num (nodeRadius model.map n + 14 * k)), A.class "node__fly" ] [] :: pile)

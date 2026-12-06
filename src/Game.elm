@@ -27,6 +27,7 @@ module Game exposing
     , startMoney
     , syncOptions
     , tryMove
+    , walkSeaCost
     )
 
 {-| Pure game core of Aarrekartta: a single-player, Caribbean pirate
@@ -481,6 +482,32 @@ destinations model =
 destinationPath : Model -> Int -> Maybe (List Int)
 destinationPath model dest =
     routesTo model |> List.filter (\( d, _ ) -> d == dest) |> List.head |> Maybe.map Tuple.second
+
+
+{-| Total sea fare (`seaCost` per port-to-sea departure) for walking to `dest`
+in the current `Walking` phase. Returns `0` for `SailFree` (`roll == Nothing`)
+or outside `Walking`.
+-}
+walkSeaCost : Model -> Int -> Int
+walkSeaCost model dest =
+    case model.phase of
+        Walking walk ->
+            if walk.roll == Nothing then
+                0
+
+            else
+                case destinationPath model dest of
+                    Just path ->
+                        List.map2 Tuple.pair path (List.drop 1 path)
+                            |> List.filter (\( a, b ) -> Map.isStop (kindOf a model) && List.member b (Map.neighbours Sea a model.map))
+                            |> List.length
+                            |> (*) seaCost
+
+                    Nothing ->
+                        0
+
+        _ ->
+            0
 
 
 freshWalk : Model -> Walk

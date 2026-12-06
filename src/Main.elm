@@ -1526,21 +1526,61 @@ viewDie model =
         ( cx, cy ) =
             dieCentre model
 
+        isFreeSail =
+            case model.game.phase of
+                Walking w ->
+                    w.roll == Nothing
+
+                _ ->
+                    False
+
+        modeClass =
+            case move of
+                Just RollToEscape ->
+                    " die-drag--escape"
+
+                Just SailFree ->
+                    " die-drag--free-sail"
+
+                _ ->
+                    if isFreeSail then
+                        " die-drag--free-sail"
+
+                    else
+                        ""
+
         state =
-            if model.drag /= Nothing then
+            (if model.drag /= Nothing then
                 " die-drag--dragging"
 
-            else if model.rolling then
+             else if model.rolling then
                 ""
 
-            else if isWalking model.game then
+             else if isWalking model.game then
                 " die-drag--walk"
 
-            else if move == Nothing then
+             else if move == Nothing then
                 " die-drag--idle"
 
-            else
+             else
                 " die-drag--ready"
+            )
+                ++ modeClass
+
+        hint =
+            case move of
+                Just RollToEscape ->
+                    viewEscapeHint
+
+                Just SailFree ->
+                    viewFreeSailHint
+
+                _ ->
+                    if isFreeSail then
+                        viewFreeSailHint
+
+                    else
+                        Html.text ""
 
         -- The die stays focusable while it rolls or the party walks, so the
         -- keyboard keeps its place between throws; it is only marked disabled.
@@ -1593,7 +1633,39 @@ viewDie model =
          ]
             ++ keys
         )
-        [ Html.Lazy.lazy3 viewDice (Maybe.withDefault 1 model.game.lastRoll) model.rolling model.throws ]
+        [ hint
+        , Html.Lazy.lazy3 viewDice (Maybe.withDefault 1 model.game.lastRoll) model.rolling model.throws
+        ]
+
+
+{-| Mini 1-pip and 2-pip die badges above the die when trapped (must roll 1–2).
+-}
+viewEscapeHint : Html Msg
+viewEscapeHint =
+    let
+        miniDie pips =
+            Svg.svg [ SA.viewBox "0 0 24 24", SA.class "die-hint__die", attribute "aria-hidden" "true" ]
+                (Svg.rect [ SA.x "2", SA.y "2", SA.width "20", SA.height "20", SA.rx "4", SA.class "die-hint__box" ] []
+                    :: List.map (\( cx, cy ) -> Svg.circle [ SA.cx cx, SA.cy cy, SA.r "2.3", SA.class "die-hint__pip" ] []) pips
+                )
+    in
+    div [ class "die-hint die-hint--escape", attribute "aria-hidden" "true" ]
+        [ miniDie [ ( "12", "12" ) ]
+        , miniDie [ ( "7.5", "7.5" ), ( "16.5", "16.5" ) ]
+        ]
+
+
+{-| Mini wave + 2-dot badge above the die when out of sea fare (`SailFree`).
+-}
+viewFreeSailHint : Html Msg
+viewFreeSailHint =
+    div [ class "die-hint die-hint--sail", attribute "aria-hidden" "true" ]
+        [ Svg.svg [ SA.viewBox "0 0 40 20", SA.class "die-hint__sail", attribute "aria-hidden" "true" ]
+            [ Svg.path [ SA.d "M4 14 Q 10 9, 16 14 T 28 14 T 36 14", SA.class "die-hint__wave" ] []
+            , Svg.circle [ SA.cx "14", SA.cy "6", SA.r "2.5", SA.class "die-hint__dot" ] []
+            , Svg.circle [ SA.cx "26", SA.cy "6", SA.r "2.5", SA.class "die-hint__dot" ] []
+            ]
+        ]
 
 
 {-| A key pressed on the focused die, given its legal move (`Nothing` while it
