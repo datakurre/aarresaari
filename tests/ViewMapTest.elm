@@ -685,4 +685,185 @@ stampTests =
                 , ( sailed.sailMode, sailed.game.position == target, sailed.game.money )
                 )
                     |> Expect.equal ( True, True, ( False, True, 0 ) )
+        , test "a move turning a coin with an event postcard shows the postcard before flipping the coin" <|
+            \_ ->
+                let
+                    step msg m =
+                        Tuple.first (Main.update msg m)
+
+                    finishWalk n m =
+                        if n <= 0 || m.walkAnim == Nothing then
+                            m
+
+                        else
+                            finishWalk (n - 1) (step Main.WalkTick m)
+
+                    start =
+                        Main.initModel
+                            { seed = 3
+                            , width = 1024
+                            , height = 768
+                            , muted = True
+                            , theme = "pirate"
+                            , scale = 2
+                            , postcards = [ "postcards/pirate/ruby-haul-landscape.webp" ]
+                            , albums = []
+                            }
+
+                    g0 =
+                        start.game
+
+                    walking =
+                        { g0 | phase = Walking { roll = Just 4, remaining = 4, transport = Nothing, path = [ g0.position ] } }
+
+                    target =
+                        Game.destinations walking
+                            |> List.filter (\id -> Map.getNode id walking.map |> Maybe.map (\n -> n.kind == Map.RedDot) |> Maybe.withDefault False)
+                            |> List.head
+                            |> Maybe.withDefault -1
+
+                    readyGame =
+                        { walking | stones = Dict.insert target Stone.Ruby walking.stones }
+
+                    arrived =
+                        { start | game = readyGame }
+                            |> Main.update (Main.Play (WalkTo target))
+                            |> Tuple.first
+                            |> finishWalk 12
+
+                    opened =
+                        arrived
+                            |> step Main.RevealPostcard
+                            |> step Main.PostcardLoaded
+
+                    dismissed =
+                        step Main.DismissPostcard opened
+                in
+                { arrivedFlip = arrived.flipping
+                , arrivedPending = arrived.pendingCoin /= Nothing
+                , arrivedQueue = List.map .event arrived.postcards.queue
+                , boardTurnedWhilePending = Dict.member target arrived.boardRender.game.turned
+                , boardCollectedWhilePending = List.member target arrived.boardRender.game.collected
+                , boardMoneyHeld = arrived.boardRender.game.money == start.game.money
+                , showingEvent = Maybe.map .event opened.postcards.showing
+                , flipWhileOpen = opened.flipping
+                , boardCollectedWhileOpen = List.member target opened.boardRender.game.collected
+                , afterDismissShowing = dismissed.postcards.showing
+                , afterDismissPending = dismissed.pendingCoin == Nothing
+                , afterDismissFlip = dismissed.flipping
+                , afterDismissCollected = List.member target dismissed.boardRender.game.collected
+                , afterDismissPaid = dismissed.boardRender.game.money > start.game.money
+                }
+                    |> Expect.equal
+                        { arrivedFlip = Nothing
+                        , arrivedPending = True
+                        , arrivedQueue = [ RubyHaul ]
+                        , boardTurnedWhilePending = False
+                        , boardCollectedWhilePending = False
+                        , boardMoneyHeld = True
+                        , showingEvent = Just RubyHaul
+                        , flipWhileOpen = Nothing
+                        , boardCollectedWhileOpen = False
+                        , afterDismissShowing = Nothing
+                        , afterDismissPending = True
+                        , afterDismissFlip = Just target
+                        , afterDismissCollected = True
+                        , afterDismissPaid = True
+                        }
+        , test "failing to load a move's postcard still releases the pending coin flip" <|
+            \_ ->
+                let
+                    step msg m =
+                        Tuple.first (Main.update msg m)
+
+                    finishWalk n m =
+                        if n <= 0 || m.walkAnim == Nothing then
+                            m
+
+                        else
+                            finishWalk (n - 1) (step Main.WalkTick m)
+
+                    start =
+                        Main.initModel
+                            { seed = 3
+                            , width = 1024
+                            , height = 768
+                            , muted = True
+                            , theme = "pirate"
+                            , scale = 2
+                            , postcards = [ "postcards/pirate/ruby-haul-landscape.webp" ]
+                            , albums = []
+                            }
+
+                    g0 =
+                        start.game
+
+                    walking =
+                        { g0 | phase = Walking { roll = Just 4, remaining = 4, transport = Nothing, path = [ g0.position ] } }
+
+                    target =
+                        Game.destinations walking
+                            |> List.filter (\id -> Map.getNode id walking.map |> Maybe.map (\n -> n.kind == Map.RedDot) |> Maybe.withDefault False)
+                            |> List.head
+                            |> Maybe.withDefault -1
+
+                    readyGame =
+                        { walking | stones = Dict.insert target Stone.Ruby walking.stones }
+
+                    failed =
+                        { start | game = readyGame }
+                            |> step (Main.Play (WalkTo target))
+                            |> finishWalk 12
+                            |> step Main.RevealPostcard
+                            |> step Main.PostcardFailed
+                in
+                ( failed.postcards.showing, failed.pendingCoin == Nothing, failed.flipping )
+                    |> Expect.equal ( Nothing, True, Just target )
+        , test "a move turning a coin with no queued postcard flips the coin immediately" <|
+            \_ ->
+                let
+                    step msg m =
+                        Tuple.first (Main.update msg m)
+
+                    finishWalk n m =
+                        if n <= 0 || m.walkAnim == Nothing then
+                            m
+
+                        else
+                            finishWalk (n - 1) (step Main.WalkTick m)
+
+                    start =
+                        Main.initModel
+                            { seed = 3
+                            , width = 1024
+                            , height = 768
+                            , muted = True
+                            , theme = "pirate"
+                            , scale = 2
+                            , postcards = []
+                            , albums = []
+                            }
+
+                    g0 =
+                        start.game
+
+                    walking =
+                        { g0 | phase = Walking { roll = Just 4, remaining = 4, transport = Nothing, path = [ g0.position ] } }
+
+                    target =
+                        Game.destinations walking
+                            |> List.filter (\id -> Map.getNode id walking.map |> Maybe.map (\n -> n.kind == Map.RedDot) |> Maybe.withDefault False)
+                            |> List.head
+                            |> Maybe.withDefault -1
+
+                    readyGame =
+                        { walking | stones = Dict.insert target Stone.Ruby walking.stones }
+
+                    arrived =
+                        { start | game = readyGame }
+                            |> step (Main.Play (WalkTo target))
+                            |> finishWalk 12
+                in
+                ( arrived.pendingCoin == Nothing, arrived.flipping, List.member target arrived.boardRender.game.collected )
+                    |> Expect.equal ( True, Just target, True )
         ]

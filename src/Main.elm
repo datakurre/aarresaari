@@ -47,6 +47,19 @@ type alias Drag =
     }
 
 
+{-| A coin turned on a move whose postcard(s) are showing first: its flip,
+reveal sounds, and purse drop wait until the postcard(s) close.
+-}
+type alias PendingCoin =
+    { id : Int
+    , stone : Stone
+    , moneyBefore : Int
+    , hadTreasure : Bool
+    , moneyDrop : Maybe Int
+    , sfx : List String
+    }
+
+
 type alias Model =
     { game : Game.Model
     , rolling : Bool
@@ -66,6 +79,7 @@ type alias Model =
     , moneyDrop : Maybe Int
     , muted : Bool
     , flipping : Maybe Int
+    , pendingCoin : Maybe PendingCoin
     , walkAnim : Maybe WalkAnim
     , flyMode : Bool
     , sailMode : Bool
@@ -238,6 +252,7 @@ initModel flags =
             , moneyDrop = Nothing
             , muted = flags.muted
             , flipping = Nothing
+            , pendingCoin = Nothing
             , walkAnim = Nothing
             , flyMode = False
             , sailMode = False
@@ -296,7 +311,7 @@ and no earned card is open or waiting.
 -}
 canOpenStamp : Model -> Bool
 canOpenStamp model =
-    not (busy model)
+    not (inputLocked model)
         && (model.flipping == Nothing)
         && (model.postcards.showing == Nothing)
         && List.isEmpty model.postcards.queue
@@ -376,9 +391,9 @@ withCaches model =
     { synced
         | boardRender =
             { board = synced.board
-            , game = synced.game
+            , game = displayGame synced
             , options = synced.options
-            , busy = busy synced
+            , busy = inputLocked synced
             , flight = synced.flight
             , compass = synced.compass
             , moving = synced.moving > 0
@@ -546,6 +561,40 @@ tapMoveWith options id =
     List.filter (\m -> List.member m options) [ WalkTo id, Fly id ] |> List.head
 
 
+{-| The game state as the board should draw it: while a newly turned coin is
+waiting for its postcard to close (`pendingCoin`), keep that coin face-down
+on its port, out of the border slots, and hold the purse and treasure-goal
+highlight so the board does not spoil the reveal before the postcard closes.
+-}
+displayGame : Model -> Game.Model
+displayGame model =
+    case model.pendingCoin of
+        Just pending ->
+            let
+                g =
+                    model.game
+            in
+            { g
+                | turned = Dict.remove pending.id g.turned
+                , stones = Dict.insert pending.id pending.stone g.stones
+                , collected = List.filter ((/=) pending.id) g.collected
+                , money = pending.moneyBefore
+                , hasTreasure = pending.hadTreasure
+            }
+
+        Nothing ->
+            model.game
+
+
+{-| True while a move animation is running or a turned coin is waiting for its
+postcard to open and close (blocks starting another move, without blocking
+`RevealPostcard` itself).
+-}
+inputLocked : Model -> Bool
+inputLocked model =
+    busy model || model.pendingCoin /= Nothing
+
+
 busy : Model -> Bool
 busy model =
     model.rolling || model.flight /= Nothing || model.walkAnim /= Nothing
@@ -589,15 +638,15 @@ updateWithSound msg model =
                 ( sounds, [] )
 
         delayed =
-            if List.isEmpty atReveal then
+            if List.isEmpty atReveal || next.pendingCoin /= Nothing then
                 Cmd.none
 
             else
                 Process.sleep (toFloat View.Map.coinRevealMs) |> Task.perform (always (PlaySfx atReveal))
 
         music =
-            if musicFor next.theme next.game /= musicFor model.theme model.game then
-                [ { kind = "music", id = musicFor next.theme next.game } ]
+            if musicFor next.theme (displayGame next) /= musicFor model.theme (displayGame model) then
+                [ { kind = "music", id = musicFor next.theme (displayGame next) } ]
 
             else
                 []
@@ -711,7 +760,7 @@ updateModel msg model =
 
         NewMap seed ->
             -- (the stamp album is kept: it lasts across games)
-            ( placeSpots { model | game = Game.initAt model.mapScale seed, dieAt = Nothing, postcards = Postcard.newDeck seed, viewing = Nothing, flyMode = False, sailMode = False }, Cmd.none )
+            ( placeSpots { model | game = Game.initAt model.mapScale seed, dieAt = Nothing, postcards = Postcard.newDeck seed, viewing = Nothing, flyMode = False, sailMode = False, flipping = Nothing, pendingCoin = Nothing, moneyDrop = Nothing }, Cmd.none )
 
         NewGame ->
             ( { model | flyMode = False, sailMode = False }, Random.generate NewMap (Random.int 1 2147483646) )
@@ -737,10 +786,10 @@ updateModel msg model =
                 ( model, Cmd.none )
 
         EnterFly ->
-            ( { model | flyMode = not (busy model) && not model.flyMode, sailMode = False }, Cmd.none )
+            ( { model | flyMode = not (inputLocked model) && not model.flyMode, sailMode = False }, Cmd.none )
 
         EnterSail ->
-            ( { model | sailMode = not (busy model) && not model.sailMode, flyMode = False }, Cmd.none )
+            ( { model | sailMode = not (inputLocked model) && not model.sailMode, flyMode = False }, Cmd.none )
 
         ExitSail ->
             ( { model | sailMode = False }, Cmd.none )
@@ -749,7 +798,7 @@ updateModel msg model =
             ( { model | flyMode = False, sailMode = False }, Cmd.none )
 
         SailTo dest ->
-            if busy model || not (List.member Game.SailFree model.options.moves) then
+            if inputLocked model || not (List.member Game.SailFree model.options.moves) then
                 ( model, Cmd.none )
 
             else
@@ -771,7 +820,7 @@ updateModel msg model =
                         ( { model | sailMode = False }, Cmd.none )
 
         Play move ->
-            if busy model then
+            if inputLocked model then
                 ( model, Cmd.none )
 
             else
@@ -832,7 +881,7 @@ updateModel msg model =
             ( { model | rolling = False }, Cmd.none )
 
         DragStart x y ->
-            if busy model then
+            if inputLocked model then
                 ( model, Cmd.none )
 
             else
@@ -964,7 +1013,7 @@ updateModel msg model =
 
         PostcardFailed ->
             -- an alternative falls back to the primary picture once; else skip
-            ( { model | postcards = Postcard.failed model.postcards }, Cmd.none )
+            releasePendingCoin { model | postcards = Postcard.failed model.postcards }
 
         DismissPostcard ->
             let
@@ -973,27 +1022,33 @@ updateModel msg model =
 
                 ( deck, album ) =
                     Postcard.close before model.postcards
+
+                withAlbum =
+                    case List.reverse album |> List.head of
+                        Just earned ->
+                            if album /= before then
+                                -- a new stamp: it flies in from the card, and is saved
+                                ( { model
+                                    | postcards = deck
+                                    , albums = Dict.insert model.theme.name album model.albums
+                                    , freshStamp = Just earned
+                                  }
+                                , Cmd.batch
+                                    [ storePref { key = "album-" ++ model.theme.name, value = Postcard.encodeAlbum album }
+                                    , Process.sleep 800 |> Task.perform (always (ClearFresh (Postcard.slug earned)))
+                                    ]
+                                )
+
+                            else
+                                ( { model | postcards = deck }, Cmd.none )
+
+                        Nothing ->
+                            ( { model | postcards = deck }, Cmd.none )
+
+                ( next, releaseCmd ) =
+                    releasePendingCoin (Tuple.first withAlbum)
             in
-            case List.reverse album |> List.head of
-                Just earned ->
-                    if album /= before then
-                        -- a new stamp: it flies in from the card, and is saved
-                        ( { model
-                            | postcards = deck
-                            , albums = Dict.insert model.theme.name album model.albums
-                            , freshStamp = Just earned
-                          }
-                        , Cmd.batch
-                            [ storePref { key = "album-" ++ model.theme.name, value = Postcard.encodeAlbum album }
-                            , Process.sleep 800 |> Task.perform (always (ClearFresh (Postcard.slug earned)))
-                            ]
-                        )
-
-                    else
-                        ( { model | postcards = deck }, Cmd.none )
-
-                Nothing ->
-                    ( { model | postcards = deck }, Cmd.none )
+            ( next, Cmd.batch [ Tuple.second withAlbum, releaseCmd ] )
 
         OpenStamp id ->
             case Postcard.fromSlug id of
@@ -1050,8 +1105,58 @@ clampToScreen model ( x, y ) =
     )
 
 
+{-| The coin-reveal portion of `soundsFor` (everything except the immediate
+die-roll and balloon sounds).
+-}
+coinRevealSfx : Model -> Model -> List String
+coinRevealSfx before after =
+    soundsFor before after
+        |> List.filter (\id -> id /= after.theme.sfx.diceRoll && id /= after.theme.sfx.balloon)
+
+
+{-| If a turned coin was waiting for this move's postcard(s) and no postcard
+is open or queued any more, start its flip animation, reveal sounds, and
+purse drop now.
+-}
+releasePendingCoin : Model -> ( Model, Cmd Msg )
+releasePendingCoin model =
+    case ( model.pendingCoin, model.postcards.showing, model.postcards.queue ) of
+        ( Just pending, Nothing, [] ) ->
+            let
+                sfxCmd =
+                    if List.isEmpty pending.sfx then
+                        Cmd.none
+
+                    else
+                        Process.sleep (toFloat View.Map.coinRevealMs)
+                            |> Task.perform (always (PlaySfx pending.sfx))
+
+                dropCmd =
+                    if pending.moneyDrop /= Nothing then
+                        Process.sleep 900 |> Task.perform (always ClearDrop)
+
+                    else
+                        Cmd.none
+            in
+            ( { model
+                | pendingCoin = Nothing
+                , flipping = Just pending.id
+                , moneyDrop = pending.moneyDrop
+              }
+            , Cmd.batch
+                [ Process.sleep (toFloat View.Map.coinShowMs) |> Task.perform (always FlipDone)
+                , sfxCmd
+                , dropCmd
+                ]
+            )
+
+        _ ->
+            ( model, Cmd.none )
+
+
 {-| Apply a move; remember the purse before a loss so the lost coins can fly
-off the pile, and mark a just-turned coin for its flip animation.
+off the pile, and mark a just-turned coin for its flip animation (or hold the
+coin reveal until this move's event postcard(s) close).
 -}
 play : Move -> Model -> ( Model, Cmd Msg )
 play move model =
@@ -1062,36 +1167,70 @@ play move model =
         coinTurned =
             List.length after.game.collected > List.length model.game.collected
 
-        -- a coin was just turned: show its flip and its flight to the border once
-        ( flipped, flipCmd ) =
+        turnedPair =
             if coinTurned then
-                ( { after | flipping = List.head after.game.collected }
-                , Process.sleep (toFloat View.Map.coinShowMs) |> Task.perform (always FlipDone)
+                List.head after.game.collected
+                    |> Maybe.andThen (\id -> Dict.get id after.game.turned |> Maybe.map (Tuple.pair id))
+
+            else
+                Nothing
+
+        drop =
+            if after.game.money < model.game.money then
+                Just model.game.money
+
+            else
+                Nothing
+
+        ( carded, cardCmd, hasNewCard ) =
+            queuePostcards model after coinTurned after
+    in
+    case ( turnedPair, hasNewCard ) of
+        ( Just ( id, stone ), True ) ->
+            -- Show the event postcard(s) before flipping and applying the visible coin reveal
+            ( { carded
+                | pendingCoin =
+                    Just
+                        { id = id
+                        , stone = stone
+                        , moneyBefore = model.game.money
+                        , hadTreasure = model.game.hasTreasure
+                        , moneyDrop = drop
+                        , sfx = coinRevealSfx model after
+                        }
+              }
+            , Cmd.batch [ cmd, cardCmd ]
+            )
+
+        _ ->
+            let
+                -- a coin was just turned with no new postcard: show its flip and flight immediately
+                ( flipped, flipCmd ) =
+                    if coinTurned then
+                        ( { carded | flipping = List.head after.game.collected }
+                        , Process.sleep (toFloat View.Map.coinShowMs) |> Task.perform (always FlipDone)
+                        )
+
+                    else
+                        ( carded, Cmd.none )
+            in
+            if drop /= Nothing then
+                ( { flipped | moneyDrop = drop }
+                , Cmd.batch [ cmd, flipCmd, cardCmd, Process.sleep 900 |> Task.perform (always ClearDrop) ]
                 )
 
             else
-                ( after, Cmd.none )
-
-        ( carded, cardCmd ) =
-            queuePostcards model after coinTurned flipped
-    in
-    if after.game.money < model.game.money then
-        ( { carded | moneyDrop = Just model.game.money }
-        , Cmd.batch [ cmd, flipCmd, cardCmd, Process.sleep 900 |> Task.perform (always ClearDrop) ]
-        )
-
-    else
-        ( carded, Cmd.batch [ cmd, flipCmd, cardCmd ] )
+                ( flipped, Cmd.batch [ cmd, flipCmd, cardCmd ] )
 
 
 {-| Queue the postcards of a move (`Postcard.forMove`; each card once a
 game; only events whose landscape card ships in this theme, with one of its
 pictures picked at random, see `Theme.postcardVariants`) and open the first
-once the move's own show is over: the die's roll, the balloon's flight, or the
-coin's flip. A card does not open in the middle of a later move's roll, walk
-or coin (see `RevealPostcard`).
+after a short beat for the move's motion (or immediately after walk/flight if
+a coin is waiting behind the card). A card does not open in the middle of a
+later move's roll, walk or coin (see `RevealPostcard`).
 -}
-queuePostcards : Model -> Model -> Bool -> Model -> ( Model, Cmd Msg )
+queuePostcards : Model -> Model -> Bool -> Model -> ( Model, Cmd Msg, Bool )
 queuePostcards before after coinTurned model =
     let
         deck =
@@ -1099,24 +1238,27 @@ queuePostcards before after coinTurned model =
                 (Postcard.forMove before.game after.game)
                 model.postcards
 
-        delay =
-            if coinTurned then
-                View.Map.coinShowMs + 100
+        hasNewCard =
+            List.length deck.queue > List.length model.postcards.queue
 
-            else if after.flight /= Nothing then
+        delay =
+            if after.flight /= Nothing then
                 1400
 
             else if after.rolling then
                 round rollMillis + 200
 
+            else if coinTurned then
+                400
+
             else
                 500
     in
-    if List.length deck.queue > List.length model.postcards.queue then
-        ( { model | postcards = deck }, Process.sleep (toFloat delay) |> Task.perform (always RevealPostcard) )
+    if hasNewCard then
+        ( { model | postcards = deck }, Process.sleep (toFloat delay) |> Task.perform (always RevealPostcard), True )
 
     else
-        ( { model | postcards = deck }, Cmd.none )
+        ( { model | postcards = deck }, Cmd.none, False )
 
 
 {-| Id of the open postcard's close control (it takes the focus).
@@ -1658,7 +1800,7 @@ viewDie : Model -> Html Msg
 viewDie model =
     let
         move =
-            if busy model then
+            if inputLocked model then
                 Nothing
 
             else
