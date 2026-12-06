@@ -1,19 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" width="120" height="110">
-  <!-- Decorative galleon sketch in pen and ink (not the player piece) for an open sea spot.
-       Waterline y 92; draw at ~80x74, opacity ~0.8, pointer-events none. -->
-  <g stroke="#3b2a1a" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M14 78 H104 L96 94 H26 Z" fill="#a8835a" fill-opacity="0.55" stroke-width="2.4"/>
-    <path d="M14 78 L8 70 M104 78 L110 66 L114 66" fill="none" stroke-width="2"/>
-    <path d="M22 84 H98 M30 89 H92" fill="none" stroke-width="1"/>
-    <path d="M40 78 V14 M70 78 V8 M94 78 V30" fill="none" stroke-width="2.2"/>
-    <g fill="#efe2bf" stroke-width="1.8">
-      <path d="M28 22 C34 30 34 44 28 52 H52 C58 44 58 30 52 22 Z"/>
-      <path d="M58 16 C65 26 65 44 58 56 H82 C89 44 89 26 82 16 Z"/>
-      <path d="M85 36 C90 42 90 54 85 60 H103 C108 54 108 42 103 36 Z"/>
-      <path d="M58 60 C63 64 63 70 58 74 H82 C87 70 87 64 82 60 Z"/>
-    </g>
-    <path d="M36 28 l10 10 M36 36 l10 10 M66 24 l10 12 M66 34 l10 12 M66 44 l8 8" fill="none" stroke-width="0.9" opacity="0.6"/>
-    <path d="M70 8 L82 11 L70 14" fill="#9c3b2b" stroke-width="1.4"/>
-    <path d="M2 96 q7 -5 14 0 q7 -5 14 0 M84 96 q7 -5 14 0 q7 -5 14 0 M30 103 q6 -4 12 0 q6 -4 12 0 q6 -4 12 0" fill="none" stroke="#2f6b6b" stroke-width="1.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110">
+  <g fill="none" stroke="#4b3621" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 80h72l-10 16H34Z" fill="#c3aa7f" stroke-width="1.8"/>
+    <line x1="46" y1="80" x2="46" y2="28" stroke-width="2"/>
+    <line x1="72" y1="80" x2="72" y2="22" stroke-width="2"/>
+    <path d="M46 34q20 12 16 36H46ZM72 28q24 14 18 42H72Z" fill="#f1e3c0" stroke-width="1.5"/>
+    <polygon points="72,22 86,25 72,29" fill="#9c3b2b" stroke-width="1.2"/>
+    <path d="M14 98q16-4 32 0t32 0t32 0" stroke="#2f6b6b" stroke-width="1.4" opacity=".7"/>
   </g>
 </svg>

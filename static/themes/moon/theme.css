@@ -94,6 +94,8 @@
 .theme-moon .map__sea { fill: url(#seaTile) var(--mare); }
 .theme-moon .map__deep { fill: var(--space); opacity: 0.35; }
 /* Highlands: ink coast line, crater-shade shore, lunar-grey plateau, pale glade. */
+.theme-moon .map__shallows-outer { fill: #2f7f9b; stroke: #2f7f9b; stroke-width: 110; opacity: 0.12; }
+.theme-moon .map__shallows { fill: #5cc3df; stroke: #5cc3df; stroke-width: 92; opacity: 0.15; }
 .theme-moon .map__coast { fill: var(--ink); stroke: var(--ink); stroke-width: 78; }
 .theme-moon .map__land { fill: #7d879b; stroke: #7d879b; stroke-width: 70; opacity: 1; }
 .theme-moon .map__green { fill: #a4adbe; stroke: #a4adbe; stroke-width: 52; }

@@ -12,7 +12,7 @@
 // The album stamps reuse these same card pictures (an earned stamp's card was
 // shown, so it is cached). Bump CACHE whenever a file under static/ is added,
 // renamed or changed, including audio.
-var CACHE = 'aarrekartta-v23';
+var CACHE = 'aarrekartta-v24';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',

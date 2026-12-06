@@ -1,43 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" width="100" height="140">
-  <!-- Hot-air balloon (ilmapallo) for flights. Basket centre is (50,124). -->
-  <defs>
-    <clipPath id="env">
-      <path d="M50 6 C80 6 94 28 90 52 C86 72 66 84 60 94 L40 94 C34 84 14 72 10 52 C6 28 20 6 50 6 Z"/>
-    </clipPath>
-    <pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse">
-      <circle cx="3" cy="3" r="1.4" fill="#1a1423" opacity="0.35"/>
-    </pattern>
-  </defs>
-  <!-- envelope -->
-  <path d="M50 6 C80 6 94 28 90 52 C86 72 66 84 60 94 L40 94 C34 84 14 72 10 52 C6 28 20 6 50 6 Z" fill="#d7263d"/>
-  <g clip-path="url(#env)">
-    <path d="M50 6 C38 30 38 70 44 96 L56 96 C62 70 62 30 50 6 Z" fill="#ffcc33"/>
-    <path d="M50 6 C14 20 10 60 34 96 L26 96 C0 60 0 10 50 6 Z" fill="#ffcc33"/>
-    <path d="M50 6 C86 20 90 60 66 96 L74 96 C100 60 100 10 50 6 Z" fill="#ffcc33"/>
-    <path d="M70 10 C96 30 94 70 60 100 L100 100 L100 0 Z" fill="url(#ht)"/>
-    <path d="M6 40 Q50 52 94 40" fill="none" stroke="#1a1423" stroke-width="2.5"/>
-  </g>
-  <g fill="none" stroke="#1a1423" stroke-width="2.5">
-    <path d="M50 6 C38 30 38 70 44 94"/>
-    <path d="M50 6 C62 30 62 70 56 94"/>
-    <path d="M50 6 C14 20 10 60 34 92"/>
-    <path d="M50 6 C86 20 90 60 66 92"/>
-  </g>
-  <path d="M50 6 C80 6 94 28 90 52 C86 72 66 84 60 94 L40 94 C34 84 14 72 10 52 C6 28 20 6 50 6 Z" fill="none" stroke="#1a1423" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M22 26 C26 18 32 14 38 12" fill="none" stroke="#fff4d6" stroke-width="4" stroke-linecap="round"/>
-  <!-- skirt -->
-  <rect x="39" y="92" width="22" height="6" rx="2" fill="#9b5a2a" stroke="#1a1423" stroke-width="2.5"/>
-  <!-- ropes -->
-  <path d="M40 98 L38 114 M60 98 L62 114 M47 98 L46 114 M53 98 L54 114" stroke="#1a1423" stroke-width="1.8" stroke-linecap="round"/>
-  <!-- flame -->
-  <path d="M50 112 C46 106 48 102 50 100 C52 102 54 106 50 112 Z" fill="#ff7a3d" stroke="#1a1423" stroke-width="1.5"/>
-  <!-- basket -->
-  <path d="M34 112 L66 112 L63 134 L37 134 Z" fill="#b8763a" stroke="#1a1423" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M35 119 L65 119 M36 126 L64 126 M44 112 L44 134 M52 112 L52 134 M60 112 L59 134" stroke="#6b3a1a" stroke-width="1.8"/>
-  <rect x="32" y="110" width="36" height="5" rx="2" fill="#9b5a2a" stroke="#1a1423" stroke-width="2.5"/>
-  <!-- sandbags -->
-  <g fill="#f6d27a" stroke="#1a1423" stroke-width="2">
-    <ellipse cx="32" cy="122" rx="4" ry="5"/>
-    <ellipse cx="68" cy="122" rx="4" ry="5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140">
+  <g stroke="#3b2a1a" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M50 14c-24 0-36 18-36 38 0 22 18 34 22 44h28c4-10 22-22 22-44 0-20-12-38-36-38Z" fill="#9c3b2b"/>
+    <path d="M50 14c-12 0-18 18-18 38 0 22 8 34 10 44h16c2-10 10-22 10-44 0-20-6-38-18-38Z" fill="#f3d98a"/>
+    <path d="M50 14c-5 0-8 18-8 38 0 22 3 34 4 44h8c1-10 4-22 4-44 0-20-3-38-8-38Z" fill="#dcc28e"/>
+    <line x1="38" y1="96" x2="42" y2="112" stroke-width="1.5"/>
+    <line x1="62" y1="96" x2="58" y2="112" stroke-width="1.5"/>
+    <rect x="39" y="112" width="22" height="15" rx="3" fill="#6b4423"/>
+    <line x1="39" y1="117" x2="61" y2="117" stroke-width="1.3"/>
   </g>
 </svg>

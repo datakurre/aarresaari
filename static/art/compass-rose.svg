@@ -1,47 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
-  <!-- Golden compass rose for the map corner, treasure-map style: gold leaf (#c9a14a)
-       with a brighter highlight (#f3d98a) and a darker gold shade (#8f6a24), every point
-       and ring outlined in dark sepia ink (#2a1c10). North is up; no letters (the map has
-       no text), north carries a fleur-de-lis. -->
-  <defs>
-    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f3d98a"/>
-      <stop offset="0.45" stop-color="#c9a14a"/>
-      <stop offset="1" stop-color="#8f6a24"/>
-    </linearGradient>
-    <radialGradient id="boss" cx="0.38" cy="0.35" r="0.7">
-      <stop offset="0" stop-color="#fff3c4"/>
-      <stop offset="0.5" stop-color="#c9a14a"/>
-      <stop offset="1" stop-color="#8f6a24"/>
-    </radialGradient>
-  </defs>
-  <g stroke="#2a1c10" stroke-linejoin="round" stroke-linecap="round">
-    <!-- rings: gold band between two ink lines, ink tick marks -->
-    <circle cx="80" cy="84" r="57" fill="none" stroke-width="10.5"/>
-    <circle cx="80" cy="84" r="57" fill="none" stroke="url(#leaf)" stroke-width="7.5"/>
-    <circle cx="80" cy="84" r="57" fill="none" stroke-width="7.5" stroke-dasharray="1 4.97" opacity="0.75"/>
-    <path d="M42 50 A50 50 0 0 1 80 31" fill="none" stroke="#fff3c4" stroke-width="1.6" opacity="0.9"/>
-    <circle cx="80" cy="84" r="49" fill="none" stroke-width="1"/>
-    <!-- rhumb lines -->
-    <path d="M80 36 V132 M32 84 H128 M46 50 L114 118 M114 50 L46 118" fill="none" stroke-width="0.6" opacity="0.45"/>
-    <!-- intercardinal points: light and shaded halves -->
-    <g stroke-width="1.8">
-      <path d="M80 84 L114 50 L86 90 Z M80 84 L46 50 L74 90 Z M80 84 L114 118 L74 78 Z M80 84 L46 118 L86 78 Z" fill="#f3d98a"/>
-      <path d="M80 84 L114 50 L86 78 Z M80 84 L46 50 L74 78 Z M80 84 L114 118 L86 90 Z M80 84 L46 118 L74 90 Z" fill="#8f6a24"/>
-    </g>
-    <!-- cardinal points: bright gold half, shaded half, heavy ink outline -->
-    <g stroke-width="2.4">
-      <path d="M80 84 L80 20 L91 75 Z M80 84 L144 84 L89 95 Z M80 84 L80 148 L69 93 Z M80 84 L16 84 L71 73 Z" fill="#8f6a24"/>
-      <path d="M80 84 L80 20 L69 75 Z M80 84 L144 84 L89 73 Z M80 84 L80 148 L91 93 Z M80 84 L16 84 L71 95 Z" fill="#f3d98a"/>
-      <path d="M80 20 L91 75 L144 84 L89 95 L80 148 L69 93 L16 84 L71 73 Z" fill="none"/>
-    </g>
-    <path d="M78 30 L72 74 M136 82 L92 76" fill="none" stroke="#fff3c4" stroke-width="1.1" opacity="0.9"/>
-    <!-- centre boss -->
-    <circle cx="80" cy="84" r="7.5" fill="url(#boss)" stroke-width="2.2"/>
-    <circle cx="77.5" cy="81.5" r="1.8" fill="#fff3c4" stroke="none"/>
-    <!-- fleur-de-lis north, gold with ink outline -->
-    <path d="M80 2 C73 9 73 15 80 19 C87 15 87 9 80 2 Z" fill="url(#leaf)" stroke-width="2"/>
-    <path d="M80 17 C71 11 64 15 69 22 C73 20 77 19 80 19 C83 19 87 20 91 22 C96 15 89 11 80 17 Z" fill="#c9a14a" stroke-width="1.8"/>
-    <path d="M78 6 C76 10 76 13 78 16" fill="none" stroke="#fff3c4" stroke-width="1.1"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <circle cx="80" cy="80" r="70" fill="#f1e3c0" opacity=".94"/>
+  <circle cx="80" cy="80" r="70" fill="none" stroke="#3b2a1a" stroke-width="2.2"/>
+  <circle cx="80" cy="80" r="64" fill="none" stroke="#3b2a1a" stroke-width="1.1"/>
+  <circle cx="80" cy="80" r="56" fill="none" stroke="#c9a14a" stroke-width="1" opacity=".55"/>
+  <path d="M80 16L80 10M85.58 16.24L85.89 12.66M91.11 16.97L91.74 13.43M96.56 18.18L97.5 14.7M101.89 19.86L103.12 16.48M107.05 22L108.57 18.73M112 24.57L115 19.38M116.71 27.57L118.77 24.63M121.14 30.97L123.45 28.22M125.25 34.75L127.8 32.2M129.03 38.86L131.78 36.55M132.43 43.29L135.37 41.23M135.43 48L140.62 45M138 52.95L141.27 51.43M140.14 58.11L143.52 56.88M141.82 63.44L145.3 62.5M143.03 68.89L146.57 68.26M143.76 74.42L147.34 74.11M144 80L150 80M143.76 85.58L147.34 85.89M143.03 91.11L146.57 91.74M141.82 96.56L145.3 97.5M140.14 101.89L143.52 103.12M138 107.05L141.27 108.57M135.43 112L140.62 115M132.43 116.71L135.37 118.77M129.03 121.14L131.78 123.45M125.25 125.25L127.8 127.8M121.14 129.03L123.45 131.78M116.71 132.43L118.77 135.37M112 135.43L115 140.62M107.05 138L108.57 141.27M101.89 140.14L103.12 143.52M96.56 141.82L97.5 145.3M91.11 143.03L91.74 146.57M85.58 143.76L85.89 147.34M80 144L80 150M74.42 143.76L74.11 147.34M68.89 143.03L68.26 146.57M63.44 141.82L62.5 145.3M58.11 140.14L56.88 143.52M52.95 138L51.43 141.27M48 135.43L45 140.62M43.29 132.43L41.23 135.37M38.86 129.03L36.55 131.78M34.75 125.25L32.2 127.8M30.97 121.14L28.22 123.45M27.57 116.71L24.63 118.77M24.57 112L19.38 115M22 107.05L18.73 108.57M19.86 101.89L16.48 103.12M18.18 96.56L14.7 97.5M16.97 91.11L13.43 91.74M16.24 85.58L12.66 85.89M16 80L10 80M16.24 74.42L12.66 74.11M16.97 68.89L13.43 68.26M18.18 63.44L14.7 62.5M19.86 58.11L16.48 56.88M22 52.95L18.73 51.43M24.57 48L19.38 45M27.57 43.29L24.63 41.23M30.97 38.86L28.22 36.55M34.75 34.75L32.2 32.2M38.86 30.97L36.55 28.22M43.29 27.57L41.23 24.63M48 24.57L45 19.38M52.95 22L51.43 18.73M58.11 19.86L56.88 16.48M63.44 18.18L62.5 14.7M68.89 16.97L68.26 13.43M74.42 16.24L74.11 12.66" stroke="#3b2a1a" stroke-width=".9" opacity=".68"/>
+  <polygon points="80,80 82.19,69.22 93.78,46.74" fill="#c9a14a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 93.78,46.74 86.07,70.83" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 89.17,73.93 113.26,66.22" fill="#c9a14a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 113.26,66.22 90.78,77.81" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 90.78,82.19 113.26,93.78" fill="#c9a14a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 113.26,93.78 89.17,86.07" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 86.07,89.17 93.78,113.26" fill="#c9a14a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 93.78,113.26 82.19,90.78" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 77.81,90.78 66.22,113.26" fill="#c9a14a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 66.22,113.26 73.93,89.17" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 70.83,86.07 46.74,93.78" fill="#c9a14a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 46.74,93.78 69.22,82.19" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 69.22,77.81 46.74,66.22" fill="#c9a14a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 46.74,66.22 70.83,73.93" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 73.93,70.83 66.22,46.74" fill="#c9a14a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 66.22,46.74 77.81,69.22" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 86.79,67.76 115.36,44.64" fill="#f3d98a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 115.36,44.64 92.24,73.21" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 92.24,86.79 115.36,115.36" fill="#f3d98a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 115.36,115.36 86.79,92.24" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 73.21,92.24 44.64,115.36" fill="#f3d98a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 44.64,115.36 67.76,86.79" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 67.76,73.21 44.64,44.64" fill="#f3d98a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 44.64,44.64 73.21,67.76" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 74.79,64.87 80,15" fill="#9c3b2b" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 80,15 85.21,64.87" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 95.13,74.79 145,80" fill="#f3d98a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 145,80 95.13,85.21" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 85.21,95.13 80,145" fill="#f3d98a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 80,145 74.79,95.13" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 64.87,85.21 15,80" fill="#f3d98a" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="80,80 15,80 64.87,74.79" fill="#8f6a24" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="80" cy="12" r="3.4" fill="#9c3b2b" stroke="#3b2a1a" stroke-width="1.2"/>
+  <circle cx="80" cy="80" r="10.5" fill="#f1e3c0" stroke="#3b2a1a" stroke-width="1.6"/>
+  <circle cx="80" cy="80" r="6.5" fill="#9c3b2b" stroke="#3b2a1a" stroke-width="1.3"/>
+  <circle cx="78.2" cy="78.2" r="1.8" fill="#ffffff" opacity=".65"/>
 </svg>

@@ -1,12 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <ellipse cx="60" cy="95" rx="39" ry="8" fill="#10283b" opacity=".3"/>
-  <path d="M19 76h82L89 91q-27 12-57 0Z" fill="#8b593f" stroke="#17252c" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M31 80h54M40 87h39" stroke="#d5a77c" stroke-width="2" stroke-linecap="round"/>
-  <path d="M60 75V27" stroke="#17252c" stroke-width="4" stroke-linecap="round"/>
-  <path d="M55 34 27 69h28Z" fill="#edf6f5" stroke="#17252c" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M64 39 91 69H64Z" fill="#b63c50" stroke="#17252c" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M27 69h64" stroke="#f2c86e" stroke-width="3"/>
-  <path d="M34 61 51 40m18 20 12 9" stroke="#31594d" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="42" cy="57" r="3" fill="#b63c50"/><circle cx="78" cy="58" r="3" fill="#f2c86e"/>
-  <path d="M22 98q11-6 22 0t22 0 22 0 20 0" fill="none" stroke="#e7f5f2" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <clipPath id="cLeftSail"><path d="M54 24C32 34 22 50 24 68H54Z"/></clipPath>
+    <clipPath id="cRightSail"><path d="M62 24C84 34 94 50 92 68H62Z"/></clipPath>
+  </defs>
+  <ellipse cx="60" cy="96" rx="42" ry="6" fill="#091926" opacity=".36"/>
+  <path d="M12 97q16-5 32 0t32 0t32 0" fill="none" stroke="#e7f5f2" stroke-width="2.4" stroke-linecap="round" opacity=".82"/>
+  <circle cx="99" cy="70" r="8.5" fill="#f2c86e" opacity=".32"/>
+  <g stroke="#17252c" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M58 74V14" stroke="#17252c" stroke-width="4.2"/>
+    <path d="M58 74V16" stroke="#edf6f5" stroke-width="1.8"/>
+    <path d="M54 24C32 34 22 50 24 68H54Z" fill="#edf6f5" stroke-width="2.6"/>
+    <path d="M20 42l38 14v10l-38-14Z" fill="#b63c50" clip-path="url(#cLeftSail)" stroke="none"/>
+    <path d="M54 24C32 34 22 50 24 68H54Z" fill="none" stroke-width="2.6"/>
+    <path d="M62 24C84 34 94 50 92 68H62Z" fill="#b63c50" stroke-width="2.6"/>
+    <path d="M58 40l38 14v10l-38-14Z" fill="#edf6f5" clip-path="url(#cRightSail)" stroke="none"/>
+    <path d="M62 24C84 34 94 50 92 68H62Z" fill="none" stroke-width="2.6"/>
+    <path d="M24 69H92" stroke="#f2c86e" stroke-width="3.2"/>
+    <polygon points="58,14 80,19 58,24" fill="#b63c50" stroke-width="2.2"/>
+    <path d="M16 74H104L92 92Q60 102 28 92Z" fill="#8b593f" stroke-width="3.0"/>
+    <path d="M23 84H97L90 92Q60 100 30 92Z" fill="#5e3824" stroke-width="1.6"/>
+    <path d="M17 74H103L100 79H20Z" fill="#edf6f5" stroke-width="1.8"/>
+    <path d="M24 81H96" stroke="#f2c86e" stroke-width="2.2"/>
+    <circle cx="99" cy="70" r="4.5" fill="#f2c86e" stroke-width="2"/>
+  </g>
 </svg>

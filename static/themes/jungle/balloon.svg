@@ -1,15 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 134" width="96" height="134">
-  <defs>
-    <radialGradient id="silk" cx="35%" cy="24%" r="78%">
-      <stop stop-color="#f6ecd2"/><stop offset=".5" stop-color="#d7ad69"/><stop offset="1" stop-color="#a5793e"/>
-    </radialGradient>
-    <linearGradient id="basket" x2="0" y2="1"><stop stop-color="#b88a58"/><stop offset="1" stop-color="#6c4c33"/></linearGradient>
-  </defs>
-  <path d="M48 5C21 5 10 27 14 53q3 19 20 33l5 13h18l5-13q17-14 20-33C86 27 75 5 48 5Z" fill="url(#silk)" stroke="#26372d" stroke-width="3"/>
-  <path d="M48 5q-18 30-9 94M48 5q18 30 9 94" fill="none" stroke="#285b42" stroke-width="3"/>
-  <path d="M16 44q32 10 64 0" fill="none" stroke="#bd694d" stroke-width="4" stroke-linecap="round"/>
-  <path d="M48 22q-10 8-8 18 8-2 8-18Zm0 0q10 8 8 18-8-2-8-18Z" fill="#43866a" stroke="#26372d" stroke-width="1.6" stroke-linejoin="round"/>
-  <path d="M38 99v12m20-12v12" stroke="#26372d" stroke-width="2.5"/>
-  <path d="M33 109h30l-4 16H37Z" fill="url(#basket)" stroke="#26372d" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M38 113h20M37 119h22" stroke="#e3c79a" stroke-width="1.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 134">
+  <g stroke="#26372d" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M48 12c-20 4-32 22-30 40 2 18 16 28 20 40h20c4-12 18-22 20-40 2-18-10-36-30-40Z" fill="#43866a"/>
+    <path d="M48 14v76M48 34l-18-8M48 50l-22-8M48 34l18-8M48 50l22-8" fill="none" stroke="#d7ad69" stroke-width="1.8"/>
+    <path d="M36 92h24v6H36Z" fill="#bd694d"/>
+    <line x1="38" y1="98" x2="41" y2="110" stroke-width="1.5"/><line x1="58" y1="98" x2="55" y2="110" stroke-width="1.5"/>
+    <rect x="37" y="110" width="22" height="14" rx="3" fill="#7a5a3a"/>
+  </g>
 </svg>

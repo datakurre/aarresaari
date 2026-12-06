@@ -1,77 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <!-- Party piece: six-wheeled lunar rover, nose to the right (mirror to drive left). 120x120, ground point (60,100). Single still frame; the walk cycle is piece-rover-walk.svg. -->
   <defs>
-    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#eef3fb"/>
-      <stop offset="0.6" stop-color="#c9d1dc"/>
-      <stop offset="1" stop-color="#8f99ab"/>
-    </linearGradient>
-    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7ef2c0"/>
-      <stop offset="1" stop-color="#2f7f9b"/>
-    </linearGradient>
-    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#7ef2c0" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#7ef2c0" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="lamp" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#fff" stop-opacity="0.95"/>
-      <stop offset="0.4" stop-color="#7ef2c0" stop-opacity="0.7"/>
-      <stop offset="1" stop-color="#7ef2c0" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="beacon" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#f5d76e" stop-opacity="0.9"/>
-      <stop offset="1" stop-color="#f5d76e" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="mMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3fb"/><stop offset=".6" stop-color="#c9d1dc"/><stop offset="1" stop-color="#8f99ab"/></linearGradient>
+    <linearGradient id="mGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef2c0"/><stop offset="1" stop-color="#2f7f9b"/></linearGradient>
+    <linearGradient id="mBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7ef2c0" stop-opacity=".55"/><stop offset="1" stop-color="#7ef2c0" stop-opacity="0"/></linearGradient>
+    <radialGradient id="mLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#7ef2c0" stop-opacity=".7"/><stop offset="1" stop-color="#7ef2c0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="mBeacon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f5d76e" stop-opacity=".95"/><stop offset="1" stop-color="#f5d76e" stop-opacity="0"/></radialGradient>
   </defs>
-  <g>
-    <ellipse cx="60" cy="101" rx="40" ry="4" fill="#101320" opacity="0.4"/>
-    
-    <g stroke-linejoin="round" stroke-linecap="round">
-      <g transform="translate(0 0)">
-        <!-- headlight beam -->
-        <path d="M95 66 L118 58 V80 Z" fill="url(#beam)"/>
-        <!-- rocker-bogie -->
-        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#101320" stroke-width="4.4"/>
-        <path d="M32 91 L45 76 L60 91 M45 76 L76 74 L88 91" fill="none" stroke="#6b7487" stroke-width="2"/>
-        <!-- antenna and dish -->
-        <g transform="rotate(0 38 60)">
-          <path d="M38 60 V34" fill="none" stroke="#101320" stroke-width="2.4"/>
-          <path d="M28 36 Q38 46 48 36 Z" fill="url(#metal)" stroke="#101320" stroke-width="2"/>
-          <path d="M38 41 L41 31" stroke="#101320" stroke-width="1.4"/>
-          <circle cx="41" cy="30" r="6" fill="url(#beacon)"/>
-          <circle cx="41" cy="30" r="2.2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
-        </g>
-        <!-- solar panel -->
-        <path d="M18 57 L50 53 L51 58 L19 62 Z" fill="#2f7f9b" stroke="#101320" stroke-width="2"/>
-        <path d="M26 56 L27 61 M34 55 L35 60 M42 54 L43 59" stroke="#7ef2c0" stroke-width="1" opacity="0.8"/>
-        <!-- body -->
-        <rect x="24" y="61" width="70" height="17" rx="6" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
-        <path d="M30 72 H88" stroke="#8f99ab" stroke-width="1.4"/>
-        <rect x="30" y="65" width="9" height="4" rx="1.5" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
-        <!-- cabin -->
-        <path d="M58 61 V52 Q58 44 66 44 H80 Q90 44 93 54 L95 61 Z" fill="url(#metal)" stroke="#101320" stroke-width="2.8"/>
-        <path d="M70 48 H80 Q87 48 89 55 L90 59 H70 Z" fill="url(#glass)" stroke="#101320" stroke-width="1.8"/>
-        <path d="M73 51 H80" stroke="#fff" stroke-width="1.8" opacity="0.9"/>
-        <!-- headlight -->
-        <circle cx="94" cy="68" r="7" fill="url(#lamp)"/>
-        <circle cx="93.5" cy="68" r="2.4" fill="#7ef2c0" stroke="#101320" stroke-width="1"/>
-      </g>
-      <circle cx="32" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
-      <circle cx="32" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
-      <circle cx="32" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
-      <path d="M32 91 L38.5 91 M32 91 L28.75 96.63 M32 91 L28.75 85.37" fill="none" stroke="#101320" stroke-width="1.8"/>
-      <circle cx="32" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
-<circle cx="60" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
-      <circle cx="60" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
-      <circle cx="60" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
-      <path d="M60 91 L66.5 91 M60 91 L56.75 96.63 M60 91 L56.75 85.37" fill="none" stroke="#101320" stroke-width="1.8"/>
-      <circle cx="60" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
-<circle cx="88" cy="91" r="9.5" fill="#101320" stroke="#101320" stroke-width="2"/>
-      <circle cx="88" cy="91" r="9.5" fill="none" stroke="#6b7487" stroke-width="2.4" stroke-dasharray="2.2 2.2"/>
-      <circle cx="88" cy="91" r="6.2" fill="#c9d1dc" stroke="#101320" stroke-width="1.4"/>
-      <path d="M88 91 L94.5 91 M88 91 L84.75 96.63 M88 91 L84.75 85.37" fill="none" stroke="#101320" stroke-width="1.8"/>
-      <circle cx="88" cy="91" r="2" fill="#f5d76e" stroke="#101320" stroke-width="1"/>
-    </g>
-  </g>
+  <svg x="0" y="0" width="120" height="120" viewBox="0 0 120 120" overflow="hidden"><ellipse cx="60" cy="100" rx="38" ry="4.5" fill="#101320" opacity=".42"/><g transform="translate(0 -0.6)" stroke-linejoin="round" stroke-linecap="round"><path d="M92 65l24-7v22Z" fill="url(#mBeam)"/><polygon points="22,52 46,44 50,56 26,64" fill="#2f7f9b" stroke="#101320" stroke-width="1.8"/><path d="M30 49l4 12M38 47l4 11M24 58l24-8" stroke="#7ef2c0" stroke-width="1"/><path d="M32 90L45 75L60 90M45 75L76 73L88 90" fill="none" stroke="#101320" stroke-width="4.2"/><path d="M32 90L45 75L60 90M45 75L76 73L88 90" fill="none" stroke="#8f99ab" stroke-width="2.2"/><rect x="26" y="61" width="66" height="16" rx="5" fill="url(#mMetal)" stroke="#101320" stroke-width="2.2"/><rect x="30" y="65" width="28" height="8" rx="2" fill="#f5d76e" stroke="#101320" stroke-width="1.4"/><path d="M62 61q4-18 18-18h6q8 0 8 18Z" fill="url(#mGlass)" stroke="#101320" stroke-width="2"/><circle cx="76" cy="52" r="5" fill="#eef3fb" opacity=".7"/><path d="M52 61L45 35" stroke="#c9d1dc" stroke-width="2.4"/><path d="M37 31q8 9 16 0" fill="none" stroke="#f5d76e" stroke-width="2.8"/><circle cx="45" cy="28" r="4" fill="url(#mBeacon)"/><circle cx="92" cy="68" r="5.5" fill="url(#mLamp)"/></g><circle cx="32" cy="90" r="8.8" fill="#2c3547" stroke="#101320" stroke-width="2.2"/><line x1="38.5" y1="90" x2="25.5" y2="90" stroke="#eef3fb" stroke-width="1.5"/><line x1="36.6" y1="94.6" x2="27.4" y2="85.4" stroke="#eef3fb" stroke-width="1.5"/><line x1="32" y1="96.5" x2="32" y2="83.5" stroke="#eef3fb" stroke-width="1.5"/><line x1="27.4" y1="94.6" x2="36.6" y2="85.4" stroke="#eef3fb" stroke-width="1.5"/><circle cx="32" cy="90" r="3" fill="#f5d76e" stroke="#101320" stroke-width="1.2"/><circle cx="60" cy="90" r="8.8" fill="#2c3547" stroke="#101320" stroke-width="2.2"/><line x1="66.5" y1="90" x2="53.5" y2="90" stroke="#eef3fb" stroke-width="1.5"/><line x1="64.6" y1="94.6" x2="55.4" y2="85.4" stroke="#eef3fb" stroke-width="1.5"/><line x1="60" y1="96.5" x2="60" y2="83.5" stroke="#eef3fb" stroke-width="1.5"/><line x1="55.4" y1="94.6" x2="64.6" y2="85.4" stroke="#eef3fb" stroke-width="1.5"/><circle cx="60" cy="90" r="3" fill="#f5d76e" stroke="#101320" stroke-width="1.2"/><circle cx="88" cy="90" r="8.8" fill="#2c3547" stroke="#101320" stroke-width="2.2"/><line x1="94.5" y1="90" x2="81.5" y2="90" stroke="#eef3fb" stroke-width="1.5"/><line x1="92.6" y1="94.6" x2="83.4" y2="85.4" stroke="#eef3fb" stroke-width="1.5"/><line x1="88" y1="96.5" x2="88" y2="83.5" stroke="#eef3fb" stroke-width="1.5"/><line x1="83.4" y1="94.6" x2="92.6" y2="85.4" stroke="#eef3fb" stroke-width="1.5"/><circle cx="88" cy="90" r="3" fill="#f5d76e" stroke="#101320" stroke-width="1.2"/></svg>
 </svg>

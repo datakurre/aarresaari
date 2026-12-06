@@ -1,10 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120">
-  <path d="M12 80q11-12 27-9 13-27 39-22 20-18 40-2 23-5 31 16 7 19-9 31-20 12-55 10-42 5-65-5Q3 91 12 80Z" fill="#d8b07a" opacity=".5"/>
-  <g stroke="#292724" stroke-linejoin="round" stroke-width="2.2">
-    <path d="M66 90 72 44q5-8 11-5l4 7 3 44Z" fill="#c26a44"/>
-    <path d="M72 58h12M70 74h16" fill="none" stroke="#6e2f24" stroke-width="1.5"/>
-    <path d="M40 90q4-14 14-16 10 4 12 16Z" fill="#a84f3b"/>
-    <path d="M96 90q3-12 12-14 9 4 10 14Z" fill="#e6c58d"/>
-  </g>
-  <path d="M20 96q26 7 51 3t66-1" fill="none" stroke="#f1e6d2" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <polygon points="47,78 58,52 86,52 97,78" fill="#c77447" stroke="#292724" stroke-width=".95" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polygon points="74.8,52 86,52 97,78 81,78" fill="#762f21" opacity=".7"/><line x1="53" y1="66.3" x2="91" y2="66.3" stroke="#8e3a28" stroke-width="2" opacity=".75" vector-effect="non-scaling-stroke"/><ellipse cx="72" cy="52" rx="14" ry="4.16" fill="#e6c58d" stroke="#292724" stroke-width=".9" vector-effect="non-scaling-stroke"/>
+  <ellipse cx="108" cy="82" rx="14" ry="9" fill="#934332" stroke="#292724" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="M96.24 83.35a11.76 7.56 0 0 1 23.52 0a11.76 5.22 0 0 0 -23.52 0Z" fill="#5e251b" opacity=".68"/><path d="M97.36 87.04a12.04 7.74 0 0 0 21.28 0" fill="none" stroke="#e6c58d" stroke-width="1.2" opacity=".75" vector-effect="non-scaling-stroke"/>
 </svg>

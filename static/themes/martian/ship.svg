@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <ellipse cx="60" cy="98" rx="42" ry="6" fill="#3d1a14" opacity=".35"/>
-  <path d="M16 92h88M28 92l-6 6m70-6 6 6" stroke="#292724" stroke-width="3" stroke-linecap="round"/>
-  <path d="M14 78q46 4 92 0l-6 10q-40 6-80 0Z" fill="#c8a878" stroke="#292724" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M22 83q38 3 76 0" fill="none" stroke="#a84f3b" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M60 78V22" stroke="#292724" stroke-width="4" stroke-linecap="round"/>
-  <path d="M62 26q30 18 28 48H62Z" fill="#e6c58d" stroke="#292724" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M62 42q18 8 22 22" fill="none" stroke="#d77b4c" stroke-width="3" stroke-linecap="round"/>
-  <path d="M58 30 32 72h26Z" fill="#5a9da0" stroke="#292724" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M60 22l10 4-10 4" fill="#a84f3b" stroke="#292724" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="M8 100q10-4 20 0m60 0q10-4 20 0" fill="none" stroke="#d77b4c" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <path d="M14 98q16-4 32 0t28 0" fill="none" stroke="#e6c58d" stroke-width="2.2" stroke-linecap="round" opacity=".6"/>
+  <g stroke="#292724" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M22 94h76q8 0 12-6" fill="none" stroke="#c0703f" stroke-width="3.2"/>
+    <line x1="42" y1="82" x2="36" y2="94" stroke-width="2.4"/><line x1="78" y1="82" x2="84" y2="94" stroke-width="2.4"/>
+    <line x1="56" y1="70" x2="56" y2="18" stroke="#f1e6d2" stroke-width="2.6"/>
+    <path d="M56 22q28 10 22 44H56Z" fill="#5a9da0"/>
+    <polygon points="56,18 74,22 56,26" fill="#d77b4c"/>
+    <path d="M24 70h70l-10 14H34Z" fill="#e6c58d"/>
+    <circle cx="52" cy="70" r="6" fill="#f1e6d2"/>
+  </g>
 </svg>

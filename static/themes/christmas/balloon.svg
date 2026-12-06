@@ -1,14 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 134" width="96" height="134">
-  <defs>
-    <radialGradient id="silk" cx="35%" cy="24%" r="78%">
-      <stop stop-color="#fff9e8"/><stop offset=".52" stop-color="#d5e9e7"/><stop offset="1" stop-color="#8eb9c1"/>
-    </radialGradient>
-    <linearGradient id="basket" x2="0" y2="1"><stop stop-color="#bd8050"/><stop offset="1" stop-color="#704b36"/></linearGradient>
-  </defs>
-  <path d="M48 5C21 5 10 27 14 53q3 19 20 33l5 13h18l5-13q17-14 20-33C86 27 75 5 48 5Z" fill="url(#silk)" stroke="#17252c" stroke-width="3"/>
-  <path d="M18 45q30 10 60 0M25 67q23 10 46 0M32 84 47 97m17-13L49 97" fill="none" stroke="#b63c50" stroke-width="4" stroke-linecap="round"/>
-  <path d="m48 28 4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" fill="#f2c86e" stroke="#31594d" stroke-width="2"/>
-  <path d="M38 99v12m20-12v12" stroke="#17252c" stroke-width="2.5"/>
-  <path d="M33 109h30l-4 16H37Z" fill="url(#basket)" stroke="#17252c" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M39 113h18" stroke="#e7c393" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 134">
+  <g stroke="#17252c" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="40" y="10" width="16" height="9" rx="2" fill="#f2c86e"/>
+    <circle cx="48" cy="54" r="34" fill="#b63c50"/>
+    <path d="M15 48h66v12H15Z" fill="#31594d"/>
+    <polygon points="48,38 51,48 61,48 53,54 56,64 48,58 40,64 43,54 35,48 45,48" fill="#f2c86e"/>
+    <path d="M28 36q6-10 14-12" fill="none" stroke="#edf6f5" stroke-width="2.5" opacity=".7"/>
+    <line x1="36" y1="86" x2="40" y2="106" stroke-width="1.5"/><line x1="60" y1="86" x2="56" y2="106" stroke-width="1.5"/>
+    <rect x="37" y="106" width="22" height="15" rx="3" fill="#7a4a2b"/>
+  </g>
 </svg>

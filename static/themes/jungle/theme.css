@@ -35,6 +35,8 @@ html:has(.theme-jungle) body { background: var(--river-deep); }
 /* River water, a muddy bank, rainforest and sunny clearings. */
 .theme-jungle .map__sea { fill: url(#seaTile) var(--river); }
 .theme-jungle .map__deep { fill: #173d3a; opacity: .35; }
+.theme-jungle .map__shallows-outer { fill: #398b87; stroke: #398b87; stroke-width: 112; opacity: .22; }
+.theme-jungle .map__shallows { fill: #62b3a0; stroke: #62b3a0; stroke-width: 94; opacity: .24; }
 .theme-jungle .map__coast { fill: #b49a6c; stroke: #b49a6c; stroke-width: 78; }
 .theme-jungle .map__land { fill: #3f7a56; stroke: #3f7a56; stroke-width: 70; }
 .theme-jungle .map__green { fill: #5f9566; stroke: #5f9566; stroke-width: 52; }

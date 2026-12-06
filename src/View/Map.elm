@@ -330,6 +330,9 @@ type alias Board =
     , map : Map
     , hulls : Dict.Dict Int (List ( Float, Float ))
     , hullPoints : Dict.Dict Int String
+    , coasts : Dict.Dict Int (List ( Float, Float ))
+    , coastPoints : Dict.Dict Int String
+    , clipPoints : Dict.Dict Int String
     }
 
 
@@ -350,12 +353,188 @@ boardFor lay map =
                         )
                     )
                 |> Dict.fromList
+
+        coasts =
+            Dict.map organicCoast hulls
     in
     { layout = lay
     , map = map
     , hulls = hulls
     , hullPoints = Dict.map (\_ hull -> pointList hull) hulls
+    , coasts = coasts
+    , coastPoints = Dict.map (\_ coast -> pointList coast) coasts
+    , clipPoints = Dict.map (\_ coast -> pointList (offsetOutward (24 * map.scale) coast)) coasts
     }
+
+
+{-| Turn a straight-sided convex hull into a gently scalloped cartographic
+coastline. Hull vertices stay pinned (`sin(pi * t) = 0` at endpoints) and edge
+midpoints swell slightly outward in deterministic coves and headlands so every
+node remains safely on land.
+-}
+organicCoast : Int -> List ( Float, Float ) -> List ( Float, Float )
+organicCoast seed hull =
+    if List.length hull < 3 then
+        hull
+
+    else
+        let
+            pairs =
+                List.map2 Tuple.pair hull (List.drop 1 hull ++ List.take 1 hull)
+
+            signedArea2 =
+                List.foldl (\( ( ax, ay ), ( bx, by ) ) acc -> acc + (ax * by - bx * ay)) 0 pairs
+
+            -- Outward normal sign for edge (dx, dy): (dy, -dx) when CCW (area > 0)
+            outSign =
+                if signedArea2 >= 0 then
+                    1
+
+                else
+                    -1
+
+            subdivide idx ( ( ax, ay ), ( bx, by ) ) =
+                let
+                    dx =
+                        bx - ax
+
+                    dy =
+                        by - ay
+
+                    len =
+                        sqrt (dx * dx + dy * dy)
+                in
+                if len < 26 then
+                    [ ( ax, ay ) ]
+
+                else
+                    let
+                        nx =
+                            outSign * dy / len
+
+                        ny =
+                            outSign * -dx / len
+
+                        steps =
+                            clamp 3 14 (round (len / 24))
+
+                        amp =
+                            min 6.5 (len * 0.04)
+
+                        f1 =
+                            toFloat (2 + modBy 3 (abs (seed * 7 + idx * 5)))
+
+                        f2 =
+                            f1 + 1.5
+
+                        p1 =
+                            toFloat (modBy 628 (abs (seed * 131 + idx * 47))) / 100
+
+                        p2 =
+                            toFloat (modBy 628 (abs (seed * 53 + idx * 97))) / 100
+
+                        pointAt k =
+                            let
+                                t =
+                                    toFloat k / toFloat steps
+
+                                env =
+                                    sin (pi * t)
+
+                                wave =
+                                    amp
+                                        * env
+                                        * (0.55 * sin (pi * t * f1 + p1)
+                                            + 0.35 * cos (pi * t * f2 + p2)
+                                            + 0.2
+                                          )
+                            in
+                            ( ax + dx * t + nx * wave
+                            , ay + dy * t + ny * wave
+                            )
+                    in
+                    ( ax, ay ) :: List.map pointAt (List.range 1 (steps - 1))
+        in
+        List.indexedMap subdivide pairs |> List.concat
+
+
+{-| Offset a polygon outward along vertex-averaged edge normals (clamped miter),
+falling back to `padHull` for 1–2 point landmasses.
+-}
+offsetOutward : Float -> List ( Float, Float ) -> List ( Float, Float )
+offsetOutward r pts =
+    let
+        n =
+            List.length pts
+    in
+    if n < 3 then
+        padHull r pts
+
+    else
+        let
+            pairs =
+                List.map2 Tuple.pair pts (List.drop 1 pts ++ List.take 1 pts)
+
+            signedArea2 =
+                List.foldl (\( ( ax, ay ), ( bx, by ) ) acc -> acc + (ax * by - bx * ay)) 0 pairs
+
+            outSign =
+                if signedArea2 >= 0 then
+                    1
+
+                else
+                    -1
+
+            edgeNormal ( ( ax, ay ), ( bx, by ) ) =
+                let
+                    dx =
+                        bx - ax
+
+                    dy =
+                        by - ay
+
+                    len =
+                        max 0.001 (sqrt (dx * dx + dy * dy))
+                in
+                ( outSign * dy / len, outSign * -dx / len )
+
+            normals =
+                List.map edgeNormal pairs
+
+            prevNormals =
+                List.drop (n - 1) normals ++ List.take (n - 1) normals
+
+            shift p ( n1x, n1y ) ( n2x, n2y ) =
+                let
+                    mx =
+                        n1x + n2x
+
+                    my =
+                        n1y + n2y
+
+                    mlen =
+                        sqrt (mx * mx + my * my)
+
+                    ( ux, uy ) =
+                        if mlen < 0.001 then
+                            ( n2x, n2y )
+
+                        else
+                            ( mx / mlen, my / mlen )
+
+                    dot =
+                        ux * n2x + uy * n2y
+
+                    scale =
+                        if dot > 0.5 then
+                            min 1.6 (1 / dot)
+
+                        else
+                            1.6
+                in
+                ( Tuple.first p + ux * r * scale, Tuple.second p + uy * r * scale )
+        in
+        List.map3 shift pts prevNormals normals
 
 
 {-| `old` if it was made for this layout and map, else a fresh `boardFor`.
@@ -1038,7 +1217,7 @@ viewDefs board gameMap =
     Svg.defs []
         (Svg.pattern [ A.id "seaTile", A.width "240", A.height "240", A.patternUnits "userSpaceOnUse" ]
             [ art board.layout.artDir "sea-tile.svg" 0 0 240 240 [] ]
-            :: List.map (islandMask board.layout gameMap) gameMap.landmasses
+            :: List.map (islandMask board gameMap) gameMap.landmasses
         )
 
 
@@ -1114,10 +1293,12 @@ viewGround board gameMap =
     in
     [ whole "map__sea" [ A.fill "url(#seaTile)" ]
     , whole "map__deep" []
+    , g [] (List.map (viewLandmass board "map__shallows-outer") gameMap.landmasses)
+    , g [] (List.map (viewLandmass board "map__shallows") gameMap.landmasses)
     , g [] (List.map (viewLandmass board "map__coast") gameMap.landmasses)
     , g [] (List.map (viewLandmass board "map__land") gameMap.landmasses)
     , g [] (List.map (viewLandmass board "map__green") gameMap.landmasses)
-    , g [] (List.map (viewGlade lay gameMap) gameMap.landmasses)
+    , g [] (List.map (viewGlade board gameMap) gameMap.landmasses)
     , g [] (List.map (viewIsland board gameMap) gameMap.landmasses)
     ]
 
@@ -1204,13 +1385,17 @@ landHash gameMap lm =
 {-| The landmass's padded shape as a mask, so the island art follows the
 generated shoreline (a little inside the sand edge).
 -}
-islandMask : Layout -> Map -> Landmass -> Svg msg
-islandMask lay gameMap lm =
+islandMask : Board -> Map -> Landmass -> Svg msg
+islandMask board gameMap lm =
     -- A clip path, not a mask: WebKit renders a mask into an offscreen
-    -- buffer on every repaint. The hull is grown by 24 units with round
-    -- corners, the same shape as the old mask's 48-unit round-joined stroke.
+    -- buffer on every repaint. Matches the organic coastline grown by 24 units.
+    let
+        pts =
+            Dict.get lm.id board.clipPoints
+                |> Maybe.withDefault (hullPoints board.layout gameMap lm)
+    in
     Svg.clipPath [ A.id ("land-" ++ String.fromInt lm.id) ]
-        [ polygon [ A.points (hullPoints lay gameMap lm) ] [] ]
+        [ polygon [ A.points pts ] [] ]
 
 
 hullPoints : Layout -> Map -> Landmass -> String
@@ -1245,9 +1430,12 @@ padHull r pts =
 {-| A lighter green glade in the middle of each island: the hull shrunk
 towards its centroid.
 -}
-viewGlade : Layout -> Map -> Landmass -> Svg msg
-viewGlade lay gameMap lm =
+viewGlade : Board -> Map -> Landmass -> Svg msg
+viewGlade board gameMap lm =
     let
+        lay =
+            board.layout
+
         pts =
             List.map (nodeXY lay) (landNodes gameMap lm)
 
@@ -1257,9 +1445,13 @@ viewGlade lay gameMap lm =
         ( cx, cy ) =
             ( List.sum (List.map Tuple.first pts) / count, List.sum (List.map Tuple.second pts) / count )
 
+        coast =
+            Dict.get lm.id board.coasts
+                |> Maybe.withDefault (convexHull pts)
+
         points =
             A.points
-                (convexHull pts
+                (coast
                     |> List.map (\( x, y ) -> num (cx + (x - cx) * 0.55) ++ "," ++ num (cy + (y - cy) * 0.55))
                     |> String.join " "
                 )
@@ -1359,7 +1551,14 @@ viewIsland board gameMap lm =
 
 viewLandmass : Board -> String -> Landmass -> Svg msg
 viewLandmass board cls lm =
-    polygon [ A.points (Dict.get lm.id board.hullPoints |> Maybe.withDefault ""), A.class cls ] []
+    polygon
+        [ A.points
+            (Dict.get lm.id board.coastPoints
+                |> Maybe.withDefault (Dict.get lm.id board.hullPoints |> Maybe.withDefault "")
+            )
+        , A.class cls
+        ]
+        []
 
 
 {-| The routes, with each halo class drawn under them as a copy of the same

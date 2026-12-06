@@ -1,21 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" width="160" height="90">
-  <!-- Decorative sea serpent sketch (pen-and-ink, faded teal wash) for an open sea spot.
-       Waterline y 70; draw at ~110x62, opacity ~0.85, pointer-events none. -->
-  <g stroke="#3b2a1a" stroke-linejoin="round" stroke-linecap="round">
-    <!-- humps -->
-    <path d="M44 70 C46 46 72 46 74 70" fill="#5f8f86" fill-opacity="0.55" stroke-width="2.6"/>
-    <path d="M84 70 C86 52 106 52 108 70" fill="#5f8f86" fill-opacity="0.55" stroke-width="2.6"/>
-    <path d="M52 56 l3 4 M58 52 l2 5 M64 52 l0 5 M92 60 l2 4 M98 57 l1 5" fill="none" stroke-width="1.1"/>
-    <!-- tail -->
-    <path d="M116 70 C122 58 132 56 138 48 C140 56 146 58 152 56 C146 64 136 64 128 70" fill="#5f8f86" fill-opacity="0.55" stroke-width="2.4"/>
-    <!-- head and neck -->
-    <path d="M14 70 C12 44 20 26 34 20 C44 16 52 22 50 30 C48 36 40 34 36 38 C30 46 32 58 34 70" fill="#5f8f86" fill-opacity="0.55" stroke-width="2.6"/>
-    <path d="M34 20 L30 10 L38 16 L40 8 L44 18" fill="#9c3b2b" fill-opacity="0.7" stroke-width="1.8"/>
-    <circle cx="42" cy="25" r="2.2" fill="#3b2a1a" stroke="none"/>
-    <path d="M50 30 l6 2 l-5 2" fill="none" stroke="#9c3b2b" stroke-width="1.6"/>
-    <path d="M20 46 l6 -2 M18 54 l6 -2 M18 62 l6 -1" fill="none" stroke-width="1"/>
-    <!-- water strokes -->
-    <path d="M4 72 q8 -5 16 0 q8 -5 16 0 M40 72 q8 -5 16 0 q8 -5 16 0 q8 -5 16 0 M100 72 q8 -5 16 0 q8 -5 16 0 q8 -5 16 0" fill="none" stroke="#2f6b6b" stroke-width="1.8"/>
-    <path d="M24 80 q6 -4 12 0 q6 -4 12 0 M96 80 q6 -4 12 0 q6 -4 12 0" fill="none" stroke="#2f6b6b" stroke-width="1.2" opacity="0.7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90">
+  <g fill="none" stroke="#2f6b6b" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 62q14-18 28-4t28-6t28-4t28 8" stroke-width="4.2" opacity=".82"/>
+    <path d="M36 56l4-10 6 9M68 48l4-11 6 9M102 46l4-10 6 9" fill="#2f6b6b" stroke-width="1.4"/>
+    <path d="M126 52q12-12 18-4l-4 10Z" fill="#2f6b6b" stroke-width="1.6"/>
+    <path d="M10 68q16-6 32 0t32 0t32 0t32 0" stroke-width="1.4" opacity=".65"/>
   </g>
 </svg>

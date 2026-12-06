@@ -1,44 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180" width="260" height="180">
-  <!-- Rocky hill island with a cave and a palm. Transparent, pen-and-ink only (hatching, stipple, palm and hill
-       icons): the game masks it to the generated island shape and the theme
-       multiplies it over the sand/green washes. -->
-  <defs>
-    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
-      <path d="M0 2.5 H5" stroke="#3b2a1a" stroke-width="0.7" opacity="0.55"/>
-    </pattern>
-    <pattern id="stip" width="7" height="7" patternUnits="userSpaceOnUse">
-      <circle cx="1.5" cy="1.5" r="0.7" fill="#3b2a1a" opacity="0.55"/>
-      <circle cx="5" cy="4.5" r="0.55" fill="#3b2a1a" opacity="0.45"/>
-    </pattern>
-    <radialGradient id="fade" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0.35" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </radialGradient>
-    <g id="palm" fill="none" stroke="#3b2a1a" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M0 0 C1 -8 3 -15 6 -22" stroke-width="2.2"/>
-      <path d="M-1 -5 l3 -1 M1 -11 l3 -1 M3 -16 l3 -1" stroke-width="1"/>
-      <path d="M6 -22 C1 -27 -6 -26 -10 -21 M6 -22 C11 -28 18 -27 21 -22 M6 -22 C5 -29 9 -33 14 -33 M6 -22 C0 -21 -4 -16 -4 -11 M6 -22 C12 -20 15 -15 14 -10" stroke-width="1.7"/>
-      <path d="M-6 -24 l1 2 M-2 -25 l0 2 M14 -26 l-1 2 M18 -24 l-1 2" stroke-width="0.9"/>
-      <path d="M-6 1 q6 -2 12 0" stroke-width="1.1"/>
-    </g>
-    <g id="hill" stroke="#3b2a1a" stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <path d="M-16 0 C-10 -6 -6 -15 0 -16 C6 -15 10 -6 16 0" fill="#b9a46c" fill-opacity="0.35" stroke-width="1.8"/>
-      <path d="M2 -14 l3 4 M5 -10 l3 4 M7 -6 l3 4 M4 -13 l1 3 M8 -8 l2 3" stroke-width="0.9"/>
-    </g>
-  </defs>
-  <path d="M160 150 C206 142 236 118 236 88 C244 128 214 160 160 162 Z" fill="url(#hatch)"/>
-  <path d="M120 146 C170 150 214 132 226 106 C220 144 170 162 110 156 Z" fill="url(#hatch)"/>
-  <path d="M30 80 C40 54 70 40 104 40 C74 48 50 64 42 90 Z" fill="url(#stip)"/>
-  <g stroke="#3b2a1a" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <!-- rocky peaks -->
-    <path d="M88 112 L108 70 L120 86 L136 56 L154 92 L166 80 L184 114" fill="#a89a7a" fill-opacity="0.3" stroke-width="2"/>
-    <path d="M136 56 l4 12 l-6 8 l8 6 M108 70 l2 10 l-4 6 M166 80 l2 8" stroke-width="1"/>
-    <path d="M140 64 l5 6 M144 72 l5 6 M148 80 l5 6 M112 76 l4 5 M116 84 l4 5 M170 88 l4 5" stroke-width="0.9"/>
-    <!-- cave -->
-    <path d="M122 112 C122 100 136 100 136 112 Z" fill="#3b2a1a" fill-opacity="0.75" stroke-width="1.4"/>
-    <!-- boulders -->
-    <path d="M70 128 c0 -6 10 -7 11 0 z M190 122 c0 -5 8 -6 9 0 z" stroke-width="1.3"/>
-  </g>
-  <use href="#hill" x="70" y="96" transform="translate(70 96) scale(0.8) translate(-70 -96)"/>
-  <use href="#palm" x="200" y="104"/>
-  <use href="#palm" x="96" y="138" transform="translate(96 138) scale(0.8) translate(-96 -138)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180">
+  <ellipse cx="130" cy="112" rx="64" ry="15" fill="#b8a172" opacity=".24"/>
+  <polygon points="78,112 94,88 105,97 124,75 142,98 156,84 176,112" fill="#c7b285" opacity=".42"/>
+  <polygon points="94,88 105,97 101,112 97,98" fill="#9a7e4f" opacity=".42"/>
+  <polygon points="124,75 142,98 139,112 130,104 124,96 128,88" fill="#9a7e4f" opacity=".42"/>
+  <polygon points="156,84 176,112 162,112 159,96" fill="#9a7e4f" opacity=".42"/>
+  <path d="M78 112L94 88L105 97L124 75L142 98L156 84L176 112" fill="none" stroke="#4b3621" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  <path d="M124 75L128 88L124 96L130 104M94 88L97 98M156 84L159 96" fill="none" stroke="#4b3621" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  <path d="M128 82l5 5M131 88l6 6M134 94l6 6M97 93l4 4M99 98l4 4M159 90l5 5M162 96l5 5M165 102l5 5" fill="none" stroke="#4b3621" stroke-width=".85" opacity=".55" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  <path d="M118 112v-8a6 6 0 0 1 12 0v8Z" fill="#3b2a1a" opacity=".82" stroke="#4b3621" stroke-width=".9" vector-effect="non-scaling-stroke"/>
+  <ellipse cx="82" cy="118" rx="5" ry="3" fill="#b09664" stroke="#4b3621" stroke-width=".85" vector-effect="non-scaling-stroke"/>
+  <ellipse cx="172" cy="118" rx="5" ry="3" fill="#b09664" stroke="#4b3621" stroke-width=".85" vector-effect="non-scaling-stroke"/>
+  <ellipse cx="69" cy="119" rx="3.39" ry="1.22" fill="#4b3621" opacity=".16"/><path d="M67.12 118Q66.6 107.55 64 99L64.75 99Q67.82 107.55 68.88 118Z" fill="#6f4f2f" stroke="#4b3621" stroke-width=".9" vector-effect="non-scaling-stroke"/><path d="M64 99Q57.89 93.57 53.82 96.96Q60.03 97.1 64 99Z" fill="#557d46" stroke="#4b3621" stroke-width=".85" vector-effect="non-scaling-stroke"/><path d="M64 99Q58.57 99 55.18 102.39Q60.47 99 64 99Z" fill="#557d46" stroke="#4b3621" stroke-width=".85" vector-effect="non-scaling-stroke"/><path d="M64 99Q70.11 93.57 74.18 96.96Q67.97 97.1 64 99Z" fill="#557d46" stroke="#4b3621" stroke-width=".85" vector-effect="non-scaling-stroke"/><path d="M64 99Q69.43 99 72.82 102.39Q67.53 99 64 99Z" fill="#557d46" stroke="#4b3621" stroke-width=".85" vector-effect="non-scaling-stroke"/><path d="M64 99Q66.71 93.57 65.36 90.86Q65.76 97.1 64 99Z" fill="#557d46" stroke="#4b3621" stroke-width=".85" vector-effect="non-scaling-stroke"/><circle cx="64" cy="99.6" r="1.15" fill="#8ca667" stroke="#4b3621" stroke-width=".8" vector-effect="non-scaling-stroke"/>
+  <ellipse cx="187" cy="118" rx="3.21" ry="1.16" fill="#4b3621" opacity=".16"/><path d="M185.16 117Q187.4 107.1 190 99L190.71 99Q188.56 107.1 186.84 117Z" fill="#6f4f2f" stroke="#4b3621" stroke-width=".9" vector-effect="non-scaling-stroke"/><path d="M190 99Q184.21 93.86 180.36 97.07Q186.24 97.2 190 99Z" fill="#557d46" stroke="#4b3621" stroke-width=".85" vector-effect="non-scaling-stroke"/><path d="M190 99Q184.86 99 181.64 102.21Q186.66 99 190 99Z" fill="#557d46" stroke="#4b3621" stroke-width=".85" vector-effect="non-scaling-stroke"/><path d="M190 99Q195.79 93.86 199.64 97.07Q193.76 97.2 190 99Z" fill="#557d46" stroke="#4b3621" stroke-width=".85" vector-effect="non-scaling-stroke"/><path d="M190 99Q195.14 99 198.36 102.21Q193.34 99 190 99Z" fill="#557d46" stroke="#4b3621" stroke-width=".85" vector-effect="non-scaling-stroke"/><path d="M190 99Q192.57 93.86 191.29 91.29Q191.67 97.2 190 99Z" fill="#557d46" stroke="#4b3621" stroke-width=".85" vector-effect="non-scaling-stroke"/><circle cx="190" cy="99.6" r="1.09" fill="#8ca667" stroke="#4b3621" stroke-width=".8" vector-effect="non-scaling-stroke"/>
 </svg>

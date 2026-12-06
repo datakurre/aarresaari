@@ -102,6 +102,8 @@ html:has(.theme-map, .theme-comic) body {
 /* Land, from the bottom layer up (all are the island hull with fat round strokes):
    coast = inked shore ticks, land = the ink outline, green = sand wash,
    glade = soft green watercolour, then the hatched island art multiplied on top. */
+:is(.theme-map, .theme-comic) .map__shallows-outer { fill: var(--faded-teal); stroke: var(--faded-teal); stroke-width: 126; opacity: 0.12; }
+:is(.theme-map, .theme-comic) .map__shallows { fill: #4a8c8c; stroke: #4a8c8c; stroke-width: 108; opacity: 0.16; }
 :is(.theme-map, .theme-comic) .map__coast {
   fill: var(--sepia); stroke: var(--sepia); stroke-width: 104;
   stroke-dasharray: 1.4 5; stroke-linecap: butt; opacity: 0.5;

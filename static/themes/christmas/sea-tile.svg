@@ -1,16 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
-  <defs>
-    <pattern id="snow-dots" width="50" height="50" patternUnits="userSpaceOnUse">
-      <circle cx="7" cy="9" r="1.2" fill="#d9f0ef" opacity=".55"/>
-      <circle cx="34" cy="38" r=".8" fill="#d9f0ef" opacity=".42"/>
-      <path d="M26 8v8m-3-4h6m-5.2-2.2 4.4 4.4m0-4.4-4.4 4.4" stroke="#d9f0ef" stroke-width=".8" opacity=".58"/>
-    </pattern>
-    <linearGradient id="water" x2="0" y2="1">
-      <stop stop-color="#1c4056"/><stop offset="1" stop-color="#10283b"/>
-    </linearGradient>
-  </defs>
-  <rect width="200" height="200" fill="url(#water)"/>
-  <rect width="200" height="200" fill="url(#snow-dots)"/>
-  <path d="M12 58q13-7 26 0t26 0m77 73q12-6 24 0t24 0M52 181q10-5 20 0t20 0" fill="none" stroke="#7eb3bb" stroke-width="1.3" stroke-linecap="round" opacity=".34"/>
-  <path d="M96 35v11m-4-5.5h8m-6.8-2.8 5.6 5.6m0-5.6-5.6 5.6M158 92v9m-3.5-4.5h7m-6-2.5 5 5m0-5-5 5" fill="none" stroke="#eff9f7" stroke-width=".9" stroke-linecap="round" opacity=".38"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect x="-2" y="-2" width="204" height="204" fill="#10283b"/>
+  <ellipse cx="6.33" cy="193.76" rx="27.51" ry="27.92" fill="#16354c" opacity=".45"/>
+  <ellipse cx="6.33" cy="-6.24" rx="27.51" ry="27.92" fill="#16354c" opacity=".45"/>
+  <ellipse cx="206.33" cy="193.76" rx="27.51" ry="27.92" fill="#16354c" opacity=".45"/>
+  <ellipse cx="206.33" cy="-6.24" rx="27.51" ry="27.92" fill="#16354c" opacity=".45"/>
+  <ellipse cx="113.35" cy="197.28" rx="26.84" ry="20.62" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="113.35" cy="-2.72" rx="26.84" ry="20.62" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="51.31" cy="108.78" rx="36.35" ry="22.31" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="138.99" cy="27.63" rx="29.22" ry="14.06" fill="#16354c" opacity=".45"/>
+  <ellipse cx="138.99" cy="227.63" rx="29.22" ry="14.06" fill="#16354c" opacity=".45"/>
+  <ellipse cx="56.04" cy="187.75" rx="28.13" ry="18.73" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="56.04" cy="-12.25" rx="28.13" ry="18.73" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="41.6" cy="58.75" rx="25.94" ry="17.48" fill="#16354c" opacity=".45"/>
+  <ellipse cx="241.6" cy="58.75" rx="25.94" ry="17.48" fill="#16354c" opacity=".45"/>
+  <ellipse cx="105.12" cy="49.86" rx="38.45" ry="26.26" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="176.71" cy="175.45" rx="37.62" ry="25.37" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="176.71" cy="-24.55" rx="37.62" ry="25.37" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="-23.29" cy="175.45" rx="37.62" ry="25.37" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="-23.29" cy="-24.55" rx="37.62" ry="25.37" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="157.42" cy="145.4" rx="25.29" ry="27.66" fill="#16354c" opacity=".45"/>
+  <ellipse cx="-42.58" cy="145.4" rx="25.29" ry="27.66" fill="#16354c" opacity=".45"/>
+  <ellipse cx="33.72" cy="195.16" rx="26.53" ry="15.72" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="33.72" cy="-4.84" rx="26.53" ry="15.72" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="233.72" cy="195.16" rx="26.53" ry="15.72" fill="#0c2030" opacity=".45"/>
+  <ellipse cx="233.72" cy="-4.84" rx="26.53" ry="15.72" fill="#0c2030" opacity=".45"/>
+  <g fill="none" stroke="#397b91" stroke-linecap="round" opacity=".35">
+    <path d="M30 32q8-4.5 16 0t16 0" stroke-width="1.2"/>
+    <path d="M128 58q8-4.5 16 0t16 0" stroke-width="1.2"/>
+    <path d="M66 118q8-4.5 16 0t16 0" stroke-width="1.2"/>
+    <path d="M152 168q8-4.5 16 0t16 0" stroke-width="1.2"/>
+    <path d="M12 162q8-4.5 16 0t16 0" stroke-width="1.2"/>
+  </g>
+  <path d="M32 68L38.2 68M35.6 68L37.34 66.81M35.6 68L37.34 69.19M32 68L35.1 73.37M33.8 71.11L35.7 72.03M33.8 71.11L33.64 73.22M32 68L28.9 73.37M30.2 71.11L30.36 73.22M30.2 71.11L28.3 72.03M32 68L25.8 68M28.4 68L26.66 69.19M28.4 68L26.66 66.81M32 68L28.9 62.63M30.2 64.89L28.3 63.97M30.2 64.89L30.36 62.78M32 68L35.1 62.63M33.8 64.89L33.64 62.78M33.8 64.89L35.7 63.97" fill="none" stroke="#d7e9e6" stroke-width=".9" stroke-linecap="round" opacity="0.48"/>
+  <path d="M112 34L117.2 34M115.02 34L116.48 33M115.02 34L116.48 35M112 34L114.6 38.5M113.51 36.61L115.1 37.38M113.51 36.61L113.37 38.37M112 34L109.4 38.5M110.49 36.61L110.63 38.37M110.49 36.61L108.9 37.38M112 34L106.8 34M108.98 34L107.52 35M108.98 34L107.52 33M112 34L109.4 29.5M110.49 31.39L108.9 30.62M110.49 31.39L110.63 29.63M112 34L114.6 29.5M113.51 31.39L113.37 29.63M113.51 31.39L115.1 30.62" fill="none" stroke="#d7e9e6" stroke-width=".9" stroke-linecap="round" opacity="0.42"/>
+  <path d="M166 108L172.5 108M169.77 108L171.59 106.75M169.77 108L171.59 109.25M166 108L169.25 113.63M167.88 111.26L169.88 112.22M167.88 111.26L167.72 113.47M166 108L162.75 113.63M164.12 111.26L164.28 113.47M164.12 111.26L162.12 112.22M166 108L159.5 108M162.23 108L160.41 109.25M162.23 108L160.41 106.75M166 108L162.75 102.37M164.12 104.74L162.12 103.78M164.12 104.74L164.28 102.53M166 108L169.25 102.37M167.88 104.74L167.72 102.53M167.88 104.74L169.88 103.78" fill="none" stroke="#d7e9e6" stroke-width=".9" stroke-linecap="round" opacity="0.5"/>
+  <path d="M72 168L77.4 168M75.13 168L76.65 166.96M75.13 168L76.65 169.04M72 168L74.7 172.68M73.57 170.71L75.22 171.51M73.57 170.71L73.43 172.54M72 168L69.3 172.68M70.43 170.71L70.57 172.54M70.43 170.71L68.78 171.51M72 168L66.6 168M68.87 168L67.35 169.04M68.87 168L67.35 166.96M72 168L69.3 163.32M70.43 165.29L68.78 164.49M70.43 165.29L70.57 163.46M72 168L74.7 163.32M73.57 165.29L73.43 163.46M73.57 165.29L75.22 164.49" fill="none" stroke="#d7e9e6" stroke-width=".9" stroke-linecap="round" opacity="0.45"/>
+  <path d="M148 146L151.6 146M148 146L149.8 149.12M148 146L146.2 149.12M148 146L144.4 146M148 146L146.2 142.88M148 146L149.8 142.88" fill="none" stroke="#d7e9e6" stroke-width=".9" stroke-linecap="round" opacity="0.36"/>
+  <g fill="#edf6f5" opacity=".32">
+    <circle cx="97.09" cy="39.08" r="1.25"/>
+    <circle cx="11.38" cy="185.83" r="1.05"/>
+    <circle cx="49.32" cy="35.87" r="1.1"/>
+    <circle cx="17.88" cy="86.76" r="0.67"/>
+    <circle cx="29.89" cy="52.27" r="1.06"/>
+    <circle cx="9.17" cy="167.9" r="1.04"/>
+    <circle cx="53.6" cy="141.18" r="0.64"/>
+    <circle cx="52.65" cy="100.75" r="1.2"/>
+    <circle cx="133.64" cy="11.63" r="1.27"/>
+    <circle cx="33.57" cy="39.43" r="1"/>
+    <circle cx="17.52" cy="82.9" r="0.75"/>
+    <circle cx="90.51" cy="71.08" r="0.89"/>
+    <circle cx="69.28" cy="96.13" r="1.06"/>
+    <circle cx="84.7" cy="105.54" r="0.81"/>
+    <circle cx="80.29" cy="18.94" r="0.92"/>
+    <circle cx="100.8" cy="34.62" r="0.82"/>
+    <circle cx="110.82" cy="97.31" r="1.04"/>
+    <circle cx="53.13" cy="161.42" r="0.7"/>
+    <circle cx="180.52" cy="69.32" r="0.79"/>
+    <circle cx="68.49" cy="185.77" r="1.09"/>
+    <circle cx="185.17" cy="194.28" r="0.92"/>
+    <circle cx="158.17" cy="12.43" r="1.17"/>
+    <circle cx="53.15" cy="68.16" r="1.07"/>
+    <circle cx="101.68" cy="109.94" r="0.82"/>
+    <circle cx="79.45" cy="180.6" r="0.62"/>
+    <circle cx="7.96" cy="127.56" r="0.66"/>
+    <circle cx="53.21" cy="56.19" r="0.62"/>
+    <circle cx="78.88" cy="190.91" r="1.2"/>
+    <circle cx="12.05" cy="193.89" r="1.23"/>
+    <circle cx="168.88" cy="38.08" r="0.82"/>
+  </g>
 </svg>

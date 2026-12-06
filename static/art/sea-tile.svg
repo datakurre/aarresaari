@@ -1,44 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
-  <!-- Seamless 200x200 sea tile for the treasure map: aged parchment with a faded
-       teal wash, paper grain, hand-inked wave strokes, stipple dots and a
-       latitude/longitude hairline along the tile edges (a grid every tile). -->
-  <defs>
-    <filter id="grain" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.23  0 0 0 0 0.16  0 0 0 0 0.10  0 0 0 -1.1 0.62"/>
-      <feComposite in2="SourceGraphic" operator="in"/>
-    </filter>
-    <filter id="blot" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse">
-      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="3" stitchTiles="stitch" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.18  0 0 0 0 0.42  0 0 0 0 0.42  0 0 0 1.6 -0.55"/>
-      <feComposite in2="SourceGraphic" operator="in"/>
-    </filter>
-    <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="3" r="0.75" fill="#2f6b6b" opacity="0.45"/>
-      <circle cx="7" cy="8" r="0.6" fill="#2f6b6b" opacity="0.35"/>
-    </pattern>
-    <g id="wave" fill="none" stroke="#245858" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
-      <path d="M0 0 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0"/>
-      <path d="M4 6 q5 -5 10 0 q5 -5 10 0" stroke-width="1.4" opacity="0.7"/>
-    </g>
-  </defs>
-  <!-- parchment with a faded teal sea wash -->
-  <rect width="200" height="200" fill="#e6dcb8"/>
-  <rect width="200" height="200" fill="#2f6b6b" opacity="0.15"/>
-  <rect width="200" height="200" fill="#fff" filter="url(#blot)" opacity="0.4"/>
-  <rect width="200" height="200" fill="#fff" filter="url(#grain)" opacity="0.5"/>
-  <!-- stipple -->
-  <rect x="0" y="100" width="100" height="100" fill="url(#dots)"/>
-  <rect x="100" y="0" width="100" height="100" fill="url(#dots)"/>
-  <!-- hand-inked waves -->
-  <use href="#wave" x="22" y="34"/>
-  <use href="#wave" x="128" y="58"/>
-  <use href="#wave" x="46" y="122"/>
-  <use href="#wave" x="140" y="164"/>
-  <use href="#wave" x="150" y="112" opacity="0.6"/>
-  <use href="#wave" x="12" y="178" opacity="0.6"/>
-  <path d="M86 84 q4 -5 8 0 M98 90 q4 -5 8 0" fill="none" stroke="#2f6b6b" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
-  <!-- latitude / longitude hairlines on the tile edges -->
-  <path d="M0 0.4 H200 M0.4 0 V200" stroke="#3b2a1a" stroke-width="0.8" opacity="0.32"/>
-  <path d="M100 0 V3 M0 100 H3 M50 0 V1.8 M150 0 V1.8 M0 50 H1.8 M0 150 H1.8" stroke="#3b2a1a" stroke-width="0.8" opacity="0.4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect x="-2" y="-2" width="204" height="204" fill="#c3d0c4"/>
+  <ellipse cx="116.23" cy="38.95" rx="41.31" ry="28.94" fill="#ced8cb" opacity=".38"/>
+  <ellipse cx="116.23" cy="238.95" rx="41.31" ry="28.94" fill="#ced8cb" opacity=".38"/>
+  <ellipse cx="9.7" cy="100.7" rx="34.04" ry="28.85" fill="#ced8cb" opacity=".38"/>
+  <ellipse cx="209.7" cy="100.7" rx="34.04" ry="28.85" fill="#ced8cb" opacity=".38"/>
+  <ellipse cx="138.48" cy="42.48" rx="41.42" ry="16.98" fill="#b6c6ba" opacity=".38"/>
+  <ellipse cx="138.48" cy="242.48" rx="41.42" ry="16.98" fill="#b6c6ba" opacity=".38"/>
+  <ellipse cx="32.21" cy="89.04" rx="32.75" ry="18.68" fill="#ced8cb" opacity=".38"/>
+  <ellipse cx="232.21" cy="89.04" rx="32.75" ry="18.68" fill="#ced8cb" opacity=".38"/>
+  <ellipse cx="47.76" cy="158.24" rx="30.45" ry="16.88" fill="#ced8cb" opacity=".38"/>
+  <ellipse cx="47.76" cy="-41.76" rx="30.45" ry="16.88" fill="#ced8cb" opacity=".38"/>
+  <ellipse cx="60.86" cy="22.16" rx="38.47" ry="25.52" fill="#ced8cb" opacity=".38"/>
+  <ellipse cx="60.86" cy="222.16" rx="38.47" ry="25.52" fill="#ced8cb" opacity=".38"/>
+  <ellipse cx="78.93" cy="75.86" rx="30.46" ry="21.66" fill="#ced8cb" opacity=".38"/>
+  <ellipse cx="1.3" cy="92.82" rx="32.7" ry="20.84" fill="#b6c6ba" opacity=".38"/>
+  <ellipse cx="201.3" cy="92.82" rx="32.7" ry="20.84" fill="#b6c6ba" opacity=".38"/>
+  <ellipse cx="74.18" cy="71.92" rx="27.24" ry="27.47" fill="#b6c6ba" opacity=".38"/>
+  <ellipse cx="86.36" cy="55.55" rx="37.27" ry="21.67" fill="#ced8cb" opacity=".38"/>
+  <g stroke="#2f6b6b" stroke-width=".6" opacity=".14">
+    <line x1="-200" y1="0" x2="0" y2="200"/>
+    <line x1="-200" y1="200" x2="0" y2="0"/>
+    <line x1="-100" y1="0" x2="100" y2="200"/>
+    <line x1="-100" y1="200" x2="100" y2="0"/>
+    <line x1="0" y1="0" x2="200" y2="200"/>
+    <line x1="0" y1="200" x2="200" y2="0"/>
+    <line x1="100" y1="0" x2="300" y2="200"/>
+    <line x1="100" y1="200" x2="300" y2="0"/>
+    <line x1="200" y1="0" x2="400" y2="200"/>
+    <line x1="200" y1="200" x2="400" y2="0"/>
+    <line x1="300" y1="0" x2="500" y2="200"/>
+    <line x1="300" y1="200" x2="500" y2="0"/>
+    <line x1="400" y1="0" x2="600" y2="200"/>
+    <line x1="400" y1="200" x2="600" y2="0"/>
+  </g>
+  <g fill="none" stroke="#2f6b6b" stroke-linecap="round" opacity=".36">
+    <path d="M20 34q4-4 8 0t8 0t8 0" stroke-width="1.2"/><path d="M24 38.5q4-3.2 8 0t8 0" stroke-width=".95" opacity=".75"/>
+    <path d="M106 28q4-4 8 0t8 0t8 0" stroke-width="1.2"/><path d="M110 32.5q4-3.2 8 0t8 0" stroke-width=".95" opacity=".75"/>
+    <path d="M162 62q4-4 8 0t8 0t8 0" stroke-width="1.2"/><path d="M166 66.5q4-3.2 8 0t8 0" stroke-width=".95" opacity=".75"/>
+    <path d="M62 86q4-4 8 0t8 0t8 0" stroke-width="1.2"/><path d="M66 90.5q4-3.2 8 0t8 0" stroke-width=".95" opacity=".75"/>
+    <path d="M134 114q4-4 8 0t8 0t8 0" stroke-width="1.2"/><path d="M138 118.5q4-3.2 8 0t8 0" stroke-width=".95" opacity=".75"/>
+    <path d="M16 146q4-4 8 0t8 0t8 0" stroke-width="1.2"/><path d="M20 150.5q4-3.2 8 0t8 0" stroke-width=".95" opacity=".75"/>
+    <path d="M92 166q4-4 8 0t8 0t8 0" stroke-width="1.2"/><path d="M96 170.5q4-3.2 8 0t8 0" stroke-width=".95" opacity=".75"/>
+    <path d="M166 178q4-4 8 0t8 0t8 0" stroke-width="1.2"/><path d="M170 182.5q4-3.2 8 0t8 0" stroke-width=".95" opacity=".75"/>
+    <path d="M166 -22q4-4 8 0t8 0t8 0" stroke-width="1.2"/><path d="M170 -17.5q4-3.2 8 0t8 0" stroke-width=".95" opacity=".75"/>
+    <path d="M-34 178q4-4 8 0t8 0t8 0" stroke-width="1.2"/><path d="M-30 182.5q4-3.2 8 0t8 0" stroke-width=".95" opacity=".75"/>
+    <path d="M-34 -22q4-4 8 0t8 0t8 0" stroke-width="1.2"/><path d="M-30 -17.5q4-3.2 8 0t8 0" stroke-width=".95" opacity=".75"/>
+  </g>
+  <g fill="#5a4530" opacity=".16">
+    <circle cx="176.11" cy="113.26" r="0.63"/>
+    <circle cx="166.02" cy="102" r="0.98"/>
+    <circle cx="38.78" cy="105.87" r="0.99"/>
+    <circle cx="187.11" cy="16.66" r="0.84"/>
+    <circle cx="106.56" cy="138.81" r="0.77"/>
+    <circle cx="160.91" cy="133.76" r="0.85"/>
+    <circle cx="120.24" cy="92.44" r="0.87"/>
+    <circle cx="135.67" cy="181.49" r="0.65"/>
+    <circle cx="183.12" cy="109.09" r="1.04"/>
+    <circle cx="189.99" cy="19.59" r="0.62"/>
+    <circle cx="63.89" cy="76" r="0.58"/>
+    <circle cx="109.66" cy="195.72" r="0.78"/>
+    <circle cx="40.96" cy="134.38" r="0.71"/>
+    <circle cx="57.78" cy="33.58" r="0.78"/>
+    <circle cx="85.6" cy="104.68" r="0.95"/>
+    <circle cx="188.19" cy="50.91" r="0.69"/>
+    <circle cx="191.63" cy="37.8" r="0.56"/>
+    <circle cx="79.93" cy="121.69" r="0.88"/>
+    <circle cx="12.54" cy="68.6" r="0.95"/>
+    <circle cx="94.48" cy="41.59" r="0.85"/>
+    <circle cx="64.55" cy="7.56" r="0.62"/>
+    <circle cx="70.34" cy="73.95" r="0.75"/>
+    <circle cx="126.57" cy="147.05" r="0.81"/>
+    <circle cx="45.5" cy="131.67" r="0.62"/>
+    <circle cx="27.31" cy="8.57" r="0.98"/>
+    <circle cx="42.86" cy="132.89" r="0.96"/>
+    <circle cx="102.53" cy="124.27" r="0.65"/>
+    <circle cx="92.01" cy="110.77" r="0.7"/>
+    <circle cx="61.82" cy="53.07" r="0.99"/>
+    <circle cx="43.08" cy="191.04" r="0.93"/>
+    <circle cx="51.25" cy="115.01" r="0.72"/>
+    <circle cx="172.74" cy="88.2" r="0.58"/>
+    <circle cx="110.13" cy="43.26" r="0.57"/>
+    <circle cx="176.77" cy="191.16" r="0.86"/>
+    <circle cx="165.27" cy="6.54" r="1.01"/>
+    <circle cx="132.12" cy="151.85" r="1.03"/>
+  </g>
 </svg>

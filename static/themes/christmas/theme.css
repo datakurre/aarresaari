@@ -35,6 +35,8 @@ html:has(.theme-christmas) body { background: var(--winter-night); }
 /* Sea, snowfields and evergreen islands. */
 .theme-christmas .map__sea { fill: url(#seaTile) var(--winter-night); }
 .theme-christmas .map__deep { fill: #0c202f; opacity: .35; }
+.theme-christmas .map__shallows-outer { fill: #397b91; stroke: #397b91; stroke-width: 112; opacity: .18; }
+.theme-christmas .map__shallows { fill: #aacbd0; stroke: #aacbd0; stroke-width: 94; opacity: .22; }
 .theme-christmas .map__coast { fill: #213944; stroke: #213944; stroke-width: 78; }
 .theme-christmas .map__land { fill: #91b5bd; stroke: #91b5bd; stroke-width: 70; }
 .theme-christmas .map__green { fill: #d7e9e6; stroke: #d7e9e6; stroke-width: 52; }
