@@ -2,7 +2,7 @@
 # Render the theme-chooser menu art with Blender Cycles and convert to WebP.
 #   tools/menu/blender/build.sh [samples]
 # Needs nix (Blender, libwebp from nixpkgs).
-# Output: static/menu/{coin-pirate,coin-moon,coin-christmas,coin-jungle,coin-martian,backdrop}.webp
+# Output: static/menu/{coin-pirate,coin-moon,coin-christmas,coin-jungle,coin-martian,coin-subnautical,backdrop}.webp
 # Render one theme coin only with: build.sh [samples] --only christmas
 set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
@@ -37,7 +37,7 @@ run() {  # run <script> <args...>
 }
 
 run coins.py --out "$tmp" --res 512 "${only_args[@]}"
-names=(coin-pirate coin-moon coin-christmas coin-jungle coin-martian)
+names=(coin-pirate coin-moon coin-christmas coin-jungle coin-martian coin-subnautical)
 if [[ ${#selected[@]} -gt 0 ]]; then
   names=()
   for theme in "${selected[@]}"; do names+=("coin-$theme"); done

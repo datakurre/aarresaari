@@ -3,15 +3,15 @@
 // online; the cache is only an offline fallback. (The map seed comes from
 // Math.random() at page load, so even an offline reload draws a new map.)
 //
-// Install precaches the shell, all map/menu art, and the Christmas, jungle
-// and martian soundtracks.
+// Install precaches the shell, all map/menu art, and the Christmas, jungle,
+// martian and subnautical soundtracks.
 // Pirate and moon audio still cache on first use. The event postcards
 // (postcards/<theme>/<slug>-landscape.webp) are not precached either: each is
 // stored the first time it is shown (network first, below), so a card added
 // later needs no list change here. Offline, a card never shown before fails
 // to load and the game skips it. Bump CACHE whenever a file
 // under static/ is added, renamed or changed, including audio.
-var CACHE = 'aarrekartta-v20';
+var CACHE = 'aarrekartta-v21';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
@@ -120,12 +120,27 @@ var SHELL = [
   'coins/faces/martian-ruby-256.webp',
   'coins/faces/martian-topaz-256.webp',
   'coins/faces/martian-treasure-256.webp',
+  'coins/faces/subnautical-blank.webp',
+  'coins/faces/subnautical-emerald.webp',
+  'coins/faces/subnautical-horseshoe.webp',
+  'coins/faces/subnautical-pirates.webp',
+  'coins/faces/subnautical-ruby.webp',
+  'coins/faces/subnautical-topaz.webp',
+  'coins/faces/subnautical-treasure.webp',
+  'coins/faces/subnautical-blank-256.webp',
+  'coins/faces/subnautical-emerald-256.webp',
+  'coins/faces/subnautical-horseshoe-256.webp',
+  'coins/faces/subnautical-pirates-256.webp',
+  'coins/faces/subnautical-ruby-256.webp',
+  'coins/faces/subnautical-topaz-256.webp',
+  'coins/faces/subnautical-treasure-256.webp',
   'menu/backdrop.webp',
   'menu/coin-moon.webp',
   'menu/coin-pirate.webp',
   'menu/coin-christmas.webp',
   'menu/coin-jungle.webp',
   'menu/coin-martian.webp',
+  'menu/coin-subnautical.webp',
   'themes/christmas/audio/music-menu.ogg',
   'themes/christmas/audio/music-menu.m4a',
   'themes/christmas/audio/music-main.ogg',
@@ -237,6 +252,43 @@ var SHELL = [
   'themes/martian/sea-tile.svg',
   'themes/martian/ship.svg',
   'themes/martian/theme.css',
+  'themes/subnautical/audio/music-menu.ogg',
+  'themes/subnautical/audio/music-menu.m4a',
+  'themes/subnautical/audio/music-main.ogg',
+  'themes/subnautical/audio/music-main.m4a',
+  'themes/subnautical/audio/music-treasure.ogg',
+  'themes/subnautical/audio/music-treasure.m4a',
+  'themes/subnautical/audio/music-tension.ogg',
+  'themes/subnautical/audio/music-tension.m4a',
+  'themes/subnautical/audio/sfx-dice-roll.ogg',
+  'themes/subnautical/audio/sfx-dice-roll.m4a',
+  'themes/subnautical/audio/sfx-coin-flip.ogg',
+  'themes/subnautical/audio/sfx-coin-flip.m4a',
+  'themes/subnautical/audio/sfx-coin-gain.ogg',
+  'themes/subnautical/audio/sfx-coin-gain.m4a',
+  'themes/subnautical/audio/sfx-undertow.ogg',
+  'themes/subnautical/audio/sfx-undertow.m4a',
+  'themes/subnautical/audio/sfx-balloon.ogg',
+  'themes/subnautical/audio/sfx-balloon.m4a',
+  'themes/subnautical/audio/sfx-win-fanfare.ogg',
+  'themes/subnautical/audio/sfx-win-fanfare.m4a',
+  'themes/subnautical/balloon.svg',
+  'themes/subnautical/coin-back.svg',
+  'themes/subnautical/coin-pirates.svg',
+  'themes/subnautical/coin-treasure.svg',
+  'themes/subnautical/coin-treasuremap.svg',
+  'themes/subnautical/compass-rose.svg',
+  'themes/subnautical/frame.svg',
+  'themes/subnautical/frame.webp',
+  'themes/subnautical/island-palm.svg',
+  'themes/subnautical/island-rocky.svg',
+  'themes/subnautical/island-small.svg',
+  'themes/subnautical/party-walk.svg',
+  'themes/subnautical/port-fort.svg',
+  'themes/subnautical/port-town.svg',
+  'themes/subnautical/sea-tile.svg',
+  'themes/subnautical/ship.svg',
+  'themes/subnautical/theme.css',
   'themes/moon/balloon-star.svg',
   'themes/moon/balloon.svg',
   'themes/moon/board-sea.svg',

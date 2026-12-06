@@ -1,0 +1,128 @@
+/* Vedenalainen kartta (subnautical) theme. Every rule is scoped to the app
+   root so the other themes' palettes can stay loaded alongside it. The palette
+   follows the subnautical postcards (tools/art/postcards/README.md). */
+.theme-subnautical {
+  --abyss: #16465a;
+  --abyss-deep: #0f2a3a;
+  --teal: #2e7d80;
+  --seaglass: #8fc9b9;
+  --kelp: #6f8f3e;
+  --coral: #d9644a;
+  --brass: #c9a24a;
+  --sand: #e3d3a8;
+  --pearl: #f2ece0;
+  --scarf: #b8402e;
+  --ink: #14222b;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background-color: var(--abyss-deep);
+  background-image: url("sea-tile.svg");
+  background-size: 200px 200px;
+}
+
+html:has(.theme-subnautical),
+html:has(.theme-subnautical) body { background: var(--abyss-deep); }
+
+.theme-subnautical .mute {
+  background: var(--pearl);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--teal), 0 0 12px rgba(196, 230, 220, .45);
+}
+.theme-subnautical .mute:focus-visible { outline-color: var(--brass); }
+.theme-subnautical .mute__speaker { fill: var(--ink); }
+.theme-subnautical .mute__wave { stroke: var(--ink); }
+
+/* Open abyssal water, a dark rock shelf, pale sand reef flats with sea-grass
+   and sunlit sand glades. */
+.theme-subnautical .map__sea { fill: url(#seaTile) var(--abyss); }
+.theme-subnautical .map__deep { fill: #0a1c28; opacity: .45; }
+.theme-subnautical .map__coast { fill: #2f4a52; stroke: #2f4a52; stroke-width: 78; }
+.theme-subnautical .map__land { fill: #b7a77c; stroke: #b7a77c; stroke-width: 70; }
+.theme-subnautical .map__green { fill: #8f9a62; stroke: #8f9a62; stroke-width: 52; }
+.theme-subnautical .map__glade { fill: var(--sand); stroke: var(--sand); stroke-width: 30; opacity: .65; }
+.theme-subnautical .map__island { opacity: .95; }
+.theme-subnautical .map__island-detail { opacity: .95; }
+.theme-subnautical .map__compass { opacity: .98; }
+
+/* Pearl-pale seabed trails with an ink shadow; sea-glass current lanes in
+   the open water; bubble-dot air routes. Reachable steps glow brass. */
+.theme-subnautical .route-halo { transform: translate(1px, 1.5px); }
+.theme-subnautical .route-halo .route { stroke: var(--ink); stroke-opacity: .85; opacity: 1; }
+.theme-subnautical .route { fill: none; }
+.theme-subnautical .route--land { stroke: var(--pearl); stroke-width: 6; stroke-dasharray: 8 5; stroke-linecap: round; }
+.theme-subnautical .route--sea { stroke: var(--seaglass); stroke-width: 6; stroke-dasharray: 22 8; }
+.theme-subnautical .route--air { stroke: #c4e6dc; stroke-width: 7; stroke-dasharray: .1 13; stroke-linecap: round; }
+.theme-subnautical .route--lit,
+.theme-subnautical .map__lit .route { stroke: #e8c878; stroke-width: 10; opacity: 1; }
+.theme-subnautical .map__lit .route-halo { transform: none; }
+.theme-subnautical .map__lit .route-halo .route { stroke: #e8c878; stroke-opacity: .38; stroke-width: 14; }
+.theme-subnautical .map__lit .route-halo--outer { display: inline; }
+.theme-subnautical .map__lit .route-halo--outer .route { stroke-opacity: .12; stroke-width: 18; stroke-dasharray: none; }
+.theme-subnautical .map__veil { fill: rgba(6, 16, 22, .55); }
+.theme-subnautical .map__board--dim .map__deep { fill: #050e14; opacity: .6; }
+.theme-subnautical .map__board--dim .map__land { fill: #6f7470; stroke: #6f7470; }
+.theme-subnautical .map__board--dim .map__green { fill: #676f62; stroke: #676f62; }
+.theme-subnautical .map__board--dim .map__glade { fill: #888a80; stroke: #888a80; }
+.theme-subnautical .map__board--dim .routes .route--sea { stroke: #6f8f8a; }
+
+.theme-subnautical .node { fill: var(--sand); stroke: var(--ink); stroke-width: 3; }
+.theme-subnautical .node--empty { fill: var(--pearl); }
+.theme-subnautical .node--target { stroke: #e8c878; stroke-width: 5; }
+.theme-subnautical .node__ring { fill: rgba(232, 200, 120, .2); stroke: #e8c878; stroke-width: 4; stroke-dasharray: 6 4; }
+.theme-subnautical .node__step { fill: rgba(232, 200, 120, .3); stroke: #e8c878; }
+.theme-subnautical .node__fly { fill: rgba(143, 201, 185, .25); stroke: var(--seaglass); }
+.theme-subnautical .node__turned { stroke: var(--pearl); }
+.theme-subnautical .node__early { stroke: var(--coral); }
+.theme-subnautical .ship__ring { stroke: #e8c878; stroke-width: 5; }
+/* An ink rim under the ring, in place of a drop-shadow filter on the submersible. */
+.theme-subnautical .ship__halo { stroke: var(--ink); stroke-width: 9; stroke-opacity: .45; }
+
+/* Close-up reveal and border slots in the same brass-and-abyss palette. */
+.theme-subnautical .coin { stroke: var(--ink); stroke-width: 3; }
+.theme-subnautical .coin--back { fill: var(--abyss-deep); stroke: var(--brass); }
+.theme-subnautical .coin--topaz { fill: #e0a83c; }
+.theme-subnautical .coin--emerald { fill: #3f9a7f; }
+.theme-subnautical .coin--ruby { fill: #c8463a; }
+.theme-subnautical .coin--pirates { fill: var(--abyss-deep); stroke: var(--teal); }
+.theme-subnautical .coin--horseshoe { fill: var(--teal); stroke: var(--brass); }
+.theme-subnautical .coin--blank { fill: var(--seaglass); }
+.theme-subnautical .flip__shadow { fill: rgba(6, 16, 22, .42); }
+.theme-subnautical .minimap__land { fill: #b7a77c; stroke: #b7a77c; }
+.theme-subnautical .minimap__x { stroke: var(--coral); }
+.theme-subnautical .money__coin { fill: var(--brass); stroke: var(--ink); }
+.theme-subnautical .money__bill { fill: var(--seaglass); stroke: var(--ink); }
+
+/* Clean silhouettes and no filters on the board: WebKit before Safari 17
+   redraws them in software on every repaint (old iPads). */
+.theme-subnautical .art-piece { pointer-events: none; }
+/* A bounded float that holds its last pose, so the board goes idle. */
+.theme-subnautical .art-balloon {
+  animation: subnautical-float 3s ease-in-out 6 alternate forwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.theme-subnautical .endscreen { background: rgba(15, 42, 58, .72); }
+.theme-subnautical .endscreen__coin { filter: drop-shadow(0 0 2rem #e8c878); }
+.theme-subnautical .endscreen--lost .endscreen__coin { filter: drop-shadow(0 0 2rem var(--coral)); }
+.theme-subnautical .goal__ring { fill: rgba(232, 200, 120, .28); stroke: #e8c878; }
+
+/* A pearl die with abyssal-navy pips. No border or outer shadow on the inset
+   face (see src/dice.css); the resting outline uses the theme ink. */
+.theme-subnautical .die { --die-ink: var(--ink); }
+.theme-subnautical .die__cube { --die-body: #ddd5c4; }
+.theme-subnautical .die .die__cube .die__face {
+  background: radial-gradient(circle at 35% 30%, #ffffff, var(--pearl) 62%, #c9c0ad);
+}
+.theme-subnautical .die__pip {
+  background: var(--abyss-deep);
+  border: 2px solid var(--ink);
+  box-shadow: inset 1px 1px 0 rgba(196, 230, 220, .45);
+}
+
+@keyframes subnautical-float {
+  from { transform: translateY(-4px) rotate(-1deg); }
+  to { transform: translateY(2px) rotate(1deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-subnautical .art-balloon { animation: none; }
+}

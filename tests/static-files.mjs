@@ -26,7 +26,7 @@ const folders = [...read('src/Theme.elm').matchAll(/postcards = "([^"]+)"/g)].ma
 
 const problems = [];
 if (slugs.length !== 19) problems.push(`expected 19 postcard slugs in src/Postcard.elm, found ${slugs.length}`);
-if (folders.length !== 5) problems.push(`expected 5 theme postcard folders in src/Theme.elm, found ${folders.length}`);
+if (folders.length !== 6) problems.push(`expected 6 theme postcard folders in src/Theme.elm, found ${folders.length}`);
 
 const known = new Set(folders.flatMap((folder) => slugs.map((slug) => `${folder}${slug}-landscape.webp`)));
 const dir = join(root, 'static', 'postcards');

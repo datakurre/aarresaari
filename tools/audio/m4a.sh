@@ -10,7 +10,7 @@ if [[ "${1:-}" != "--inside" ]]; then
     'with import (builtins.getFlake "nixpkgs") {}; ffmpeg-headless' \
     --command bash "$0" --inside
 fi
-for dir in "$repo/static/audio" "$repo/static/themes/moon/audio" "$repo/static/themes/christmas/audio" "$repo/static/themes/jungle/audio" "$repo/static/themes/martian/audio"; do
+for dir in "$repo/static/audio" "$repo/static/themes/moon/audio" "$repo/static/themes/christmas/audio" "$repo/static/themes/jungle/audio" "$repo/static/themes/martian/audio" "$repo/static/themes/subnautical/audio"; do
   for f in "$dir"/*.ogg; do
     out="${f%.ogg}.m4a"
     case "$(basename "$f")" in

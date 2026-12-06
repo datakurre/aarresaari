@@ -219,6 +219,8 @@ DARK_SILVER = dict(type="metal", color=(0.30, 0.32, 0.36), rough=0.36, tarnish=(
                    rub=(0.78, 0.80, 0.84))
 PEWTER = dict(type="metal", color=(0.80, 0.69, 0.50), rough=0.34, tarnish=(0.20, 0.17, 0.12))
 COPPER = dict(type="metal", color=(0.90, 0.52, 0.36), rough=0.30, tarnish=(0.20, 0.07, 0.04))
+# Diving-helmet brass with a faint verdigris tarnish in the hollows.
+BRASS = dict(type="metal", color=(0.86, 0.68, 0.36), rough=0.28, tarnish=(0.10, 0.15, 0.10))
 
 
 def enamel(rgb, rough=0.2):
@@ -281,7 +283,8 @@ def leaf_relief(c, cx, cy, ang, half_len, half_w, h=0.06):
 def gem_coin(theme, cut, color, ior, deco, density=20.0):
     pirate = theme == "pirate"
     c = Coin()
-    base = COPPER if theme == "martian" else GOLD if theme in ("pirate", "christmas", "jungle") else SILVER
+    base = (COPPER if theme == "martian" else BRASS if theme == "subnautical"
+            else GOLD if theme in ("pirate", "christmas", "jungle") else SILVER)
     c.beads(0.815, 60 if pirate else 72, 0.017, 0.03)
     if not pirate:
         c.star_ring(0.735, 16, 0.035, 0.03)
@@ -314,6 +317,14 @@ def gem_coin(theme, cut, color, ior, deco, density=20.0):
             c.raise_(chisel(sd, 0.04, 0.05))
             c.carve(np.maximum(sd_capsule(0.50 * math.cos(a), 0.50 * math.sin(a),
                                           0.70 * math.cos(a), 0.70 * math.sin(a), 0.004), sd), 0.01, 0.004)
+    elif deco == "bubbles":
+        # rising bubbles: raised domes of several sizes around the bezel
+        for i in range(22):
+            a = i * 2.39996
+            rr = 0.46 + 0.26 * ((i * 0.618) % 1)
+            size = 0.018 + 0.026 * ((i * 0.381) % 1)
+            sd = sd_circle(rr * math.cos(a), rr * math.sin(a), size)
+            c.raise_(plateau(sd, 0.03, size))
     elif deco == "stars":
         lathe(c, 0.70)
         for i, (px, py, s) in enumerate([(0.55, 0.30, 0.06), (-0.50, 0.40, 0.045), (-0.42, -0.52, 0.055),
@@ -365,6 +376,8 @@ def design(name):
         return jungle_design(kind)
     if th == "martian":
         return martian_design(kind)
+    if th == "subnautical":
+        return subnautical_design(kind)
 
     if kind in ("topaz", "emerald", "ruby") and christmas:
         cut, col, ior, deco = {
@@ -824,13 +837,102 @@ def martian_design(kind):
     raise SystemExit("unknown martian coin " + kind)
 
 
+def subnautical_design(kind):
+    """Vedenalainen kartta: diving-brass coins with bubbles, a whirlpool and a
+    scallop shell on abyssal-navy, teal and sea-glass enamels."""
+    if kind in ("topaz", "emerald", "ruby"):
+        cut, col, ior, deco = {
+            "topaz": ("round", srgb("#e0a83c"), 1.62, "rays"),
+            "emerald": ("octagon", srgb("#3f9a7f"), 1.58, "steps"),
+            "ruby": ("oval", srgb("#c8463a"), 1.77, "bubbles"),
+        }[kind]
+        return gem_coin("subnautical", cut, col, ior, deco, {"topaz": 6.0, "emerald": 8.0, "ruby": 14.0}[kind])
+    if kind == "pirates":
+        # An undertow takes the purse: a raised five-arm whirlpool on
+        # abyssal-navy enamel, ringed in teal.
+        c = Coin(rim_h=0.05)
+        c.beads(0.82, 56, 0.016, 0.028)
+        field = R < 0.74
+        c.h = np.where(field, -0.012, c.h)
+        sw = np.full_like(X, 9.0)
+        for k in range(5):
+            pts = []
+            for i in range(32):
+                u = i / 31
+                a = k * 2 * math.pi / 5 - u * 3.4
+                pts.append(((0.08 + 0.58 * u) * math.cos(a), (0.08 + 0.58 * u) * math.sin(a)))
+            for i, ((ax_, ay), (bx, by)) in enumerate(zip(pts[:-1], pts[1:])):
+                sw = np.minimum(sw, sd_capsule(ax_, ay, bx, by, 0.05 - 0.034 * i / 30))
+        c.raise_(plateau(sw, 0.055, 0.03) - 0.012)
+        eye = sd_circle(0, 0, 0.09)
+        c.carve(eye, 0.03, 0.05)
+        bubbles = np.full_like(X, 9.0)
+        for i in range(9):
+            a = 0.6 + i * 0.7
+            rr = 0.30 + 0.36 * ((i * 0.618) % 1)
+            bubbles = np.minimum(bubbles, sd_circle(rr * math.cos(a), rr * math.sin(a), 0.014 + 0.012 * (i % 3)))
+        bubbles = np.maximum(bubbles, -sw)
+        c.raise_(plateau(bubbles, 0.045, 0.03) - 0.012)
+        ring = np.maximum(R - 0.79, 0.745 - R)
+        c.carve(ring, 0.024, 0.006)
+        relief = (sw < 0.004) | (bubbles < 0.004)
+        c.layer(0, blur(relief.astype(np.float32), 1))
+        c.layer(1, blur((field & ~relief).astype(np.float32), 1))
+        c.layer(2, soft(ring + 0.004) * (c.h < -0.015))
+        return c, {"base": DARK, 0: dict(BRASS, rough=0.22),
+                   1: enamel(srgb("#0f2a3a"), 0.18), 2: enamel(srgb("#2e7d80"), 0.2)}
+    if kind == "horseshoe":
+        # The lucky coin: a raised brass scallop shell on teal enamel.
+        c = Coin()
+        c.star_ring(0.815, 20, 0.03, 0.03)
+        field = R < 0.77
+        c.h = np.where(field, -0.012, c.h)
+        hx, hy = 0.0, -0.36
+        ang = np.arctan2(X - hx, Y - hy)
+        edge = 0.74 + 0.035 * np.abs(np.cos(ang * 9 / 0.85 * math.pi / 2))
+        fan = np.maximum(np.hypot(X - hx, Y - hy) - edge, (np.abs(ang) - 0.85) * 0.5)
+        shell = np.maximum(fan, -sd_circle(hx, hy, 0.10))
+        hinge = sd_box(hx, hy + 0.02, 0.2, 0.09, 0.03)
+        body = np.minimum(shell, hinge)
+        c.raise_(plateau(body, 0.04, 0.02) + plateau(body, 0.035, 0.3) - 0.012)
+        for i in range(-4, 5):
+            a = i * 0.19
+            ex, ey = hx + 0.74 * math.sin(a), hy + 0.74 * math.cos(a)
+            c.carve(np.maximum(sd_capsule(hx + 0.14 * math.sin(a), hy + 0.14 * math.cos(a), ex, ey, 0.012), body),
+                    0.022, 0.012)
+        relief = body < 0.004
+        c.layer(0, blur(relief.astype(np.float32), 1))
+        c.layer(1, blur((field & ~relief).astype(np.float32), 1))
+        return c, {"base": BRASS, 0: dict(BRASS, color=(0.95, 0.78, 0.44), rough=0.18),
+                   1: enamel(srgb("#2e7d80"), 0.16)}
+    if kind == "blank":
+        c = Coin(rim_h=0.05)
+        c.beads(0.82, 60, 0.015, 0.026)
+        field = R < 0.77
+        c.h = np.where(field, -0.008 + 0.012 * value_noise(30, 51), c.h)
+        c.detail += 0.45 * value_noise(120, 52) * field
+        c.layer(1, blur(field.astype(np.float32), 1))
+        return c, {"base": BRASS, 1: enamel(srgb("#8fc9b9"), 0.32)}
+    if kind == "treasure":
+        c = Coin(rim_in=0.88, rim_h=0.06)
+        c.beads(0.84, 72, 0.015, 0.028)
+        c.beads(0.72, 36, 0.022, 0.032)
+        sunburst(c, 0.40, 0.64, 24, 0.02)
+        c.gem(round_outline(0.30, 16), 0, 0.0, srgb("#efe6d6"), 1.53, kind="cabochon", foil=0,
+              density=4.0, z=0.05, crown=0.12, pav=0.04)
+        return c, {"base": dict(GOLD_BRIGHT, color=srgb("#e2c070"), rough=0.22), 0: SILVER}
+    raise SystemExit("unknown subnautical coin " + kind)
+
+
 ALL = ["pirate-topaz", "pirate-emerald", "pirate-ruby", "pirate-pirates", "pirate-horseshoe", "pirate-blank",
        "pirate-treasure", "moon-silver", "moon-gold", "moon-ruby", "moon-emerald", "moon-pirates", "moon-horseshoe",
        "moon-blank", "moon-treasure", "christmas-topaz", "christmas-emerald", "christmas-ruby",
        "christmas-pirates", "christmas-horseshoe", "christmas-blank", "christmas-treasure",
        "jungle-topaz", "jungle-emerald", "jungle-ruby", "jungle-pirates", "jungle-horseshoe",
        "jungle-blank", "jungle-treasure", "martian-topaz", "martian-emerald", "martian-ruby",
-       "martian-pirates", "martian-horseshoe", "martian-blank", "martian-treasure"]
+       "martian-pirates", "martian-horseshoe", "martian-blank", "martian-treasure",
+       "subnautical-topaz", "subnautical-emerald", "subnautical-ruby", "subnautical-pirates",
+       "subnautical-horseshoe", "subnautical-blank", "subnautical-treasure"]
 
 
 # --------------------------------------------------------------------------

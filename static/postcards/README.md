@@ -6,7 +6,7 @@ pictures ship:
     static/postcards/<theme>/<slug>-landscape.webp          (the primary card)
     static/postcards/<theme>/<slug>-landscape-alt-<n>.webp  (its alternatives, n = 1, 2, ...)
 
-`<theme>` is `pirate`, `moon`, `christmas`, `jungle` or `martian`; `<slug>` is one of the 19 event
+`<theme>` is `pirate`, `moon`, `christmas`, `jungle`, `martian` or `subnautical`; `<slug>` is one of the 19 event
 slugs in `tools/art/postcards/README.md`. They are 612 px wide WebP at quality
 80 (612x408 for the 3:2 card, `Postcard.aspect`), made by
 `tools/art/postcards/ship.sh` from `tools/art/postcards/raw/<theme>/<slug>-landscape.png`

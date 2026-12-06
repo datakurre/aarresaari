@@ -58,11 +58,10 @@ no-third-party-IP rule.
 | `martian` | Retro planetary field-guide illustration, charcoal contours and dusty gouache, rust, burnt orange, ochre, dune sand, muted blue-green and night-sky navy; orbit/star border and a recurring suited crew with rover. |
 | `jungle` | Hand-painted botanical travel plate, dark-green ink, cross-hatching and layered foliage, canopy/jade/fern greens, river teal, ochre, terracotta and linen; leaf-engraved border and a recurring three-person expedition. |
 
-`subnautical` is a visual-only theme study under `raw/`; it is not yet
-registered in `src/Theme.elm` or selectable in-game. `jungle` (Viidakkosaari)
-and `martian` (Marsin kartta) are registered and their landscape cards ship
-from `ship.sh`; their board art in `static/themes/<theme>/` takes its palette
-from these style blocks.
+All six theme folders under `raw/` are registered. `jungle` (Viidakkosaari),
+`martian` (Marsin kartta) and `subnautical` (Vedenalainen kartta) ship their
+landscape cards from `ship.sh`; their board art in `static/themes/<theme>/`
+takes its palette from these style blocks.
 
 The configured FLUX model accepts text input and image output, so reference
 images are not available for this set. A reference-image attempt may cause
@@ -98,9 +97,8 @@ every shipped copy, alternatives included.
 
 The raw archive contains two landscape alternatives for every one of the 19
 events in all six theme folders (228 alternate images total), alongside each
-theme's primary landscape and portrait set. Pirate, Moon, Christmas, Jungle
-and Martian are the registered themes; Subnautical remains a visual study until
-it is registered in the game.
+theme's primary landscape and portrait set. Pirate, Moon, Christmas, Jungle,
+Martian and Subnautical are all registered themes.
 
 ## Event slugs
 

@@ -68,14 +68,23 @@ converts both the full-size and slot-size WebP files.
 | `martian-horseshoe.webp` | 47 180 | Copper rim, blue-green enamel, cratered copper planet with an orbit and two moons |
 | `martian-blank.webp` | 38 944 | Beaded copper disc with dune-sand enamel |
 | `martian-treasure.webp` | 71 192 | Pale copper-gold medallion with a rust-red cabochon, rays and star ring |
+| `subnautical-topaz.webp` | 74 266 | Diving-brass coin with an amber round gem and sunburst rays |
+| `subnautical-emerald.webp` | 61 198 | Brass coin with a sea-green step-cut gem in concentric rings |
+| `subnautical-ruby.webp` | 57 720 | Brass coin with a coral-red oval gem and raised bubbles |
+| `subnautical-pirates.webp` | 60 990 | Dark metal, raised brass five-arm whirlpool and bubbles over abyssal-navy enamel and teal ring |
+| `subnautical-horseshoe.webp` | 52 494 | Brass rim, teal enamel, raised brass scallop shell |
+| `subnautical-blank.webp` | 38 388 | Beaded brass disc with sea-glass enamel |
+| `subnautical-treasure.webp` | 72 602 | Pale brass-gold medallion with a pearl cabochon, rays and a bead ring |
 
 The moon theme's `topaz` role uses `moon-gold.webp`, as `coin-topaz.svg` = `coin-gold.svg`
 there. The Christmas theme adds a `christmas-*` set with winter-coloured metals,
 gems, and snowflake reliefs, and the jungle theme a `jungle-*` set with
 bronze-gold metals, canopy enamels and leaf reliefs, and the martian theme a
 `martian-*` set with rusty copper, night-navy and blue-green enamels, orbit,
-planet and dust-swirl reliefs; all are rendered by the same Blender script
-(jungle and martian at 32 samples).
+planet and dust-swirl reliefs, and the subnautical theme a `subnautical-*` set
+with diving brass, abyssal-navy, teal and sea-glass enamels, bubble, whirlpool
+and shell reliefs and a pearl cabochon; all are rendered by the same Blender
+script (jungle, martian and subnautical at 32 samples).
 
 ## Slot copies (`*-256.webp`)
 
@@ -133,6 +142,13 @@ cwebp -q 85 -alpha_q 90 -m 6 -resize 256 256 /tmp/<name>.png -o <name>-256.webp
 | `martian-horseshoe-256.webp` | 10 638 |
 | `martian-blank-256.webp` | 9 450 |
 | `martian-treasure-256.webp` | 14 622 |
+| `subnautical-topaz-256.webp` | 15 686 |
+| `subnautical-emerald-256.webp` | 12 278 |
+| `subnautical-ruby-256.webp` | 11 940 |
+| `subnautical-pirates-256.webp` | 13 380 |
+| `subnautical-horseshoe-256.webp` | 11 194 |
+| `subnautical-blank-256.webp` | 9 308 |
+| `subnautical-treasure-256.webp` | 15 602 |
 
 Re-make both sizes whenever `tools/coins/build.sh` re-renders the originals.
 

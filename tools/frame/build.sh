@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pre-render each theme's board frame (frame.svg, full of feTurbulence filters)
 # into one WebP for a CSS border-image, so browsers never recompute the noise.
-#   tools/frame/build.sh [pirate|moon|christmas|jungle|martian ...]
+#   tools/frame/build.sh [pirate|moon|christmas|jungle|martian|subnautical ...]
 # Needs nix (chromium, imagemagick, libwebp from nixpkgs).
 # Output: static/art/frame.webp and one rendered frame for each theme folder.
 #
@@ -41,14 +41,14 @@ EOF
   echo "$out: $(stat -c %s "$out") bytes"
 }
 
-themes=(pirate moon christmas jungle martian)
+themes=(pirate moon christmas jungle martian subnautical)
 if [[ $# -gt 0 ]]; then themes=("$@"); fi
 for theme in "${themes[@]}"; do
   case "$theme" in
     pirate)
       render "$root/static/art/frame.svg" 128 "$root/static/art/frame.webp"
       ;;
-    moon|christmas|jungle|martian)
+    moon|christmas|jungle|martian|subnautical)
       render "$root/static/themes/$theme/frame.svg" 128 "$root/static/themes/$theme/frame.webp"
       ;;
     *) echo "unknown theme frame: $theme" >&2; exit 2 ;;

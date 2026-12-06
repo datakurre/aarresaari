@@ -12,6 +12,7 @@ text in any image. Vite copies `static/` as is, so at runtime the files are at
 | `coin-christmas.webp` | 512×512, alpha | 40,674 | Frosted silver snowflake over spruce-green enamel, with cranberry enamel details |
 | `coin-jungle.webp` | 512×512, alpha | 37,928 | Bronze-gold coin with three raised gold leaves on canopy-green enamel and a terracotta enamel centre (48 samples) |
 | `coin-martian.webp` | 512×512, alpha | 38,660 | Rusty copper coin with a raised cratered planet on a tilted orbit and two small moons, night-navy enamel field, rust enamel ring, star ring (48 samples) |
+| `coin-subnautical.webp` | 512×512, alpha | 38,976 | Diving-brass coin with a raised spiral seashell and four bubbles on abyssal-navy enamel, teal enamel porthole ring, brass rivets, bead ring (48 samples) |
 | `backdrop.webp` | 720×720, opaque | 40.2 KB | Dark, vignetted portolan sea chart on crumpled parchment: teal watercolour sea in the middle, ragged inked coasts with white shore lines, islands, rhumb lines (sepia, faded red, faded green) from a centre hub and a ring of 16 hubs, fold creases, compass rose lower right, burnt dark rim |
 
 Coins: top-down 85 mm camera, coin radius 92% of half the image (235.5 px),

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <pattern id="rivets" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="14" cy="14" r="3.2" fill="#e8c878" stroke="#14222b" stroke-width="1"/>
+      <circle cx="13" cy="13" r="1" fill="#fff6d2" opacity=".8"/>
+    </pattern>
+    <g id="corner" stroke="#14222b" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M4 4H64L68 12 64 28H28V64L20 68 4 64Z" fill="#c9a24a" stroke-width="2.5"/>
+      <path d="M10 10H58M10 10V58" fill="none" stroke="#7a5a22" stroke-width="1.5" opacity=".8"/>
+      <circle cx="26" cy="26" r="17" fill="#c9a24a" stroke-width="2.5"/>
+      <circle cx="26" cy="26" r="11" fill="#1f5a66" stroke-width="2"/>
+      <path d="M20 22q4-5 10-4" fill="none" stroke="#c4e6dc" stroke-width="2"/>
+      <g fill="#7a5a22" stroke="none"><circle cx="26" cy="12" r="1.6"/><circle cx="40" cy="26" r="1.6"/><circle cx="26" cy="40" r="1.6"/><circle cx="12" cy="26" r="1.6"/></g>
+      <circle cx="54" cy="17" r="2.6" fill="#d9644a" stroke-width="1"/>
+      <circle cx="17" cy="54" r="2.6" fill="#8fc9b9" stroke-width="1"/>
+    </g>
+  </defs>
+  <rect width="100%" height="100%" fill="none" stroke="#14222b" stroke-width="82"/>
+  <rect width="100%" height="100%" fill="none" stroke="#c9a24a" stroke-width="75"/>
+  <rect width="100%" height="100%" fill="none" stroke="#7a5a22" stroke-width="66"/>
+  <rect width="100%" height="100%" fill="none" stroke="#d9b45e" stroke-width="62"/>
+  <rect width="100%" height="100%" fill="none" stroke="url(#rivets)" stroke-width="56"/>
+  <rect width="100%" height="100%" fill="none" stroke="#2e7d80" stroke-width="22"/>
+  <rect width="100%" height="100%" fill="none" stroke="#0f2a3a" stroke-width="16"/>
+  <rect width="100%" height="100%" fill="none" stroke="#8fc9b9" stroke-width="3" opacity=".7"/>
+  <use href="#corner"/>
+  <svg x="100%" overflow="visible"><use href="#corner" transform="scale(-1 1)"/></svg>
+  <svg y="100%" overflow="visible"><use href="#corner" transform="scale(1 -1)"/></svg>
+  <svg x="100%" y="100%" overflow="visible"><use href="#corner" transform="scale(-1 -1)"/></svg>
+</svg>

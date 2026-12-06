@@ -1,4 +1,4 @@
-module Theme exposing (Music, Sfx, Theme, all, byName, christmas, coinFace, jungle, martian, moon, pirate, postcardFor, postcardVariants)
+module Theme exposing (Music, Sfx, Theme, all, byName, christmas, coinFace, jungle, martian, moon, pirate, postcardFor, postcardVariants, subnautical)
 
 {-| A theme's sounds and flying craft. The game asks the active theme for its
 sound ids and sends them to `src/audio.js`, which plays
@@ -236,6 +236,42 @@ martian =
     }
 
 
+{-| The Vedenalainen kartta subnautical theme (`static/themes/subnautical/`):
+an abyssal-teal seabed with coral reefs, a sunken brass habitat and stone
+ruins as ports, kelp-green currents, a brass-helmeted diver, a small brass
+submersible, a glass bubble craft for flights, and original deep-flute and
+diving-bell music with an undertow effect.
+-}
+subnautical : Theme
+subnautical =
+    { name = "subnautical"
+    , className = "theme-subnautical"
+    , artDir = "../themes/subnautical/"
+    , coinBack = "../themes/subnautical/coin-back.svg"
+    , seaDecorations = False
+    , music =
+        { menu = "../themes/subnautical/audio/music-menu"
+        , mainLoop = "../themes/subnautical/audio/music-main"
+        , treasureNear = "../themes/subnautical/audio/music-treasure"
+        , tension = "../themes/subnautical/audio/music-tension"
+        }
+    , sfx =
+        { diceRoll = "../themes/subnautical/audio/sfx-dice-roll"
+        , coinFlip = "../themes/subnautical/audio/sfx-coin-flip"
+        , coinGain = "../themes/subnautical/audio/sfx-coin-gain"
+        , pirates = "../themes/subnautical/audio/sfx-undertow"
+        , balloon = "../themes/subnautical/audio/sfx-balloon"
+        , winFanfare = "../themes/subnautical/audio/sfx-win-fanfare"
+        }
+    , craftArt = "../themes/subnautical/balloon.svg"
+    , craftFlight = "../themes/subnautical/balloon.svg"
+    , craftBob = 6
+    , coinFaces = Just "subnautical"
+    , menuCoin = "../menu/coin-subnautical.webp"
+    , postcards = "postcards/subnautical/"
+    }
+
+
 {-| The close-up face of a turned coin (relative to `art/`), if the theme has
 one: the treasure map is the theme's `coin-treasuremap.svg`; the others are
 the rendered `coins/faces/<prefix>-<type>.webp`. The moon calls its topaz
@@ -339,7 +375,7 @@ postcardVariants shipped theme event =
 -}
 all : List Theme
 all =
-    [ pirate, moon, christmas, jungle, martian ]
+    [ pirate, moon, christmas, jungle, martian, subnautical ]
 
 
 {-| A theme by its stored name (the pirate theme for anything else).

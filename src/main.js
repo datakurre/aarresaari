@@ -9,6 +9,8 @@ import '../static/themes/christmas/theme.css';
 import '../static/themes/jungle/theme.css';
 // Marsin kartta's dust-and-copper palette is scoped under .theme-martian.
 import '../static/themes/martian/theme.css';
+// Vedenalainen kartta's abyssal-teal and brass palette is scoped under .theme-subnautical.
+import '../static/themes/subnautical/theme.css';
 import { Elm } from './Main.elm';
 import { connectAudio, initialTheme, initiallyMuted } from './audio.js';
 

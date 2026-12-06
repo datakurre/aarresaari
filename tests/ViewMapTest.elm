@@ -230,7 +230,7 @@ suite =
                         List.all (String.isEmpty >> not) (ids t) && t.craftBob > 0
                 in
                 ( List.map filled Theme.all, List.map (\t -> Theme.byName t.name == t) Theme.all, List.map .name Theme.all )
-                    |> Expect.equal ( [ True, True, True, True, True ], [ True, True, True, True, True ], [ "pirate", "moon", "christmas", "jungle", "martian" ] )
+                    |> Expect.equal ( [ True, True, True, True, True, True ], [ True, True, True, True, True, True ], [ "pirate", "moon", "christmas", "jungle", "martian", "subnautical" ] )
         , test "coin faces: each theme uses its renders and treasure-map art" <|
             \_ ->
                 ( ( Theme.coinFace Theme.pirate Stone.Topaz

@@ -1,11 +1,12 @@
 """The two menu coin buttons (theme chooser), rendered with Blender Cycles.
 
     blender -b --factory-startup -P tools/menu/blender/coins.py -- \
-        --out /tmp/menu --samples 96 --res 512 [--only pirate|moon|christmas|jungle|martian]
+        --out /tmp/menu --samples 96 --res 512 [--only pirate|moon|christmas|jungle|martian|subnautical]
 
 Writes <out>/coin-<name>.png (RGBA, transparent background) for pirate (gold
 doubloon), moon (silver lunar token), christmas (frosted snowflake coin), jungle (bronze-gold
-leaf coin), and martian (rusty copper planet-and-moons coin).
+leaf coin), martian (rusty copper planet-and-moons coin), and subnautical (diving-brass
+spiral-shell coin).
 Top-down camera, coin radius 92% of half the frame, light from the upper left,
 soft contact shadow toward the lower right. tools/menu/blender/build.sh turns
 the PNGs into WebP.
@@ -313,7 +314,54 @@ def martian():
                1: enamel(srgb("#172534"), 0.16)}
 
 
-DESIGNS = {"pirate": pirate, "moon": moon, "christmas": christmas, "jungle": jungle, "martian": martian}
+BRASS = dict(GOLD, color=(0.86, 0.68, 0.36), rough=0.26, tarnish=(0.10, 0.15, 0.10))
+
+
+def subnautical():
+    """Diving-brass coin: a raised spiral seashell and rising bubbles on
+    abyssal-navy enamel, inside a teal enamel ring (a porthole rim)."""
+    c = Coin(rim_in=0.90, rim_h=0.06, notches=180)
+    c.beads(0.855, 80, 0.014, 0.028)
+    for i in range(12):
+        a = i * 2 * math.pi / 12
+        c.raise_(plateau(sd_circle(0.775 * math.cos(a), 0.775 * math.sin(a), 0.03), 0.04, 0.03))
+    ring = np.maximum(R - 0.735, 0.68 - R)
+    c.carve(ring, 0.02, 0.006)
+    field = R < 0.67
+    c.h = np.where(field, -0.014, c.h)
+    # A logarithmic spiral shell: whorls of growing width along the spiral.
+    cx, cy = -0.04, -0.02
+    shell = np.full_like(X, 9.0)
+    seams = np.full_like(X, 9.0)
+    pts = []
+    for i in range(90):
+        u = i / 89
+        a = 0.3 + u * 2.9 * math.pi
+        rr = 0.03 * math.exp(0.3 * (a - 0.3))
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a), 0.02 + 0.11 * u ** 1.4))
+    for (ax_, ay, ra), (bx, by, rb) in zip(pts[:-1], pts[1:]):
+        shell = np.minimum(shell, sd_capsule(ax_, ay, bx, by, (ra + rb) / 2))
+        seams = np.minimum(seams, sd_capsule(ax_, ay, bx, by, 0.006))
+    c.raise_(plateau(shell, 0.05, 0.015) + plateau(shell, 0.035, 0.18) - 0.014)
+    for k in range(9):
+        ax_, ay, ra = pts[20 + k * 8]
+        a = math.atan2(ay - cy, ax_ - cx)
+        c.carve(np.maximum(sd_capsule(ax_ - ra * math.cos(a), ay - ra * math.sin(a),
+                                      ax_ + ra * math.cos(a), ay + ra * math.sin(a), 0.006), shell), 0.018, 0.006)
+    bubbles = np.full_like(X, 9.0)
+    for bx, by, rr in ((0.40, 0.30, 0.05), (0.48, 0.48, 0.035), (0.30, 0.52, 0.025), (0.52, 0.16, 0.02)):
+        bubbles = np.minimum(bubbles, sd_circle(bx, by, rr))
+    c.raise_(plateau(bubbles, 0.055, 0.04) - 0.014)
+    relief = (shell < 0.002) | (bubbles < 0.002)
+    c.layer(1, blur((field & ~relief).astype(np.float32), 1))
+    c.layer(0, blur(soft(ring + 0.004) * (c.h < -0.012), 1))
+    return c, {"base": BRASS,
+               0: enamel(srgb("#2e7d80"), 0.2),
+               1: enamel(srgb("#0f2a3a"), 0.16)}
+
+
+DESIGNS = {"pirate": pirate, "moon": moon, "christmas": christmas, "jungle": jungle, "martian": martian,
+           "subnautical": subnautical}
 
 
 def render(name, out, res, samples):

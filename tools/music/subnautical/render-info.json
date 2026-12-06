@@ -1,0 +1,159 @@
+{
+  "music-menu": {
+    "title": "Hiljainen syvyys",
+    "key": "A mixolydian",
+    "bpm": 66,
+    "bars": 16,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "deep flute": "original melody",
+      "diving-bell FM chime": "one note a bar",
+      "sonar ping": "every other bar",
+      "slow pad": "held chords",
+      "deep bass": "roots",
+      "bubble blips": "short runs",
+      "current wash": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -20.8,
+      "pad": -24.5,
+      "bass": -19.9,
+      "bells": -28.1,
+      "bubbles": -47.6,
+      "sea-wind": -41.9
+    },
+    "stem_peak_dbfs": {
+      "lead": -12.6,
+      "pad": -10.0,
+      "bass": -13.1,
+      "bells": -12.0,
+      "bubbles": -22.2,
+      "sea-wind": -25.9
+    },
+    "seconds": 58.18181405895692
+  },
+  "music-main": {
+    "title": "Riutan virta",
+    "key": "E dorian",
+    "bpm": 96,
+    "bars": 24,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "deep flute": "original drifting melody",
+      "diving-bell FM chime": "octave doubling on long notes",
+      "kelp harp": "eighth-note arpeggio",
+      "plucked bass": "roots and fifths",
+      "slow pad": "chords",
+      "sub pulse and toms": "soft rolling beat",
+      "bubble blips": "off-beat accents and runs",
+      "current wash": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -24.5,
+      "pad": -31.2,
+      "bass": -24.0,
+      "harp": -38.1,
+      "drums": -26.9,
+      "bubbles": -45.6,
+      "sea-wind": -49.6
+    },
+    "stem_peak_dbfs": {
+      "lead": -15.6,
+      "pad": -16.9,
+      "bass": -6.7,
+      "harp": -22.2,
+      "drums": -11.9,
+      "bubbles": -27.2,
+      "sea-wind": -32.2
+    },
+    "seconds": 60.0
+  },
+  "music-treasure": {
+    "title": "Helmi\u00e4isen hohde",
+    "key": "F major",
+    "bpm": 104,
+    "bars": 16,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "deep flute": "original treasure melody",
+      "diving-bell FM chime": "octave sparkle",
+      "kelp harp": "eighth-note figure",
+      "slow pad": "chords",
+      "plucked bass": "roots and fifths",
+      "sub pulse": "quick pattern",
+      "bubble blips": "two runs a bar",
+      "current wash": "bright ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -23.8,
+      "sparkle": -33.2,
+      "pad": -27.4,
+      "bass": -24.2,
+      "harp": -35.0,
+      "drums": -24.0,
+      "bubbles": -40.1,
+      "sea-wind": -51.3
+    },
+    "stem_peak_dbfs": {
+      "lead": -16.2,
+      "sparkle": -19.4,
+      "pad": -13.9,
+      "bass": -6.6,
+      "harp": -20.0,
+      "drums": -11.6,
+      "bubbles": -22.3,
+      "sea-wind": -34.5
+    },
+    "seconds": 36.92308390022676
+  },
+  "music-tension": {
+    "title": "Pohjavirran varjo",
+    "key": "B minor",
+    "bpm": 84,
+    "bars": 24,
+    "melodic_basis": "Original fixed-seed chord-tone melody and rhythm",
+    "instruments": {
+      "dark deep flute": "original restrained melody",
+      "dark pad": "minor chords",
+      "muted kelp harp": "low repeating pulse",
+      "deep toms": "heavy beat",
+      "sonar ping": "every fourth bar",
+      "low current": "ambience"
+    },
+    "stem_rms_dbfs": {
+      "lead": -22.6,
+      "pad": -24.8,
+      "harp": -31.1,
+      "drums": -20.0,
+      "bells": -33.3,
+      "sea-wind": -38.3
+    },
+    "stem_peak_dbfs": {
+      "lead": -13.7,
+      "pad": -11.4,
+      "harp": -14.9,
+      "drums": -3.9,
+      "bells": -12.2,
+      "sea-wind": -20.8
+    },
+    "seconds": 68.57142857142857
+  },
+  "sfx-dice-roll": {
+    "seconds": 1.0
+  },
+  "sfx-coin-flip": {
+    "seconds": 0.42
+  },
+  "sfx-coin-gain": {
+    "seconds": 0.9
+  },
+  "sfx-undertow": {
+    "seconds": 2.0
+  },
+  "sfx-balloon": {
+    "seconds": 1.9
+  },
+  "sfx-win-fanfare": {
+    "seconds": 3.2
+  }
+}
