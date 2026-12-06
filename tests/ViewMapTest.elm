@@ -5,6 +5,7 @@ import Expect
 import Game exposing (Move(..), Phase(..))
 import Main exposing (dieMove, musicFor, tapMove)
 import Map exposing (Transport(..))
+import Postcard exposing (Event(..))
 import Stone
 import Test exposing (Test, describe, test)
 import Theme
@@ -356,7 +357,7 @@ suite =
                             == (layout m.width m.height |> (\l -> { l | artDir = m.theme.artDir }))
 
                     start =
-                        Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate", scale = 2, postcards = [] }
+                        Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "pirate", scale = 2, postcards = [], albums = [] }
 
                     states =
                         List.foldl (\msg acc -> step msg (List.head acc |> Maybe.withDefault start) :: acc)
@@ -373,4 +374,276 @@ suite =
                             ]
                 in
                 List.map fresh states |> List.all identity |> Expect.equal True
+        , stampTests
+        ]
+
+
+{-| Half the die in CSS pixels, as `Main` sizes it.
+-}
+dieHalf : Float -> Float -> Float
+dieHalf w h =
+    clamp 56 108 (0.3 * min w h) / 2
+
+
+screens : List ( Float, Float )
+screens =
+    [ ( 360, 740 ), ( 740, 360 ), ( 1024, 768 ) ]
+
+
+{-| More screen shapes: phones both ways, tablets, desktops.
+-}
+moreScreens : List ( Float, Float )
+moreScreens =
+    [ ( 320, 568 ), ( 568, 320 ), ( 390, 844 ), ( 844, 390 ), ( 412, 915 ), ( 915, 412 ), ( 768, 1024 ), ( 1024, 1366 ), ( 1280, 800 ), ( 1920, 1080 ) ]
+
+
+stampsAt : ( Float, Float ) -> Int -> List ( Float, Float )
+stampsAt ( w, h ) count =
+    ViewMap.stampSlots (layout w h) (dieHalf w h) count
+
+
+{-| A stamp's footprint as a rectangle around its centre.
+-}
+footprint : ( Float, Float ) -> ViewMap.Rect
+footprint ( x, y ) =
+    let
+        ( fw, fh ) =
+            ViewMap.stampFootprint
+    in
+    { x = x - fw / 2, y = y - fh / 2, w = fw, h = fh }
+
+
+overlaps : ViewMap.Rect -> ViewMap.Rect -> Bool
+overlaps a b =
+    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+
+
+{-| Whether a rectangle touches a coin of radius `r` at `( cx, cy )`.
+-}
+onCoin : Float -> ( Float, Float ) -> ViewMap.Rect -> Bool
+onCoin r ( cx, cy ) a =
+    let
+        nx =
+            clamp a.x (a.x + a.w) cx
+
+        ny =
+            clamp a.y (a.y + a.h) cy
+    in
+    (nx - cx) ^ 2 + (ny - cy) ^ 2 < r * r
+
+
+{-| The distances between neighbouring stamp centres.
+-}
+steps : List ( Float, Float ) -> List Float
+steps points =
+    List.map2 (\( ax, ay ) ( bx, by ) -> sqrt ((bx - ax) ^ 2 + (by - ay) ^ 2)) points (List.drop 1 points)
+
+
+everyCount : List Int
+everyCount =
+    List.range 0 19
+
+
+stampTests : Test
+stampTests =
+    describe "postcard stamps on the border"
+        [ test "every album size fits: one place per stamp, inside the screen" <|
+            \_ ->
+                (screens ++ moreScreens)
+                    |> List.concatMap
+                        (\( w, h ) ->
+                            let
+                                vb =
+                                    (layout w h).viewBox
+                            in
+                            List.filter
+                                (\n ->
+                                    let
+                                        points =
+                                            stampsAt ( w, h ) n
+                                    in
+                                    List.length points
+                                        /= n
+                                        || List.any
+                                            (\p ->
+                                                let
+                                                    f =
+                                                        footprint p
+                                                in
+                                                f.x < vb.x || f.y < vb.y || f.x + f.w > vb.x + vb.w || f.y + f.h > vb.y + vb.h
+                                            )
+                                            points
+                                )
+                                everyCount
+                                |> List.map (\n -> ( w, h, n ))
+                        )
+                    |> Expect.equal []
+        , test "stamp centres are never closer than 10 units (a long album fans out)" <|
+            \_ ->
+                (screens ++ moreScreens)
+                    |> List.concatMap (\screen -> List.concatMap (stampsAt screen >> steps) everyCount)
+                    |> List.filter (\d -> d < 10 - 1.0e-9)
+                    |> Expect.equal []
+        , test "a short album lies side by side without overlapping" <|
+            \_ ->
+                screens
+                    |> List.concatMap
+                        (\screen ->
+                            List.range 0 5
+                                |> List.concatMap
+                                    (\n ->
+                                        let
+                                            fs =
+                                                List.map footprint (stampsAt screen n)
+                                        in
+                                        List.map2 overlaps fs (List.drop 1 fs)
+                                    )
+                        )
+                    |> List.any identity
+                    |> Expect.equal False
+        , test "the full album fans out, and is a single row" <|
+            \_ ->
+                screens
+                    |> List.map
+                        (\screen ->
+                            let
+                                points =
+                                    stampsAt screen 19
+
+                                ( xs, ys ) =
+                                    List.unzip points
+
+                                flat values =
+                                    List.maximum values == List.minimum values
+                            in
+                            flat xs || flat ys
+                        )
+                    |> Expect.equal [ True, True, True ]
+        , test "stamps never sit on a coin slot, whatever the coin count" <|
+            \_ ->
+                (screens ++ moreScreens)
+                    |> List.concatMap
+                        (\( w, h ) ->
+                            let
+                                coins =
+                                    ViewMap.slotPositions (layout w h) 80
+                            in
+                            stampsAt ( w, h ) 19
+                                |> List.filter (\p -> List.any (\c -> onCoin (16 + 1) c (footprint p)) coins)
+                                |> List.map (\p -> ( w, h, p ))
+                        )
+                    |> Expect.equal []
+        , test "stamps never sit on the die's dock, the mute corner or the purse" <|
+            \_ ->
+                (screens ++ moreScreens)
+                    |> List.concatMap
+                        (\( w, h ) ->
+                            let
+                                zones =
+                                    ViewMap.borderZones (layout w h) (dieHalf w h)
+                            in
+                            List.concatMap (stampsAt ( w, h )) everyCount
+                                |> List.filter (\p -> List.any (overlaps (footprint p)) [ zones.dock, zones.mute, zones.purse ])
+                                |> List.map (\p -> ( w, h, p ))
+                        )
+                    |> Expect.equal []
+        , test "where the strip has room, the stamps keep clear of the resting die too" <|
+            \_ ->
+                [ ( 740, 360 ), ( 844, 390 ), ( 1024, 768 ) ]
+                    |> List.concatMap
+                        (\( w, h ) ->
+                            let
+                                zones =
+                                    ViewMap.borderZones (layout w h) (dieHalf w h)
+                            in
+                            stampsAt ( w, h ) 19 |> List.filter (\p -> overlaps (footprint p) zones.die)
+                        )
+                    |> Expect.equal []
+        , test "the stamps go on the die's side: bottom (portrait phone), left (landscape phone), bottom band (desktop)" <|
+            \_ ->
+                let
+                    side ( w, h ) =
+                        let
+                            vb =
+                                (layout w h).viewBox
+
+                            ( x, y ) =
+                                stampsAt ( w, h ) 1 |> List.head |> Maybe.withDefault ( 0, 0 )
+                        in
+                        ( x < vb.x + vb.w / 2, y > vb.y + vb.h / 2 )
+                in
+                List.map side screens |> Expect.equal [ ( True, True ), ( True, False ), ( True, True ) ]
+        , test "a tilted stamp with its shadow takes a little over 30x22 units" <|
+            \_ ->
+                ViewMap.stampFootprint |> Expect.equal ( 34, 27 )
+        , test "the perforated outline: a closed path with a semicircle bite every 4 units on each edge" <|
+            \_ ->
+                let
+                    path =
+                        ViewMap.stampPerforation 30 22 1.3 4
+                in
+                ( ( String.startsWith "M0 0" path, String.endsWith "Z" path )
+                , List.length (String.indexes "A" path)
+                , String.contains "L1.7 0 A1.3 1.3 0 0 0 4.3 0" path
+                )
+                    |> Expect.equal ( ( True, True ), 2 * (7 + 5), True )
+        , test "the album lasts across games; a stamp opens only when the game is idle and no card waits" <|
+            \_ ->
+                let
+                    step msg m =
+                        Tuple.first (Main.update msg m)
+
+                    start =
+                        Main.initModel
+                            { seed = 3
+                            , width = 1024
+                            , height = 768
+                            , muted = True
+                            , theme = "pirate"
+                            , scale = 2
+                            , postcards = []
+                            , albums = [ { theme = "pirate", json = "[\"ruby-haul\",\"mutiny\"]" }, { theme = "moon", json = "{broken" }, { theme = "nope", json = "[\"mutiny\"]" } ]
+                            }
+
+                    opened =
+                        step (Main.OpenStamp "mutiny") start
+
+                    busyOpen =
+                        step (Main.OpenStamp "mutiny") { start | rolling = True }
+
+                    notInAlbum =
+                        step (Main.OpenStamp "marooned") start
+
+                    newMap =
+                        step (Main.NewMap 9) start
+                in
+                ( ( Dict.toList start.albums, opened.viewing, busyOpen.viewing )
+                , ( notInAlbum.viewing, Dict.get "pirate" newMap.albums )
+                , ( (step (Main.StepAlbum 1) opened).viewing, (step Main.CloseAlbum opened).viewing )
+                )
+                    |> Expect.equal
+                        ( ( [ ( "pirate", [ RubyHaul, Mutiny ] ) ], Just Mutiny, Nothing )
+                        , ( Nothing, Just [ RubyHaul, Mutiny ] )
+                        , ( Just RubyHaul, Nothing )
+                        )
+        , test "closing a shown card earns its stamp in the active theme's album" <|
+            \_ ->
+                let
+                    step msg m =
+                        Tuple.first (Main.update msg m)
+
+                    start =
+                        Main.initModel { seed = 3, width = 1024, height = 768, muted = True, theme = "moon", scale = 2, postcards = [], albums = [] }
+
+                    withCard =
+                        { start | postcards = Postcard.newDeck 1 |> Postcard.add (\e -> [ Postcard.slug e ]) [ Marooned ] |> Postcard.reveal }
+
+                    unshown =
+                        step Main.DismissPostcard withCard
+
+                    shown =
+                        withCard |> step Main.PostcardLoaded |> step Main.DismissPostcard
+                in
+                ( Dict.toList unshown.albums, Dict.toList shown.albums, shown.freshStamp )
+                    |> Expect.equal ( [], [ ( "moon", [ Marooned ] ) ], Just Marooned )
         ]

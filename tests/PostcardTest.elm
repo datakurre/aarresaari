@@ -461,4 +461,97 @@ suite =
                 \_ ->
                     Postcard.newDeck 1 |> Postcard.add (always []) [ RubyHaul ] |> Expect.equal (Postcard.newDeck 1)
             ]
+        , describe "stamp album"
+            [ test "closing a card that was shown adds its stamp; one closed before it loaded adds none" <|
+                \_ ->
+                    let
+                        opened =
+                            Postcard.newDeck 1 |> Postcard.add primaryOnly [ RubyHaul ] |> Postcard.reveal
+                    in
+                    ( Postcard.close [] opened |> Tuple.second
+                    , Postcard.close [] (Postcard.loaded opened) |> Tuple.second
+                    , Postcard.close [] (Postcard.newDeck 1) |> Tuple.second
+                    )
+                        |> Expect.equal ( [], [ RubyHaul ], [] )
+            , test "closing also closes the card, like dismiss" <|
+                \_ ->
+                    let
+                        deck =
+                            Postcard.newDeck 1 |> Postcard.add primaryOnly [ RubyHaul, Marooned ] |> Postcard.reveal |> Postcard.loaded
+                    in
+                    Postcard.close [] deck |> Tuple.first |> Expect.equal (Postcard.dismiss deck)
+            , test "a card that failed to load and was skipped adds no stamp" <|
+                \_ ->
+                    Postcard.newDeck 1
+                        |> Postcard.add primaryOnly [ RubyHaul ]
+                        |> Postcard.reveal
+                        |> Postcard.failed
+                        |> Postcard.close []
+                        |> Tuple.second
+                        |> Expect.equal []
+            , test "a repeat event (a later game's card) adds no second stamp" <|
+                \_ ->
+                    let
+                        shownAndClosed event album =
+                            Postcard.newDeck 2 |> Postcard.add primaryOnly [ event ] |> Postcard.reveal |> Postcard.loaded |> Postcard.close album |> Tuple.second
+                    in
+                    [] |> shownAndClosed RubyHaul |> shownAndClosed Marooned |> shownAndClosed RubyHaul |> Expect.equal [ RubyHaul, Marooned ]
+            , test "the album is in the order the stamps were earned" <|
+                \_ ->
+                    List.foldl Postcard.stamp [] [ Mutiny, IslandLandfall, TopazHaul, IslandLandfall ]
+                        |> Expect.equal [ Mutiny, IslandLandfall, TopazHaul ]
+            , test "stepping through the album wraps round at both ends" <|
+                \_ ->
+                    let
+                        album =
+                            [ RubyHaul, Marooned, Mutiny ]
+                    in
+                    ( ( Postcard.stepAlbum 1 album Mutiny, Postcard.stepAlbum -1 album RubyHaul, Postcard.stepAlbum 1 album RubyHaul )
+                    , ( Postcard.stepAlbum 1 [ RubyHaul ] RubyHaul, Postcard.stepAlbum 1 album TopazHaul )
+                    )
+                        |> Expect.equal ( ( Just RubyHaul, Just Mutiny, Just Marooned ), ( Just RubyHaul, Nothing ) )
+            , test "the album's JSON round-trips, for every event" <|
+                \_ ->
+                    ( Postcard.decodeAlbum (Postcard.encodeAlbum Postcard.all), Postcard.decodeAlbum (Postcard.encodeAlbum []) )
+                        |> Expect.equal ( Just Postcard.all, Just [] )
+            , test "the album is stored as a JSON list of slugs" <|
+                \_ ->
+                    Postcard.encodeAlbum [ RubyHaul, Marooned ] |> Expect.equal "[\"ruby-haul\",\"marooned\"]"
+            , test "corrupt album data is rejected" <|
+                \_ ->
+                    [ "", "null", "{}", "\"ruby-haul\"", "[1,2]", "[\"ruby-haul\",", "not json", "[[\"ruby-haul\"]]" ]
+                        |> List.map Postcard.decodeAlbum
+                        |> Expect.equal (List.repeat 8 Nothing)
+            , test "unknown slugs and repeats in stored data are dropped" <|
+                \_ ->
+                    Postcard.decodeAlbum "[\"ruby-haul\",\"x-wing\",\"ruby-haul\",\"mutiny\",\"\"]"
+                        |> Expect.equal (Just [ RubyHaul, Mutiny ])
+            , test "every slug reads back as its event" <|
+                \_ ->
+                    List.map (Postcard.slug >> Postcard.fromSlug) Postcard.all |> Expect.equal (List.map Just Postcard.all)
+            , test "a stamp's picture: the primary card, else the first alternative, else none" <|
+                \_ ->
+                    let
+                        shipped =
+                            [ "postcards/moon/emerald-haul-landscape-alt-2.webp"
+                            , "postcards/moon/emerald-haul-landscape-alt-1.webp"
+                            , "postcards/moon/ruby-haul-landscape-alt-1.webp"
+                            , "postcards/moon/ruby-haul-landscape.webp"
+                            ]
+                    in
+                    ( Theme.albumPicture shipped Theme.moon RubyHaul
+                    , Theme.albumPicture shipped Theme.moon EmeraldHaul
+                    , ( Theme.albumPicture shipped Theme.moon TopazHaul, Theme.albumPicture shipped Theme.pirate RubyHaul )
+                    )
+                        |> Expect.equal
+                            ( Just "postcards/moon/ruby-haul-landscape.webp"
+                            , Just "postcards/moon/emerald-haul-landscape-alt-1.webp"
+                            , ( Nothing, Nothing )
+                            )
+            , test "every event has a Finnish stamp name inside its card label" <|
+                \_ ->
+                    Postcard.all
+                        |> List.all (\e -> Postcard.name e /= "" && Postcard.label e == "Postikortti: " ++ Postcard.name e)
+                        |> Expect.equal True
+            ]
         ]

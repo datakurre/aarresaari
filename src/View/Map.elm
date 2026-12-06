@@ -7,6 +7,7 @@ module View.Map exposing
     , artCover
     , boardFor
     , boardToPixel
+    , borderZones
     , coinRevealMs
     , coinLayer
     , coinShowMs
@@ -22,6 +23,12 @@ module View.Map exposing
     , layout
     , nodePoint
     , pixelToBoard
+    , slotPositions
+    , Stamp
+    , stampFootprint
+    , stampPerforation
+    , stampSize
+    , stampSlots
     , syncBoard
     , toPixels
     , view
@@ -41,11 +48,12 @@ import Dict
 import Game exposing (Model, Move(..), Phase(..))
 import Html exposing (Html)
 import Html.Attributes
+import Json.Decode as D
 import Map exposing (Edge, Kind(..), Landmass, Map, Node, SpecialPlace(..), Transport(..))
 import Stone exposing (Stone(..))
 import Svg exposing (Svg, circle, g, line, polygon, svg, text)
 import Svg.Attributes as A
-import Svg.Events exposing (onClick)
+import Svg.Events exposing (onClick, preventDefaultOn)
 import Svg.Lazy
 
 
@@ -699,7 +707,21 @@ type alias Config msg =
     , onSlot : Int -> msg
     , onCraft : msg
     , onBackdrop : msg
+    , stamps : List Stamp
+    , freshStamp : Maybe String
+    , stampTab : Maybe String
+    , dieHalf : Float
+    , onStamp : String -> msg
+    , onStampKey : String -> String -> Maybe msg
     }
+
+
+{-| A postcard stamp in the album (see `viewStamps`): `id` is the event's
+slug, `picture` its card picture in the theme (if any), `label` the Finnish
+aria-label.
+-}
+type alias Stamp =
+    { id : String, picture : Maybe String, label : String }
 
 
 {-| The theme's flying craft (see `Theme`).
@@ -909,6 +931,7 @@ view config =
         , viewFlyable lay game config flyLinks
         , viewBalloon lay game config.craft config.flight
         , viewFrame lay
+        , viewStamps lay config
         , viewSlots lay config.themeArt.coinFace config.onSlot game config.flipping
         , viewAdmired lay config.themeArt.coinFace game config.admired
         , viewMoney lay game.money config.moneyDrop
@@ -2082,6 +2105,378 @@ viewAdmired lay coinFace model admired =
 
         Nothing ->
             text ""
+
+
+-- BORDER: POSTCARD STAMPS
+
+
+{-| A stamp's size in drawing units (a small landscape rectangle, the card's
+3:2 picture inset in it).
+-}
+stampSize : { w : Float, h : Float }
+stampSize =
+    { w = 30, h = 22 }
+
+
+{-| A stamp's footprint (width, height) on the board: the stamp tilted by
+`stampTilt` plus its hard shadow, rounded up.
+-}
+stampFootprint : ( Float, Float )
+stampFootprint =
+    let
+        t =
+            degrees stampTilt
+    in
+    ( toFloat (ceiling (stampSize.w * cos t + stampSize.h * sin t + 2))
+    , toFloat (ceiling (stampSize.w * sin t + stampSize.h * cos t + 2))
+    )
+
+
+{-| The stamps lean by this many degrees, alternately left and right, so they
+read as stamps and not coins.
+-}
+stampTilt : Float
+stampTilt =
+    4
+
+
+{-| The least distance between two stamp centres when a long album is fanned
+out into an overlapping row.
+-}
+stampMinStep : Float
+stampMinStep =
+    10
+
+
+{-| The places on the border the stamps must keep clear of (drawing units):
+the resting die's `dock` (on a phone the bottom-left corner of the slot
+strip; on a larger screen the corner of the frame band under the left coin
+column, which the coins leave to the die), the `die` drawn at rest there
+(`dieHalf` is half the die's size in CSS pixels; on a larger screen the die
+rests on the board, so this is the dock again), the `mute` button's corner
+(top left) and the `purse` at its largest.
+-}
+borderZones : Layout -> Float -> { dock : Rect, die : Rect, mute : Rect, purse : Rect }
+borderZones lay dieHalf =
+    let
+        vb =
+            lay.viewBox
+
+        s =
+            lay.scale
+
+        muteEnd =
+            60 / s + slotRadius
+
+        mute =
+            { x = vb.x, y = vb.y, w = muteEnd, h = muteEnd }
+    in
+    if lay.phone then
+        let
+            geo =
+                phoneGeometry lay
+
+            -- the die's rest spot in its dock (as `freeSpot` puts it), drawn
+            -- `dieHalf` around it plus the tilted cube's extra 11px
+            ( dx, dy ) =
+                ( vb.x + geo.dock / 2 + 14 / s, vb.y + vb.h - geo.dock / 2 - 14 / s )
+
+            half =
+                (dieHalf + 11) / s
+        in
+        { dock = { x = vb.x, y = vb.y + vb.h - geo.dock, w = geo.dock, h = geo.dock }
+        , die = { x = dx - half, y = dy - half, w = 2 * half, h = 2 * half }
+        , mute = mute
+        , purse = { x = geo.pileLeft, y = geo.pileTop, w = vb.x + vb.w - geo.pileLeft, h = vb.y + vb.h - geo.pileTop }
+        }
+
+    else
+        let
+            dock =
+                { x = vb.x, y = vb.y + vb.h - 140 / s - 20, w = frameMargin, h = 140 / s + 20 }
+
+            -- ten coin columns and the bills (see `viewMoney`)
+            purseW =
+                500
+        in
+        { dock = dock
+        , die = dock
+        , mute = mute
+        , purse = { x = vb.x + vb.w - purseW, y = vb.y + vb.h - bandCentre - 63 - 8, w = purseW, h = bandCentre + 63 + 8 }
+        }
+
+
+{-| Where the album's `count` stamps sit (centres, in album order), on the
+border opposite the coins:
+
+  - Phone, portrait: in the bottom strip (the die's), on a line between the
+    coin overflow line and the drawing, from the die to the purse.
+  - Phone, landscape: in the left strip (the die's), on a line between the
+    coin line and the drawing, from below the mute corner down to the die.
+  - Larger screens: in the frame's bottom band (no coins there), from the
+    corner to the purse.
+
+The row keeps clear of the resting die where it can (on a short strip it may
+reach under the die, never into its dock), of the mute corner and of the
+purse. When the stamps do not fit side by side, the row fans out into an
+overlapping one, never closer than `stampMinStep` between centres; the room
+is always enough for all 19 events on a phone-sized or larger screen.
+
+-}
+stampSlots : Layout -> Float -> Int -> List ( Float, Float )
+stampSlots lay dieHalf count =
+    let
+        vb =
+            lay.viewBox
+
+        zones =
+            borderZones lay dieHalf
+
+        ( fw, fh ) =
+            stampFootprint
+
+        -- the most stamps there can be (one per event)
+        most =
+            19
+
+        need ext =
+            ext + toFloat (most - 1) * stampMinStep
+
+        -- centres along [lo, hi] (footprint edges) for an extent `ext`
+        row lo hi ext =
+            let
+                step =
+                    if count <= 1 then
+                        0
+
+                    else
+                        min (ext + 4) ((hi - lo - ext) / toFloat (count - 1))
+            in
+            List.range 0 (count - 1) |> List.map (\i -> lo + ext / 2 + toFloat i * step)
+
+        gap =
+            4
+    in
+    if count <= 0 then
+        []
+
+    else if lay.phone then
+        let
+            geo =
+                phoneGeometry lay
+
+            -- the stamp line, just inside the coin line (drawing side)
+            across ext =
+                geo.inset + slotRadius + 2 + ext / 2
+        in
+        if lay.rotated then
+            let
+                hi =
+                    zones.purse.x - gap
+
+                lo =
+                    min (zones.die.x + zones.die.w + gap) (hi - need fw)
+                        |> max (zones.dock.x + zones.dock.w + gap)
+            in
+            row lo hi fw |> List.map (\x -> ( x, vb.y + vb.h - across fh ))
+
+        else
+            let
+                lo =
+                    zones.mute.y + zones.mute.h + gap
+
+                hi =
+                    max (zones.die.y - gap) (lo + need fh)
+                        |> min (zones.dock.y - gap)
+            in
+            row lo hi fh |> List.map (\y -> ( vb.x + across fw, y ))
+
+    else
+        let
+            hi =
+                zones.purse.x - gap
+
+            -- from the frame corner, level with the top row of coins (on a
+            -- narrow screen nearer the corner, never under the left coins)
+            lo =
+                min (vb.x + 70 + 48 / lay.scale - slotRadius) (hi - need fw)
+                    |> max (zones.dock.x + zones.dock.w + gap)
+        in
+        row lo hi fw |> List.map (\x -> ( x, vb.y + vb.h - bandCentre ))
+
+
+{-| The perforated outline of a `w` x `h` stamp with its top-left corner at
+the origin: the edges are bitten by semicircles of radius `r` every `pitch`
+units, evenly spaced (an SVG path, clockwise).
+-}
+stampPerforation : Float -> Float -> Float -> Float -> String
+stampPerforation w h r pitch =
+    let
+        centres len =
+            let
+                n =
+                    max 1 (floor (len / pitch))
+
+                margin =
+                    (len - toFloat n * pitch) / 2
+            in
+            List.range 0 (n - 1) |> List.map (\i -> margin + pitch * (toFloat i + 0.5))
+
+        -- a bite into the stamp: an arc to the far side of the bite (sweep 0
+        -- turns inward when the outline runs clockwise)
+        arcTo ( x, y ) =
+            "A" ++ num r ++ " " ++ num r ++ " 0 0 0 " ++ num x ++ " " ++ num y
+
+        lineTo ( x, y ) =
+            "L" ++ num x ++ " " ++ num y
+    in
+    String.join " "
+        (List.concat
+            [ [ "M0 0" ]
+            , List.concatMap (\c -> [ lineTo ( c - r, 0 ), arcTo ( c + r, 0 ) ]) (centres w)
+            , [ lineTo ( w, 0 ) ]
+            , List.concatMap (\c -> [ lineTo ( w, c - r ), arcTo ( w, c + r ) ]) (centres h)
+            , [ lineTo ( w, h ) ]
+            , List.concatMap (\c -> [ lineTo ( w - c + r, h ), arcTo ( w - c - r, h ) ]) (centres w)
+            , [ lineTo ( 0, h ) ]
+            , List.concatMap (\c -> [ lineTo ( 0, h - c + r ), arcTo ( 0, h - c - r ) ]) (centres h)
+            , [ "Z" ]
+            ]
+        )
+
+{-| The album's stamps on the border (`stampSlots`), in the order they were
+earned, later ones over earlier ones. Each is a cream perforated stamp with
+the event's picture inset, a hard shadow and a slight alternating tilt; no
+text (the event is the aria-label). Each is a button: a tap, Enter or Space
+opens it (`onStamp`), other keys go to `onStampKey` (the arrows move the
+focus); only one stamp (`stampTab`, else the newest) is in the tab order.
+The `freshStamp` flies in from the closing card (the middle of the screen,
+card-sized) to its place.
+-}
+viewStamps : Layout -> Config msg -> Svg msg
+viewStamps lay config =
+    let
+        count =
+            List.length config.stamps
+
+        vb =
+            lay.viewBox
+
+        tab =
+            case config.stampTab of
+                Just id ->
+                    if List.any (\st -> st.id == id) config.stamps then
+                        Just id
+
+                    else
+                        List.reverse config.stamps |> List.head |> Maybe.map .id
+
+                Nothing ->
+                    List.reverse config.stamps |> List.head |> Maybe.map .id
+
+        ( w, h ) =
+            ( stampSize.w, stampSize.h )
+
+        outline =
+            stampPerforation w h 1.3 4
+
+        -- the card's width on screen (see `.postcard__card`), for the flight
+        cardPx =
+            min (lay.width - 32) (min 768 ((lay.height - 32) * 1.5))
+
+        flight =
+            [ ( "--fx", num (vb.x + vb.w / 2) ++ "px" )
+            , ( "--fy", num (vb.y + vb.h / 2) ++ "px" )
+            , ( "--fk", num (max 1 (cardPx / lay.scale / (w - 6))) )
+            ]
+
+        stamp i st ( sx, sy ) =
+            let
+                tilt =
+                    if modBy 2 i == 0 then
+                        stampTilt
+
+                    else
+                        -stampTilt
+
+                fresh =
+                    config.freshStamp == Just st.id
+            in
+            g
+                ([ A.class
+                    (if fresh then
+                        "stamp stamp--fresh"
+
+                     else
+                        "stamp"
+                    )
+                 , Html.Attributes.id ("stamp-" ++ st.id)
+                 , Html.Attributes.attribute "role" "button"
+                 , Html.Attributes.attribute "tabindex"
+                    (if tab == Just st.id then
+                        "0"
+
+                     else
+                        "-1"
+                    )
+                 , Html.Attributes.attribute "aria-label" st.label
+                 , Html.Attributes.attribute "data-stamp" st.id
+                 , cssVars
+                    ([ ( "--sx", num sx ++ "px" ), ( "--sy", num sy ++ "px" ), ( "--tilt", num tilt ++ "deg" ) ]
+                        ++ (if fresh then
+                                flight
+
+                            else
+                                []
+                           )
+                    )
+                 , onClick (config.onStamp st.id)
+                 , preventDefaultOn "keydown"
+                    (D.field "key" D.string
+                        |> D.andThen
+                            (\k ->
+                                if k == "Enter" || k == " " then
+                                    D.succeed ( config.onStamp st.id, True )
+
+                                else
+                                    case config.onStampKey st.id k of
+                                        Just m ->
+                                            D.succeed ( m, True )
+
+                                        Nothing ->
+                                            D.fail "other key"
+                            )
+                    )
+                 ]
+                )
+                [ Svg.rect [ A.x (num (-w / 2 - 3)), A.y (num (-h / 2 - 3)), A.width (num (w + 6)), A.height (num (h + 6)), A.class "stamp__hit" ] []
+                , Svg.path [ A.d outline, A.transform ("translate(" ++ num (-w / 2 + 1.2) ++ " " ++ num (-h / 2 + 1.6) ++ ")"), A.class "stamp__shadow" ] []
+                , Svg.path [ A.d outline, A.transform ("translate(" ++ num (-w / 2) ++ " " ++ num (-h / 2) ++ ")"), A.class "stamp__paper" ] []
+                , case st.picture of
+                    Just picture ->
+                        Svg.image
+                            [ A.xlinkHref picture
+                            , Html.Attributes.attribute "href" picture
+                            , A.x (num (-w / 2 + 3))
+                            , A.y (num (-h / 2 + 3))
+                            , A.width (num (w - 6))
+                            , A.height (num (h - 6))
+                            , A.preserveAspectRatio "xMidYMid slice"
+                            , A.class "stamp__picture"
+                            ]
+                            []
+
+                    Nothing ->
+                        Svg.rect [ A.x (num (-w / 2 + 3)), A.y (num (-h / 2 + 3)), A.width (num (w - 6)), A.height (num (h - 6)), A.class "stamp__blank" ] []
+                , Svg.rect [ A.x (num (-w / 2 - 2)), A.y (num (-h / 2 - 2)), A.width (num (w + 4)), A.height (num (h + 4)), A.rx "2", A.class "stamp__ring" ] []
+                ]
+    in
+    if count == 0 then
+        text ""
+
+    else
+        g [ A.class "stamps" ]
+            (List.map3 stamp (List.range 0 (count - 1)) config.stamps (stampSlots lay config.dieHalf count))
 
 
 {-| The purse as a pile on the bottom-right of the frame: one gold coin per

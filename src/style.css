@@ -185,6 +185,29 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 @supports (aspect-ratio: 1) { .postcard__card { width: min(100%, 48rem, calc((100vh - 2rem) * var(--postcard-aspect, 3 / 2))); width: min(100%, 48rem, calc((100dvh - 2rem) * var(--postcard-aspect, 3 / 2))); } }
 .postcard__img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .postcard__card:focus-visible { outline: 3px solid #ffcc33; outline-offset: 4px; }
+/* The album viewer (Main.viewAlbum): a stamp's card, larger than an earned
+   card (same shape), growing out of the middle; chevrons step through it. */
+.postcard--album { animation: album-grow 0.3s ease-out; }
+.postcard--album .postcard__card { width: min(100%, 64rem); }
+@supports (aspect-ratio: 1) { .postcard--album .postcard__card { width: min(100%, 64rem, calc((100vh - 2rem) * var(--postcard-aspect, 3 / 2))); width: min(100%, 64rem, calc((100dvh - 2rem) * var(--postcard-aspect, 3 / 2))); } }
+.album__nav { position: absolute; top: 50%; width: 3rem; height: 3rem; margin-top: -1.5rem; padding: 0.6rem; border: 3px solid #1a1423; border-radius: 50%; background: #fff4d6; box-shadow: 2px 3px 0 #1a1423; cursor: pointer; touch-action: manipulation; }
+.album__nav--prev { left: max(0.4rem, env(safe-area-inset-left)); }
+.album__nav--next { right: max(0.4rem, env(safe-area-inset-right)); }
+.album__nav:focus-visible { outline: 3px solid #ffcc33; outline-offset: 3px; }
+.album__chevron { display: block; width: 100%; height: 100%; fill: none; stroke: #1a1423; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes album-grow { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+
+/* Postcard stamps on the border (View.Map.viewStamps): drawn at the origin,
+   moved to their place and tilted by CSS; a new one flies in from the card. */
+.stamp { cursor: pointer; outline: none; transform: translate(var(--sx), var(--sy)) rotate(var(--tilt)); }
+.stamp--fresh { animation: stamp-in 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
+@keyframes stamp-in { from { transform: translate(var(--fx), var(--fy)) scale(var(--fk)) rotate(0deg); } to { transform: translate(var(--sx), var(--sy)) scale(1) rotate(var(--tilt)); } }
+.stamp__hit { fill: transparent; pointer-events: all; }
+.stamp__shadow { fill: #1a1423; fill-opacity: 0.55; }
+.stamp__paper { fill: #fff4d6; stroke: rgba(26, 20, 35, 0.35); stroke-width: 0.4; }
+.stamp__blank { fill: #e8d3a2; }
+.stamp__ring { fill: none; stroke: none; stroke-width: 2; pointer-events: none; }
+.stamp:focus-visible .stamp__ring { stroke: #ffcc33; }
 @keyframes postcard-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes end-pulse { to { transform: scale(1.08) rotate(-4deg); } }
@@ -231,7 +254,7 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 @media (prefers-reduced-motion: reduce) {
   .portrait-menu__rotate .portrait-menu__landscape { animation: none; }
   .ship, .balloon--flying, .die-drag { transition: none; }
-  .die-drag--ready .die, .party--walking, .party--idle, .endscreen__coin, .postcard { animation: none; }
+  .die-drag--ready .die, .party--walking, .party--idle, .endscreen__coin, .postcard, .stamp--fresh { animation: none; }
   .node__step, .node__fly, .node__early, .money__coin, .money__bill, .craft-bob, .goal__ring { animation: none; }
   .admired { animation-name: admire-still; }
   @keyframes admire-still { 0%, 100% { transform: translate(var(--tx), var(--ty)) scale(var(--k)); } }

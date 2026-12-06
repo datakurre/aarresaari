@@ -27,6 +27,27 @@ function initialScale() {
   }
 }
 
+// The stamp albums kept across games, one per theme, under
+// "aarrekartta-album-<theme>" (a JSON list of event slugs). They are passed to
+// Elm as raw strings and checked there (Postcard.decodeAlbum); anything
+// unreadable is simply no album.
+const ALBUM_PREFIX = 'aarrekartta-album-';
+function storedAlbums() {
+  const albums = [];
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(ALBUM_PREFIX)) {
+        const json = localStorage.getItem(key);
+        if (typeof json === 'string') albums.push({ theme: key.slice(ALBUM_PREFIX.length), json });
+      }
+    }
+  } catch (_) {
+    // storage unavailable: no albums
+  }
+  return albums;
+}
+
 // A fresh seed on every page load: a reload is a new, procedurally generated map.
 const seed = Math.floor(Math.random() * 2147483647);
 const app = Elm.Main.init({
@@ -40,15 +61,19 @@ const app = Elm.Main.init({
     scale: initialScale(),
     // landscape postcards found at build time (vite.config.js)
     postcards: __LANDSCAPE_POSTCARDS__,
+    albums: storedAlbums(),
   },
 });
 connectAudio(app.ports.audio);
 
-// Remember a preference (only the map scale today).
+// Remember a preference: the map scale, or a theme's stamp album ("album-<theme>").
 app.ports.storePref.subscribe(({ key, value }) => {
-  if (key !== 'scale') return;
+  let storageKey;
+  if (key === 'scale') storageKey = SCALE_KEY;
+  else if (/^album-[a-z]+$/.test(key)) storageKey = `aarrekartta-${key}`;
+  else return;
   try {
-    localStorage.setItem(SCALE_KEY, value);
+    localStorage.setItem(storageKey, value);
   } catch (_) {
     // storage unavailable: the choice just isn't remembered
   }

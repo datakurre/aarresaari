@@ -15,6 +15,26 @@ devenv shell -- dev   # Vite dev server on :8000
 Always run `test` and `build` before committing. CI (`.github/workflows/ci.yml`) and the
 Pages deploy run the same commands on every push to `main`.
 
+## Playing the game (for agents)
+
+Use this when driving the live app in a browser (for example via `playwright-python` over CDP on `http://127.0.0.1:$AGENT_SANDBOX_BROWSER_CDP_PORT` or headless Chromium) to test gameplay or iterate on the UI.
+
+### Rules summary
+
+- **Goal:** Find **Aarressaaren aarre** under a face-down coin and bring it back to **Tortuga** or **Merirosvojen poukama** within `150` turns (`Game.maxTurns`), or the crew mutinies.
+- **Money & travel:** Start with `300 €`. Leaving a port by sea costs `100 €`; if `< 100 €` at a port with sea routes, rolling lets you sail `1–2` sea steps for free. A hot-air balloon (`Ilmapallo`, `500 €`) flies between air-linked ports without a die roll and turns the landing port's coin.
+- **Coins & places:** Only the coin at the **end** of a move is turned (free). **Merirosvot** take all your money; **Aarrekartta** adds a coin slot showing a minimap with an `X` for the treasure; **Port Royal** pays `+500 €` on first arrival; **Cartagena** doubles gems; **Hurrikaaniranta** blank skips 3 turns; **Autiosaari** and **Mangrovesuo** trap you until you roll `1–2` (or fly from Autiosaari).
+
+### UI selectors & turn loop
+
+There is no on-screen text; controls use CSS classes and Finnish `aria-label`s:
+
+1. **Theme chooser (`.chooser`):** On startup, click a theme button (e.g. `button[aria-label="Merirosvokartta"]`) or roll the die to dismiss it.
+2. **Postcards (`.postcard`):** Event cards appear as `div.postcard[role="dialog"]` (`postcard--loading` while loading) and intercept pointer events. Dismiss by clicking `.postcard__card` (or pressing `Escape`) before interacting with the board.
+3. **Roll the die (`.die-drag`):** Ready when it has class `die-drag--ready` (and `die-drag--walk` while picking a destination). Focus `.die-drag` and press `Enter` or `Space` to roll in place; read the result from `.die-drag [role="img"]` (`aria-label="Noppa: <n>"`).
+4. **Move:** Click any `.node__hit[data-node]` to walk there. To fly when affordable at an air-linked port, click `.craft__hit` (`aria-label="Ilmapallo"`) and then a `.flymode__target` (or `.flymode__backdrop` to cancel).
+5. **Inspect & end:** Collected coins/maps appear in `.slot[data-slot]`; `.money__coin` counts `100 €` coins. On win or loss, `.endscreen__coin` appears; click it to start a new game.
+
 ## Architecture
 
 - `src/Game.elm`: rules only. Dice, walks, money, coins, win and lose. No map shapes or art.

@@ -74,6 +74,10 @@ type alias Model =
     , admired : Maybe ( Int, Int )
     , postcards : Postcard.Deck
     , shippedPostcards : List String
+    , albums : Dict.Dict String (List Postcard.Event)
+    , viewing : Maybe Postcard.Event
+    , freshStamp : Maybe Postcard.Event
+    , stampFocus : Maybe Postcard.Event
     , board : View.Map.Board
     , options : Game.Options
     }
@@ -117,15 +121,22 @@ type Msg
     | PostcardLoaded
     | PostcardFailed
     | DismissPostcard
+    | OpenStamp String
+    | FocusStamp String
+    | StepAlbum Int
+    | CloseAlbum
+    | ClearFresh String
     | NoOp
 
 
 {-| `scale` is the remembered map scale in half-steps (see `validScale`);
 `postcards` the landscape postcard files the build found (paths relative to
-the site root, see `vite.config.js` and `Theme.postcardFor`).
+the site root, see `vite.config.js` and `Theme.postcardFor`); `albums` the
+stored stamp albums, one per theme (`json` as `Postcard.encodeAlbum` wrote
+it, unchecked: see `albumsFrom`).
 -}
 type alias Flags =
-    { seed : Int, width : Float, height : Float, muted : Bool, theme : String, scale : Int, postcards : List String }
+    { seed : Int, width : Float, height : Float, muted : Bool, theme : String, scale : Int, postcards : List String, albums : List { theme : String, json : String } }
 
 
 {-| Audio cues for `src/audio.js`: `kind` is "sfx", "music" or "mute"; `id`
@@ -136,7 +147,8 @@ port audio : { kind : String, id : String } -> Cmd msg
 
 
 {-| Preferences for `src/main.js` to remember in localStorage; `key` "scale"
-saves the map scale (half-steps as a string).
+saves the map scale (half-steps as a string); `key` "album-<theme>" saves
+that theme's stamp album (`Postcard.encodeAlbum`).
 -}
 port storePref : { key : String, value : String } -> Cmd msg
 
@@ -170,6 +182,10 @@ initModel flags =
             , admired = Nothing
             , postcards = Postcard.newDeck flags.seed
             , shippedPostcards = flags.postcards
+            , albums = albumsFrom flags.albums
+            , viewing = Nothing
+            , freshStamp = Nothing
+            , stampFocus = Nothing
             , rolling = False
             , throws = 0
             , drag = Nothing
@@ -195,6 +211,88 @@ initModel flags =
             , options = Game.optionsFor game
             }
         )
+
+
+{-| The stored stamp albums by theme name; an album that is not valid JSON
+of slugs is left out (`Postcard.decodeAlbum`), and so is an unknown theme.
+-}
+albumsFrom : List { theme : String, json : String } -> Dict.Dict String (List Postcard.Event)
+albumsFrom stored =
+    stored
+        |> List.filter (\a -> List.any (\t -> t.name == a.theme) Theme.all)
+        |> List.filterMap (\a -> Postcard.decodeAlbum a.json |> Maybe.map (Tuple.pair a.theme))
+        |> Dict.fromList
+
+
+{-| The active theme's stamp album, in the order the stamps were earned.
+-}
+albumOf : Model -> List Postcard.Event
+albumOf model =
+    Dict.get model.theme.name model.albums |> Maybe.withDefault []
+
+
+{-| Whether a stamp can be opened now: nothing rolls, walks, flies or flips,
+and no earned card is open or waiting.
+-}
+canOpenStamp : Model -> Bool
+canOpenStamp model =
+    not (busy model)
+        && (model.flipping == Nothing)
+        && (model.postcards.showing == Nothing)
+        && List.isEmpty model.postcards.queue
+
+
+{-| The stamp a key on a focused stamp moves the focus to: the arrows step
+(wrapping round), Home and End jump to the ends.
+-}
+stampKey : List Postcard.Event -> String -> String -> Maybe Msg
+stampKey album id key =
+    let
+        go by =
+            Postcard.fromSlug id
+                |> Maybe.andThen (Postcard.stepAlbum by album)
+                |> Maybe.map (Postcard.slug >> FocusStamp)
+    in
+    case key of
+        "ArrowRight" ->
+            go 1
+
+        "ArrowDown" ->
+            go 1
+
+        "ArrowLeft" ->
+            go -1
+
+        "ArrowUp" ->
+            go -1
+
+        "Home" ->
+            List.head album |> Maybe.map (Postcard.slug >> FocusStamp)
+
+        "End" ->
+            List.reverse album |> List.head |> Maybe.map (Postcard.slug >> FocusStamp)
+
+        _ ->
+            Nothing
+
+
+{-| Id of a stamp on the border (`View.Map.viewStamps`).
+-}
+stampId : Postcard.Event -> String
+stampId event =
+    "stamp-" ++ Postcard.slug event
+
+
+{-| Id of the album viewer's card (it takes the focus).
+-}
+albumCloseId : String
+albumCloseId =
+    "album-close"
+
+
+focusId : String -> Cmd Msg
+focusId id =
+    Browser.Dom.focus id |> Task.attempt (always NoOp)
 
 
 {-| Bring the cached board geometry and move options up to date with the
@@ -497,7 +595,7 @@ updateModel msg model =
     case msg of
         ChooseTheme name ->
             -- a theme chosen before the first throw starts a fresh map
-            ( { model | theme = Theme.byName name, themeChosen = True }
+            ( { model | theme = Theme.byName name, themeChosen = True, viewing = Nothing, freshStamp = Nothing }
             , Cmd.batch
                 [ audio { kind = "theme", id = name }
                 , Random.generate NewMap (Random.int 1 2147483646)
@@ -520,7 +618,8 @@ updateModel msg model =
                 )
 
         NewMap seed ->
-            ( placeSpots { model | game = Game.initAt model.mapScale seed, dieAt = Nothing, postcards = Postcard.newDeck seed }, Cmd.none )
+            -- (the stamp album is kept: it lasts across games)
+            ( placeSpots { model | game = Game.initAt model.mapScale seed, dieAt = Nothing, postcards = Postcard.newDeck seed, viewing = Nothing }, Cmd.none )
 
         NewGame ->
             ( model, Random.generate NewMap (Random.int 1 2147483646) )
@@ -725,8 +824,9 @@ updateModel msg model =
             ( model, Browser.Navigation.reload )
 
         RevealPostcard ->
-            if model.postcards.showing == Nothing && (busy model || model.flipping /= Nothing) then
-                -- a later move is still rolling, walking or showing its coin
+            if model.postcards.showing == Nothing && (busy model || model.flipping /= Nothing || model.viewing /= Nothing) then
+                -- a later move is still rolling, walking or showing its coin,
+                -- or the album is open: the card waits in the queue
                 ( model, Process.sleep 400 |> Task.perform (always RevealPostcard) )
 
             else
@@ -747,7 +847,73 @@ updateModel msg model =
             ( { model | postcards = Postcard.failed model.postcards }, Cmd.none )
 
         DismissPostcard ->
-            ( { model | postcards = Postcard.dismiss model.postcards }, Cmd.none )
+            let
+                before =
+                    albumOf model
+
+                ( deck, album ) =
+                    Postcard.close before model.postcards
+            in
+            case List.reverse album |> List.head of
+                Just earned ->
+                    if album /= before then
+                        -- a new stamp: it flies in from the card, and is saved
+                        ( { model
+                            | postcards = deck
+                            , albums = Dict.insert model.theme.name album model.albums
+                            , freshStamp = Just earned
+                          }
+                        , Cmd.batch
+                            [ storePref { key = "album-" ++ model.theme.name, value = Postcard.encodeAlbum album }
+                            , Process.sleep 800 |> Task.perform (always (ClearFresh (Postcard.slug earned)))
+                            ]
+                        )
+
+                    else
+                        ( { model | postcards = deck }, Cmd.none )
+
+                Nothing ->
+                    ( { model | postcards = deck }, Cmd.none )
+
+        OpenStamp id ->
+            case Postcard.fromSlug id of
+                Just event ->
+                    if canOpenStamp model && List.member event (albumOf model) then
+                        ( { model | viewing = Just event, stampFocus = Just event, admired = Nothing }, focusId albumCloseId )
+
+                    else
+                        ( model, Cmd.none )
+
+                Nothing ->
+                    ( model, Cmd.none )
+
+        FocusStamp id ->
+            ( { model | stampFocus = Postcard.fromSlug id }, focusId ("stamp-" ++ id) )
+
+        StepAlbum by ->
+            case model.viewing |> Maybe.andThen (Postcard.stepAlbum by (albumOf model)) of
+                Just event ->
+                    ( { model | viewing = Just event, stampFocus = Just event }, Cmd.none )
+
+                Nothing ->
+                    ( model, Cmd.none )
+
+        CloseAlbum ->
+            ( { model | viewing = Nothing }
+            , case model.viewing of
+                Just event ->
+                    focusId (stampId event)
+
+                Nothing ->
+                    Cmd.none
+            )
+
+        ClearFresh id ->
+            if Maybe.map Postcard.slug model.freshStamp == Just id then
+                ( { model | freshStamp = Nothing }, Cmd.none )
+
+            else
+                ( model, Cmd.none )
 
         NoOp ->
             ( model, Cmd.none )
@@ -975,9 +1141,26 @@ view model =
             , onBackdrop = ExitFly
             , walking = Maybe.map (\a -> ( a.path, a.index )) model.walkAnim
             , onTap = onTap
+            , stamps = List.map (stampView model) album
+            , freshStamp = Maybe.map Postcard.slug model.freshStamp
+            , stampTab = Maybe.map Postcard.slug model.stampFocus
+            , dieHalf = dieHalfOf model
+            , onStamp = OpenStamp
+            , onStampKey = stampKey album
             }
+
+        album =
+            albumOf model
     in
-    div [ class ("app " ++ model.theme.className), attribute "data-state" (debugState g ++ " postcard=" ++ (Maybe.map (.event >> Postcard.slug) model.postcards.showing |> Maybe.withDefault "none")) ]
+    div
+        [ class ("app " ++ model.theme.className)
+        , attribute "data-state"
+            (debugState g
+                ++ (" postcard=" ++ (Maybe.map (.event >> Postcard.slug) model.postcards.showing |> Maybe.withDefault "none"))
+                ++ (" album=" ++ String.fromInt (List.length album))
+                ++ (" viewing=" ++ (Maybe.map Postcard.slug model.viewing |> Maybe.withDefault "none"))
+            )
+        ]
         [ View.Map.view mapConfig
         , viewDie model
         , View.Map.coinLayer mapConfig
@@ -988,6 +1171,7 @@ view model =
         , Html.Lazy.lazy3 viewPortraitMenu model.theme.name model.muted model.mapScale
         , Html.Lazy.lazy2 viewBanner model.theme g
         , Html.Lazy.lazy viewPostcard model.postcards
+        , Html.Lazy.lazy4 viewAlbum model.shippedPostcards model.theme album model.viewing
         ]
 
 
@@ -1502,6 +1686,93 @@ viewPostcard deck =
                         []
                     ]
                 ]
+
+        Nothing ->
+            text ""
+
+
+{-| A stamp as the board draws it: the event's picture in the active theme.
+-}
+stampView : Model -> Postcard.Event -> View.Map.Stamp
+stampView model event =
+    { id = Postcard.slug event
+    , picture = Theme.albumPicture model.shippedPostcards model.theme event
+    , label = "Postimerkki: " ++ Postcard.name event
+    }
+
+
+{-| The album viewer: the card of the opened stamp, larger than an earned
+card (same shape), in the active theme (`Theme.albumPicture`). A tap on the
+card or beside it, Escape, or Enter or Space on the focused card closes it;
+the chevron buttons and the left and right arrows step through the album
+(wrapping round). No visible text (aria-labels only).
+-}
+viewAlbum : List String -> Theme -> List Postcard.Event -> Maybe Postcard.Event -> Html Msg
+viewAlbum shipped theme album viewing =
+    case viewing of
+        Just event ->
+            let
+                ( aw, ah ) =
+                    Postcard.aspect
+
+                nav cls label by path =
+                    Html.button
+                        [ class ("album__nav " ++ cls)
+                        , attribute "aria-label" label
+                        , custom "click" (D.succeed { message = StepAlbum by, stopPropagation = True, preventDefault = True })
+                        ]
+                        [ Svg.svg [ SA.viewBox "0 0 24 24", SA.class "album__chevron", attribute "aria-hidden" "true" ]
+                            [ Svg.path [ SA.d path ] [] ]
+                        ]
+            in
+            div
+                [ class "postcard postcard--album"
+                , attribute "style" ("--postcard-aspect: " ++ String.fromInt aw ++ " / " ++ String.fromInt ah)
+                , attribute "role" "dialog"
+                , attribute "aria-modal" "true"
+                , attribute "aria-label" ("Postimerkkialbumi. " ++ Postcard.label event)
+                , onClick CloseAlbum
+                , preventDefaultOn "keydown"
+                    (D.field "key" D.string
+                        |> D.andThen
+                            (\k ->
+                                case k of
+                                    "Escape" ->
+                                        D.succeed ( CloseAlbum, True )
+
+                                    "ArrowLeft" ->
+                                        D.succeed ( StepAlbum -1, True )
+
+                                    "ArrowRight" ->
+                                        D.succeed ( StepAlbum 1, True )
+
+                                    _ ->
+                                        D.fail "other key"
+                            )
+                    )
+                ]
+                ([ Html.button
+                    [ class "postcard__card"
+                    , Html.Attributes.id albumCloseId
+                    , attribute "aria-label" "Sulje postikortti"
+                    ]
+                    [ case Theme.albumPicture shipped theme event of
+                        Just picture ->
+                            img [ class "postcard__img", src picture, alt "" ] []
+
+                        Nothing ->
+                            text ""
+                    ]
+                 ]
+                    ++ (if List.length album > 1 then
+                            [ nav "album__nav--prev" "Edellinen postikortti" -1 "M15 4 L7 12 L15 20"
+                            , nav "album__nav--next" "Seuraava postikortti" 1 "M9 4 L17 12 L9 20"
+                            ]
+
+                        else
+                            []
+                       )
+                )
 
         Nothing ->
             text ""

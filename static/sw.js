@@ -9,9 +9,10 @@
 // (postcards/<theme>/<slug>-landscape.webp) are not precached either: each is
 // stored the first time it is shown (network first, below), so a card added
 // later needs no list change here. Offline, a card never shown before fails
-// to load and the game skips it. Bump CACHE whenever a file
+// to load and the game skips it. The album stamps reuse these same card
+// pictures (an earned stamp's card was shown, so it is cached). Bump CACHE whenever a file
 // under static/ is added, renamed or changed, including audio.
-var CACHE = 'aarrekartta-v21';
+var CACHE = 'aarrekartta-v22';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',

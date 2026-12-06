@@ -1,4 +1,4 @@
-module Theme exposing (Music, Sfx, Theme, all, byName, christmas, coinFace, jungle, martian, moon, pirate, postcardFor, postcardVariants, subnautical)
+module Theme exposing (Music, Sfx, Theme, albumPicture, all, byName, christmas, coinFace, jungle, martian, moon, pirate, postcardFor, postcardVariants, subnautical)
 
 {-| A theme's sounds and flying craft. The game asks the active theme for its
 sound ids and sends them to `src/audio.js`, which plays
@@ -369,6 +369,30 @@ postcardVariants shipped theme event =
 
     else
         []
+
+
+{-| The picture of an event's stamp and its album card in the theme: the
+primary landscape card, or, if only alternatives ship, the first of them
+(lowest `n`). `Nothing` if the theme has no picture for the event.
+-}
+albumPicture : List String -> Theme -> Postcard.Event -> Maybe String
+albumPicture shipped theme event =
+    let
+        base =
+            theme.postcards ++ Postcard.slug event ++ "-landscape"
+
+        primary =
+            base ++ ".webp"
+
+        withPrimary =
+            primary :: List.filter (\p -> String.startsWith (base ++ "-alt-") p) shipped
+    in
+    if List.member primary shipped then
+        Just primary
+
+    else
+        -- (`postcardVariants` with the primary listed: its alternatives in order)
+        postcardVariants withPrimary theme event |> List.drop 1 |> List.head
 
 
 {-| Every theme, in the order the chooser shows them.

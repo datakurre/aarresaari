@@ -1,8 +1,9 @@
 module Postcard exposing
-    ( Event(..), all, slug, label
+    ( Event(..), all, slug, label, name
     , forMove
     , aspect
     , Card, Deck, newDeck, pickVariant, add, reveal, loaded, failed, dismiss
+    , fromSlug, close, stamp, stepAlbum, encodeAlbum, decodeAlbum
     )
 
 {-| Event postcards: a full-screen picture card shown when something
@@ -27,15 +28,24 @@ deck's own seed, so a game's picks are reproducible. The picked picture is
 the card's for good. If it fails to load, the card falls back to the primary
 picture once; if that fails too (or the primary was the pick), it is skipped.
 
-@docs Event, all, slug, label
+@docs Event, all, slug, label, name
 @docs forMove
 @docs aspect
 @docs Card, Deck, newDeck, pickVariant, add, reveal, loaded, failed, dismiss
+
+The stamp album: closing a card that was shown (its picture loaded) earns
+its event's stamp (`close`), once per event, in the order earned. The album
+is kept across games, per theme, as a JSON list of slugs (`encodeAlbum`,
+`decodeAlbum`). Stamps are cosmetic: they change nothing in the game.
+
+@docs fromSlug, close, stamp, stepAlbum, encodeAlbum, decodeAlbum
 
 -}
 
 import Dict
 import Game
+import Json.Decode as D
+import Json.Encode as E
 import Map exposing (Kind(..), SpecialPlace(..))
 import Random
 import Stone exposing (Stone(..))
@@ -159,63 +169,71 @@ slug event =
 -}
 label : Event -> String
 label event =
+    "Postikortti: " ++ name event
+
+
+{-| The event in a few Finnish words (aria-labels only: the card's `label`,
+and the stamp's "Postimerkki: ..." in the album).
+-}
+name : Event -> String
+name event =
     case event of
         IslandLandfall ->
-            "Postikortti: uusi saari näkyvissä"
+            "uusi saari näkyvissä"
 
         FirstSeaVoyage ->
-            "Postikortti: ensimmäinen merimatka"
+            "ensimmäinen merimatka"
 
         FirstBalloonFlight ->
-            "Postikortti: ensimmäinen ilmapallolento"
+            "ensimmäinen ilmapallolento"
 
         FreeSail ->
-            "Postikortti: kalastajat ottavat sinut kyytiin"
+            "kalastajat ottavat sinut kyytiin"
 
         PiratesCoveDiscovery ->
-            "Postikortti: löysit Merirosvojen poukaman"
+            "löysit Merirosvojen poukaman"
 
         PortRoyalBounty ->
-            "Postikortti: kuvernööri maksoi kaapparipalkkion"
+            "kuvernööri maksoi kaapparipalkkion"
 
         TopazHaul ->
-            "Postikortti: löysit topaasin"
+            "löysit topaasin"
 
         EmeraldHaul ->
-            "Postikortti: löysit smaragdin"
+            "löysit smaragdin"
 
         RubyHaul ->
-            "Postikortti: löysit rubiinin"
+            "löysit rubiinin"
 
         CartagenaDoubleHaul ->
-            "Postikortti: Cartagenassa jalokivi on kaksinkertaisen arvoinen"
+            "Cartagenassa jalokivi on kaksinkertaisen arvoinen"
 
         TreasureMapClue ->
-            "Postikortti: löysit aarrekartan"
+            "löysit aarrekartan"
 
         TreasureFound ->
-            "Postikortti: löysit Aarressaaren aarteen"
+            "löysit Aarressaaren aarteen"
 
         PiratesStealPurse ->
-            "Postikortti: merirosvot veivät kukkarosi"
+            "merirosvot veivät kukkarosi"
 
         Marooned ->
-            "Postikortti: jäit autiosaarelle"
+            "jäit autiosaarelle"
 
         MangroveTrapped ->
-            "Postikortti: jouduit mangrovesuohon"
+            "jouduit mangrovesuohon"
 
         HurricaneStrike ->
-            "Postikortti: hurrikaani iskee"
+            "hurrikaani iskee"
 
         EscapedTrap ->
-            "Postikortti: pääsit vapaaksi"
+            "pääsit vapaaksi"
 
         TreasureReturned ->
-            "Postikortti: toit aarteen turvaan"
+            "toit aarteen turvaan"
 
         Mutiny ->
-            "Postikortti: miehistö kyllästyi etsintään"
+            "miehistö kyllästyi etsintään"
 
 
 
@@ -470,3 +488,78 @@ straight away.
 dismiss : Deck -> Deck
 dismiss deck =
     reveal { deck | showing = Nothing, ready = False }
+
+
+
+-- STAMP ALBUM
+
+
+{-| The event with this slug (`slug`), if any.
+-}
+fromSlug : String -> Maybe Event
+fromSlug wanted =
+    List.filter (\e -> slug e == wanted) all |> List.head
+
+
+{-| Close the open card (`dismiss`); a card that was shown (its picture had
+loaded) adds its event's stamp to `album` (`stamp`). A card closed or skipped
+before it showed earns nothing.
+-}
+close : List Event -> Deck -> ( Deck, List Event )
+close album deck =
+    ( dismiss deck
+    , case ( deck.showing, deck.ready ) of
+        ( Just card, True ) ->
+            stamp card.event album
+
+        _ ->
+            album
+    )
+
+
+{-| Add an event's stamp at the end of the album, unless it is there already
+(each event gives one stamp).
+-}
+stamp : Event -> List Event -> List Event
+stamp event album =
+    if List.member event album then
+        album
+
+    else
+        album ++ [ event ]
+
+
+{-| The stamp `by` places after `event` in the album (negative: before),
+wrapping round at either end. `Nothing` if `event` is not in the album.
+-}
+stepAlbum : Int -> List Event -> Event -> Maybe Event
+stepAlbum by album event =
+    let
+        n =
+            List.length album
+
+        index =
+            List.indexedMap Tuple.pair album
+                |> List.filter (\( _, e ) -> e == event)
+                |> List.head
+                |> Maybe.map Tuple.first
+    in
+    index
+        |> Maybe.andThen (\i -> List.drop (modBy n (i + by)) album |> List.head)
+
+
+{-| The album as stored: a JSON array of event slugs, in album order.
+-}
+encodeAlbum : List Event -> String
+encodeAlbum album =
+    E.encode 0 (E.list (slug >> E.string) album)
+
+
+{-| A stored album: `Nothing` unless it is a JSON array of strings (corrupt
+data is ignored); unknown slugs and repeats are dropped.
+-}
+decodeAlbum : String -> Maybe (List Event)
+decodeAlbum json =
+    D.decodeString (D.list D.string) json
+        |> Result.toMaybe
+        |> Maybe.map (List.filterMap fromSlug >> List.foldl stamp [])
