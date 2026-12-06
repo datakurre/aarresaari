@@ -288,6 +288,59 @@ suite =
                             , [ "postcards/moon/ruby-haul-landscape.webp", "postcards/moon/topaz-haul-landscape.webp" ]
                             , variants RubyHaul |> List.sort
                             )
+            , test "add uses the same series across all cards on one map" <|
+                \_ ->
+                    let
+                        seriesFor e =
+                            let
+                                s =
+                                    Postcard.slug e
+                            in
+                            [ s ++ "-landscape.webp", s ++ "-landscape-alt-1.webp", s ++ "-landscape-alt-2.webp" ]
+
+                        suffixOf path =
+                            if String.endsWith "-alt-1.webp" path then
+                                "alt-1"
+
+                            else if String.endsWith "-alt-2.webp" path then
+                                "alt-2"
+
+                            else
+                                "primary"
+
+                        mapSuffixes seed =
+                            Postcard.newDeck seed
+                                |> Postcard.add seriesFor [ FirstSeaVoyage, IslandLandfall ]
+                                |> Postcard.add seriesFor [ RubyHaul, TreasureFound ]
+                                |> .queue
+                                |> List.map (.image >> suffixOf)
+
+                        allSame list =
+                            case list of
+                                first :: rest ->
+                                    List.all ((==) first) rest
+
+                                [] ->
+                                    False
+
+                        seenSuffixes =
+                            List.range 1 30
+                                |> List.filterMap (mapSuffixes >> List.head)
+                                |> List.foldl
+                                    (\s acc ->
+                                        if List.member s acc then
+                                            acc
+
+                                        else
+                                            acc ++ [ s ]
+                                    )
+                                    []
+                                |> List.sort
+                    in
+                    ( List.range 1 30 |> List.all (mapSuffixes >> allSame)
+                    , seenSuffixes
+                    )
+                        |> Expect.equal ( True, [ "alt-1", "alt-2", "primary" ] )
             , test "a failed alternative falls back to the primary once, then the card is skipped" <|
                 \_ ->
                     let

@@ -22,11 +22,12 @@ one then shows).
 
 The cards are landscape pictures (`aspect`); which ones ship is decided per
 theme by `Theme.postcardVariants`. An event can have several pictures (the
-primary card and its `-landscape-alt-<n>` alternatives): `add` picks one at
-random with equal chance (`pickVariant`) when the card is queued, from the
-deck's own seed, so a game's picks are reproducible. The picked picture is
-the card's for good. If it fails to load, the card falls back to the primary
-picture once; if that fails too (or the primary was the pick), it is skipped.
+primary card and its `-landscape-alt-<n>` alternatives, forming one series
+per variant): `add` picks from the deck's fixed seed (`pickVariant`), so
+every card on the same map uses the same series reproducibly. The picked
+picture is the card's for good. If it fails to load, the card falls back to
+the primary picture once; if that fails too (or the primary was the pick),
+it is skipped.
 
 @docs Event, all, slug, label, name
 @docs forMove
@@ -384,7 +385,7 @@ type alias Card =
 {-| The cards of one game: `seen` every event queued so far (each shows once
 a game), `queue` the cards waiting, oldest first, `showing` the card being
 opened, `ready` whether its picture has loaded (only then is it visible), and
-`seed` the seed the next picture pick uses.
+`seed` the fixed seed used so every card on the map picks the same series.
 -}
 type alias Deck =
     { seen : List Event
@@ -419,7 +420,8 @@ pickVariant seed candidates =
 {-| Queue the cards of a move that this game has not seen yet (they show on
 `reveal`); a card seen before is skipped. `variants` gives an event's
 pictures, primary first (`Theme.postcardVariants`); an event with none gets
-no card. Each queued card's picture is picked here (`pickVariant`).
+no card. Each queued card's picture is picked from the deck's fixed seed
+(`pickVariant`), keeping the same series across the whole map.
 -}
 add : (Event -> List String) -> List Event -> Deck -> Deck
 add variants events deck =
@@ -430,11 +432,10 @@ add variants events deck =
 
             else
                 case ( variants event, pickVariant d.seed (variants event) ) of
-                    ( primary :: _, Just ( image, seed ) ) ->
+                    ( primary :: _, Just ( image, _ ) ) ->
                         { d
                             | seen = d.seen ++ [ event ]
                             , queue = d.queue ++ [ { event = event, image = image, primary = primary } ]
-                            , seed = seed
                         }
 
                     _ ->
