@@ -188,7 +188,7 @@ html:has(.theme-map, .theme-comic) body {
 :is(.theme-map, .theme-comic) .flip__shadow { fill: rgba(59, 42, 26, 0.35); }
 
 /* Border: collected coins and the purse sit in the inset band of art/frame.svg. */
-:is(.theme-map, .theme-comic) .slot .coin { filter: drop-shadow(1px 1.5px 0 rgba(42, 28, 16, 0.55)); }:is(.theme-map, .theme-comic) .money__coin { fill: var(--gold-leaf); stroke: var(--sepia); stroke-width: 2; }
+:is(.theme-map, .theme-comic) .money__coin { fill: var(--gold-leaf); stroke: var(--sepia); stroke-width: 2; }
 :is(.theme-map, .theme-comic) .money__bill { fill: #7d9a6a; stroke: var(--sepia); stroke-width: 2; }
 
 /* ---------- HTML chrome ---------- */

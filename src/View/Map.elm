@@ -1,5 +1,6 @@
 module View.Map exposing
     ( Board
+    , Config
     , Flight
     , Layout
     , Rect
@@ -689,6 +690,7 @@ type alias Config msg =
     { board : Board
     , game : Model
     , options : List Move
+    , seaCosts : Dict.Dict Int Int
     , busy : Bool
     , flight : Maybe Flight
     , compass : ( Float, Float )
@@ -925,18 +927,18 @@ view config =
           else
             text ""
         , viewHits lay game config.onTap tappable
-        , viewStepFares lay game (movesOf options config.flyMode).steps
+        , viewStepFares lay game steps config.seaCosts
         , viewTrapRing lay game pieceAt
         , viewShip lay game { hidden = config.flight /= Nothing, moving = config.moving, facingLeft = config.facingLeft, at = pieceAt }
         , viewGoal lay game
         , viewFlyMode lay game config flyLinks
         , viewFlyable lay game config flyLinks
         , viewBalloon lay game config.craft config.flight
-        , viewFrame lay
+        , Svg.Lazy.lazy viewFrame lay
         , viewStamps lay config
-        , viewSlots lay config.themeArt.coinFace config.onSlot game config.flipping
+        , Svg.Lazy.lazy5 viewSlots lay config.themeArt.coinFace config.onSlot game config.flipping
         , viewAdmired lay config.themeArt.coinFace game config.admired
-        , viewMoney lay game.money config.moneyDrop
+        , Svg.Lazy.lazy3 viewMoney lay game.money config.moneyDrop
         ]
 
 
@@ -2858,34 +2860,36 @@ coinPile x y k count =
     coins ++ minus
 
 
-{-| Coin pile beside reachable walk destinations whose path leaves a port by sea.
+{-| Coin pile beside reachable walk destinations whose path leaves a port by sea,
+using the precomputed `seaCosts` map from `Game.Options`.
 -}
-viewStepFares : Layout -> Model -> List Int -> Svg msg
-viewStepFares lay game steps =
-    if List.isEmpty steps then
+viewStepFares : Layout -> Model -> List Int -> Dict.Dict Int Int -> Svg msg
+viewStepFares lay game steps seaCosts =
+    if List.isEmpty steps || Dict.isEmpty seaCosts then
         text ""
 
     else
         g [ A.class "step-fares" ]
             (List.filterMap
                 (\id ->
-                    let
-                        cost =
-                            Game.walkSeaCost game id
-                    in
-                    if cost > 0 then
-                        Map.getNode id game.map
-                            |> Maybe.map
-                                (\n ->
-                                    let
-                                        ( x, y ) =
-                                            nodeXY lay n
-                                    in
-                                    g [] (coinPile x y game.map.scale (cost // 100))
-                                )
+                    case Dict.get id seaCosts of
+                        Just cost ->
+                            if cost > 0 then
+                                Map.getNode id game.map
+                                    |> Maybe.map
+                                        (\n ->
+                                            let
+                                                ( x, y ) =
+                                                    nodeXY lay n
+                                            in
+                                            g [] (coinPile x y game.map.scale (cost // 100))
+                                        )
 
-                    else
-                        Nothing
+                            else
+                                Nothing
+
+                        Nothing ->
+                            Nothing
                 )
                 steps
             )

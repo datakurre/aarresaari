@@ -484,6 +484,14 @@ destinationPath model dest =
     routesTo model |> List.filter (\( d, _ ) -> d == dest) |> List.head |> Maybe.map Tuple.second
 
 
+pathSeaCost : Model -> List Int -> Int
+pathSeaCost model path =
+    List.map2 Tuple.pair path (List.drop 1 path)
+        |> List.filter (\( a, b ) -> Map.isStop (kindOf a model) && List.member b (Map.neighbours Sea a model.map))
+        |> List.length
+        |> (*) seaCost
+
+
 {-| Total sea fare (`seaCost` per port-to-sea departure) for walking to `dest`
 in the current `Walking` phase. Returns `0` for `SailFree` (`roll == Nothing`)
 or outside `Walking`.
@@ -498,10 +506,7 @@ walkSeaCost model dest =
             else
                 case destinationPath model dest of
                     Just path ->
-                        List.map2 Tuple.pair path (List.drop 1 path)
-                            |> List.filter (\( a, b ) -> Map.isStop (kindOf a model) && List.member b (Map.neighbours Sea a model.map))
-                            |> List.length
-                            |> (*) seaCost
+                        pathSeaCost model path
 
                     Nothing ->
                         0
@@ -556,14 +561,51 @@ on every frame keeps one of these instead.
 type alias Options =
     { game : Model
     , moves : List Move
+    , seaCosts : Dict Int Int
     }
 
 
-{-| The move options of a game state, remembered with it.
+{-| The move options (and cached sea-route costs) of a game state, remembered
+with it so `routesTo` runs once per roll instead of on every frame.
 -}
 optionsFor : Model -> Options
 optionsFor model =
-    { game = model, moves = moveOptions model }
+    case model.phase of
+        Walking walk ->
+            let
+                routes =
+                    routesTo model
+
+                costs =
+                    if walk.roll == Nothing then
+                        Dict.empty
+
+                    else
+                        routes
+                            |> List.filterMap
+                                (\( dest, path ) ->
+                                    let
+                                        cost =
+                                            pathSeaCost model path
+                                    in
+                                    if cost > 0 then
+                                        Just ( dest, cost )
+
+                                    else
+                                        Nothing
+                                )
+                            |> Dict.fromList
+            in
+            { game = model
+            , moves = List.map (Tuple.first >> WalkTo) routes
+            , seaCosts = costs
+            }
+
+        _ ->
+            { game = model
+            , moves = moveOptions model
+            , seaCosts = Dict.empty
+            }
 
 
 {-| `cached` if it was worked out for this game state, else `optionsFor`.

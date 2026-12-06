@@ -3,16 +3,16 @@
 // online; the cache is only an offline fallback. (The map seed comes from
 // Math.random() at page load, so even an offline reload draws a new map.)
 //
-// Install precaches the shell, all map/menu art, and the Christmas, jungle,
-// martian and subnautical soundtracks.
-// Pirate and moon audio still cache on first use. The event postcards
+// Install precaches the shell and all map/menu art.
+// Audio for every theme caches on first use (so Safari/iPadOS only ever
+// downloads .m4a for themes actually played, never .ogg). The event postcards
 // (postcards/<theme>/<slug>-landscape.webp) are not precached either: each is
-// stored the first time it is shown (network first, below), so a card added
-// later needs no list change here. Offline, a card never shown before fails
-// to load and the game skips it. The album stamps reuse these same card
-// pictures (an earned stamp's card was shown, so it is cached). Bump CACHE whenever a file
-// under static/ is added, renamed or changed, including audio.
-var CACHE = 'aarrekartta-v22';
+// stored the first time it is shown, so a card added later needs no list change
+// here. Offline, a card never shown before fails to load and the game skips it.
+// The album stamps reuse these same card pictures (an earned stamp's card was
+// shown, so it is cached). Bump CACHE whenever a file under static/ is added,
+// renamed or changed, including audio.
+var CACHE = 'aarrekartta-v23';
 var SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
@@ -142,26 +142,6 @@ var SHELL = [
   'menu/coin-jungle.webp',
   'menu/coin-martian.webp',
   'menu/coin-subnautical.webp',
-  'themes/christmas/audio/music-menu.ogg',
-  'themes/christmas/audio/music-menu.m4a',
-  'themes/christmas/audio/music-main.ogg',
-  'themes/christmas/audio/music-main.m4a',
-  'themes/christmas/audio/music-treasure.ogg',
-  'themes/christmas/audio/music-treasure.m4a',
-  'themes/christmas/audio/music-tension.ogg',
-  'themes/christmas/audio/music-tension.m4a',
-  'themes/christmas/audio/sfx-dice-roll.ogg',
-  'themes/christmas/audio/sfx-dice-roll.m4a',
-  'themes/christmas/audio/sfx-coin-flip.ogg',
-  'themes/christmas/audio/sfx-coin-flip.m4a',
-  'themes/christmas/audio/sfx-coin-gain.ogg',
-  'themes/christmas/audio/sfx-coin-gain.m4a',
-  'themes/christmas/audio/sfx-snowstorm.ogg',
-  'themes/christmas/audio/sfx-snowstorm.m4a',
-  'themes/christmas/audio/sfx-balloon.ogg',
-  'themes/christmas/audio/sfx-balloon.m4a',
-  'themes/christmas/audio/sfx-win-fanfare.ogg',
-  'themes/christmas/audio/sfx-win-fanfare.m4a',
   'themes/christmas/balloon.svg',
   'themes/christmas/coin-back.svg',
   'themes/christmas/coin-pirates.svg',
@@ -179,26 +159,6 @@ var SHELL = [
   'themes/christmas/sea-tile.svg',
   'themes/christmas/ship.svg',
   'themes/christmas/theme.css',
-  'themes/jungle/audio/music-menu.ogg',
-  'themes/jungle/audio/music-menu.m4a',
-  'themes/jungle/audio/music-main.ogg',
-  'themes/jungle/audio/music-main.m4a',
-  'themes/jungle/audio/music-treasure.ogg',
-  'themes/jungle/audio/music-treasure.m4a',
-  'themes/jungle/audio/music-tension.ogg',
-  'themes/jungle/audio/music-tension.m4a',
-  'themes/jungle/audio/sfx-dice-roll.ogg',
-  'themes/jungle/audio/sfx-dice-roll.m4a',
-  'themes/jungle/audio/sfx-coin-flip.ogg',
-  'themes/jungle/audio/sfx-coin-flip.m4a',
-  'themes/jungle/audio/sfx-coin-gain.ogg',
-  'themes/jungle/audio/sfx-coin-gain.m4a',
-  'themes/jungle/audio/sfx-monkeys.ogg',
-  'themes/jungle/audio/sfx-monkeys.m4a',
-  'themes/jungle/audio/sfx-balloon.ogg',
-  'themes/jungle/audio/sfx-balloon.m4a',
-  'themes/jungle/audio/sfx-win-fanfare.ogg',
-  'themes/jungle/audio/sfx-win-fanfare.m4a',
   'themes/jungle/balloon.svg',
   'themes/jungle/coin-back.svg',
   'themes/jungle/coin-pirates.svg',
@@ -216,26 +176,6 @@ var SHELL = [
   'themes/jungle/sea-tile.svg',
   'themes/jungle/ship.svg',
   'themes/jungle/theme.css',
-  'themes/martian/audio/music-menu.ogg',
-  'themes/martian/audio/music-menu.m4a',
-  'themes/martian/audio/music-main.ogg',
-  'themes/martian/audio/music-main.m4a',
-  'themes/martian/audio/music-treasure.ogg',
-  'themes/martian/audio/music-treasure.m4a',
-  'themes/martian/audio/music-tension.ogg',
-  'themes/martian/audio/music-tension.m4a',
-  'themes/martian/audio/sfx-dice-roll.ogg',
-  'themes/martian/audio/sfx-dice-roll.m4a',
-  'themes/martian/audio/sfx-coin-flip.ogg',
-  'themes/martian/audio/sfx-coin-flip.m4a',
-  'themes/martian/audio/sfx-coin-gain.ogg',
-  'themes/martian/audio/sfx-coin-gain.m4a',
-  'themes/martian/audio/sfx-dust-storm.ogg',
-  'themes/martian/audio/sfx-dust-storm.m4a',
-  'themes/martian/audio/sfx-balloon.ogg',
-  'themes/martian/audio/sfx-balloon.m4a',
-  'themes/martian/audio/sfx-win-fanfare.ogg',
-  'themes/martian/audio/sfx-win-fanfare.m4a',
   'themes/martian/balloon.svg',
   'themes/martian/coin-back.svg',
   'themes/martian/coin-pirates.svg',
@@ -253,26 +193,6 @@ var SHELL = [
   'themes/martian/sea-tile.svg',
   'themes/martian/ship.svg',
   'themes/martian/theme.css',
-  'themes/subnautical/audio/music-menu.ogg',
-  'themes/subnautical/audio/music-menu.m4a',
-  'themes/subnautical/audio/music-main.ogg',
-  'themes/subnautical/audio/music-main.m4a',
-  'themes/subnautical/audio/music-treasure.ogg',
-  'themes/subnautical/audio/music-treasure.m4a',
-  'themes/subnautical/audio/music-tension.ogg',
-  'themes/subnautical/audio/music-tension.m4a',
-  'themes/subnautical/audio/sfx-dice-roll.ogg',
-  'themes/subnautical/audio/sfx-dice-roll.m4a',
-  'themes/subnautical/audio/sfx-coin-flip.ogg',
-  'themes/subnautical/audio/sfx-coin-flip.m4a',
-  'themes/subnautical/audio/sfx-coin-gain.ogg',
-  'themes/subnautical/audio/sfx-coin-gain.m4a',
-  'themes/subnautical/audio/sfx-undertow.ogg',
-  'themes/subnautical/audio/sfx-undertow.m4a',
-  'themes/subnautical/audio/sfx-balloon.ogg',
-  'themes/subnautical/audio/sfx-balloon.m4a',
-  'themes/subnautical/audio/sfx-win-fanfare.ogg',
-  'themes/subnautical/audio/sfx-win-fanfare.m4a',
   'themes/subnautical/balloon.svg',
   'themes/subnautical/coin-back.svg',
   'themes/subnautical/coin-pirates.svg',
@@ -399,6 +319,10 @@ self.addEventListener('fetch', function (event) {
   if (/\.(ogg|m4a)$/.test(url.pathname)) {
     // A ranged request (from an <audio> element) is left to the network.
     if (req.headers.has('range')) return;
+    event.respondWith(cacheFirst(event));
+    return;
+  }
+  if (/\.(svg|webp|png|js|css)$/.test(url.pathname) && req.mode !== 'navigate') {
     event.respondWith(cacheFirst(event));
     return;
   }

@@ -80,6 +80,36 @@ type alias Model =
     , stampFocus : Maybe Postcard.Event
     , board : View.Map.Board
     , options : Game.Options
+    , boardRender : BoardRender
+    }
+
+
+{-| Pure-data snapshot of everything `View.Map.view` and `View.Map.coinLayer`
+need. Rebuilt in `withCaches` (never on `DragMove`), so `Html.Lazy.lazy` skips
+the entire SVG board while the die is being dragged.
+-}
+type alias BoardRender =
+    { board : View.Map.Board
+    , game : Game.Model
+    , options : Game.Options
+    , busy : Bool
+    , flight : Maybe Flight
+    , compass : ( Float, Float )
+    , moving : Bool
+    , facingLeft : Bool
+    , earlyEnd : Maybe Int
+    , moneyDrop : Maybe Int
+    , flipping : Maybe Int
+    , decorations : { monster : ( Float, Float ), sketch : ( Float, Float ) }
+    , theme : Theme
+    , flyMode : Bool
+    , admired : Maybe Int
+    , walking : Maybe ( List Int, Int )
+    , album : List Postcard.Event
+    , stamps : List View.Map.Stamp
+    , freshStamp : Maybe String
+    , stampTab : Maybe String
+    , dieHalf : Float
     }
 
 
@@ -209,6 +239,29 @@ initModel flags =
             -- (brought up to date by `withCaches`)
             , board = View.Map.boardFor (View.Map.layout flags.width flags.height) game.map
             , options = Game.optionsFor game
+            , boardRender =
+                { board = View.Map.boardFor (View.Map.layout flags.width flags.height) game.map
+                , game = game
+                , options = Game.optionsFor game
+                , busy = False
+                , flight = Nothing
+                , compass = ( 0, 0 )
+                , moving = False
+                , facingLeft = False
+                , earlyEnd = Nothing
+                , moneyDrop = Nothing
+                , flipping = Nothing
+                , decorations = { monster = ( 0, 0 ), sketch = ( 0, 0 ) }
+                , theme = Theme.byName flags.theme
+                , flyMode = False
+                , admired = Nothing
+                , walking = Nothing
+                , album = []
+                , stamps = []
+                , freshStamp = Nothing
+                , stampTab = Nothing
+                , dieHalf = 0
+                }
             }
         )
 
@@ -303,9 +356,40 @@ frames and the lazy parts of the board are not redrawn.
 -}
 withCaches : Model -> Model
 withCaches model =
-    { model
-        | board = View.Map.syncBoard (mapLayout model) model.game.map model.board
-        , options = Game.syncOptions model.game model.options
+    let
+        synced =
+            { model
+                | board = View.Map.syncBoard (mapLayout model) model.game.map model.board
+                , options = Game.syncOptions model.game model.options
+            }
+
+        album =
+            albumOf synced
+    in
+    { synced
+        | boardRender =
+            { board = synced.board
+            , game = synced.game
+            , options = synced.options
+            , busy = busy synced
+            , flight = synced.flight
+            , compass = synced.compass
+            , moving = synced.moving > 0
+            , facingLeft = synced.facingLeft
+            , earlyEnd = synced.earlyEnd
+            , moneyDrop = synced.moneyDrop
+            , flipping = synced.flipping
+            , decorations = synced.decorations
+            , theme = synced.theme
+            , flyMode = synced.flyMode
+            , admired = Maybe.map Tuple.first synced.admired
+            , walking = Maybe.map (\a -> ( a.path, a.index )) synced.walkAnim
+            , album = album
+            , stamps = List.map (stampView synced) album
+            , freshStamp = Maybe.map Postcard.slug synced.freshStamp
+            , stampTab = Maybe.map Postcard.slug synced.stampFocus
+            , dieHalf = dieHalfOf synced
+            }
     }
 
 
@@ -1105,52 +1189,66 @@ applyPlay move model =
 -- VIEW
 
 
+mapConfigOf : BoardRender -> View.Map.Config Msg
+mapConfigOf r =
+    let
+        onTap id =
+            case tapMoveWith r.options.moves id of
+                Just move ->
+                    Play move
+
+                Nothing ->
+                    NoOp
+    in
+    { board = r.board
+    , game = r.game
+    , options = r.options.moves
+    , seaCosts = r.options.seaCosts
+    , busy = r.busy
+    , flight = r.flight
+    , compass = r.compass
+    , moving = r.moving
+    , facingLeft = r.facingLeft
+    , earlyEnd = r.earlyEnd
+    , moneyDrop = r.moneyDrop
+    , flipping = r.flipping
+    , decorations = r.decorations
+    , craft = { art = r.theme.craftArt, flight = r.theme.craftFlight, bob = r.theme.craftBob }
+    , themeArt = { seaDecorations = r.theme.seaDecorations, coinBack = r.theme.coinBack, coinFace = Theme.coinFace r.theme }
+    , flyMode = r.flyMode
+    , admired = r.admired
+    , onSlot = Admire
+    , onCraft = EnterFly
+    , onBackdrop = ExitFly
+    , walking = r.walking
+    , onTap = onTap
+    , stamps = r.stamps
+    , freshStamp = r.freshStamp
+    , stampTab = r.stampTab
+    , dieHalf = r.dieHalf
+    , onStamp = OpenStamp
+    , onStampKey = stampKey r.album
+    }
+
+
+viewMap : BoardRender -> Html Msg
+viewMap r =
+    View.Map.view (mapConfigOf r)
+
+
+viewCoinLayer : BoardRender -> Html Msg
+viewCoinLayer r =
+    View.Map.coinLayer (mapConfigOf r)
+
+
 view : Model -> Html Msg
 view model =
     let
         g =
             model.game
 
-        onTap id =
-            case tapMoveWith model.options.moves id of
-                Just move ->
-                    Play move
-
-                Nothing ->
-                    NoOp
-
-        mapConfig =
-            { board = model.board
-            , game = g
-            , options = model.options.moves
-            , busy = busy model
-            , flight = model.flight
-            , compass = model.compass
-            , moving = model.moving > 0
-            , facingLeft = model.facingLeft
-            , earlyEnd = model.earlyEnd
-            , moneyDrop = model.moneyDrop
-            , flipping = model.flipping
-            , decorations = model.decorations
-            , craft = { art = model.theme.craftArt, flight = model.theme.craftFlight, bob = model.theme.craftBob }
-            , themeArt = { seaDecorations = model.theme.seaDecorations, coinBack = model.theme.coinBack, coinFace = Theme.coinFace model.theme }
-            , flyMode = model.flyMode
-            , admired = Maybe.map Tuple.first model.admired
-            , onSlot = Admire
-            , onCraft = EnterFly
-            , onBackdrop = ExitFly
-            , walking = Maybe.map (\a -> ( a.path, a.index )) model.walkAnim
-            , onTap = onTap
-            , stamps = List.map (stampView model) album
-            , freshStamp = Maybe.map Postcard.slug model.freshStamp
-            , stampTab = Maybe.map Postcard.slug model.stampFocus
-            , dieHalf = dieHalfOf model
-            , onStamp = OpenStamp
-            , onStampKey = stampKey album
-            }
-
         album =
-            albumOf model
+            model.boardRender.album
     in
     div
         [ class ("app " ++ model.theme.className)
@@ -1161,9 +1259,9 @@ view model =
                 ++ (" viewing=" ++ (Maybe.map Postcard.slug model.viewing |> Maybe.withDefault "none"))
             )
         ]
-        [ View.Map.view mapConfig
+        [ Html.Lazy.lazy viewMap model.boardRender
         , viewDie model
-        , View.Map.coinLayer mapConfig
+        , Html.Lazy.lazy viewCoinLayer model.boardRender
         , -- (lazy: the menus and the end screen change rarely, the die on
           -- every pointer move)
           Html.Lazy.lazy viewMute model.muted

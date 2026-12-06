@@ -173,8 +173,8 @@ body { font-family: Georgia, "Times New Roman", serif; color: #3b2a14; touch-act
 .die-drag--walk { pointer-events: none; }
 .die-drag--walk .die, .die-drag--idle .die { filter: grayscale(0.85) brightness(0.85); }
 .die-drag--ready .die { animation: die-wiggle 2.4s ease-in-out 3; }
-.die-drag--escape .die { filter: drop-shadow(0 0 10px rgba(255, 107, 74, 0.85)); }
-.die-drag--free-sail .die { filter: drop-shadow(0 0 10px rgba(126, 232, 250, 0.85)); }
+.die-drag--escape { box-shadow: 0 0 0 4px rgba(255, 107, 74, 0.85); }
+.die-drag--free-sail { box-shadow: 0 0 0 4px rgba(126, 232, 250, 0.85); }
 .die-hint { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); display: flex; gap: 4px; padding: 3px 6px; border-radius: 999px; background: rgba(26, 20, 35, 0.85); pointer-events: none; }
 .die-hint--escape { border: 2px solid #ff6b4a; }
 .die-hint--sail { border: 2px solid #7ee8fa; }

@@ -325,7 +325,7 @@ suite =
 
                     -- a marked cache: only kept if syncOptions does not redo it
                     marked =
-                        { game = g, moves = [] }
+                        { game = g, moves = [], seaCosts = Dict.empty }
                 in
                 ( (Game.syncOptions g marked).moves
                 , (Game.syncOptions thrown marked).moves == Game.moveOptions thrown
